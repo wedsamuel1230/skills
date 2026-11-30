@@ -21,14 +21,14 @@ Optional context: `systemPatterns.md` and `techContext.md`. Read them when chang
 
 ## Definition of Done
 
-- [ ] 18 core and dependency skill folders are present, each with `SKILL.md`.
-- [ ] `install.sh` works for omp, Claude Code and project-local targets.
-- [ ] `PIPELINE.md` and both playbooks describe the full flow.
-- [ ] Spec, tickets, plan and TDD card live under `memory-bank/plans/2026-11-30-skill-pipeline/`.
-- [ ] Memory bank validates and has a SESSION entry with `Verified` evidence.
-- [ ] `RATING.md` rates single-session and multi-session contexts with an independent rescore.
-- [ ] Zip passes `unzip -t` and is handed to Wed.
-- [ ] Review finds no broken install path or false claim.
+- [x] 18 core and dependency skill folders are present, each with `SKILL.md`.
+- [x] `install.sh` works for omp, Claude Code and project-local targets, including `--payload`.
+- [x] `PIPELINE.md` and both playbooks describe the full flow.
+- [x] Spec, tickets, plan and TDD card live under `memory-bank/plans/2026-11-30-skill-pipeline/`.
+- [x] Memory bank validates and has a SESSION entry with `Verified` evidence.
+- [x] `RATING.md` carries the plain-agent rating with the structured pass as an appendix.
+- [x] Zip passes `unzip -t` and is handed to Wed.
+- [x] Review found no remaining blocker after the fixes.
 
 ---
 ## Lessons Learned

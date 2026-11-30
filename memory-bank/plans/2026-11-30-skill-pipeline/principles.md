@@ -7,7 +7,7 @@ The non-negotiables every stage is evaluated against. Every item names its check
 2. **One stage, one owner, one gate.** A stage has one accountable skill or role and one gate; it may write several artifacts.
    Check: the stage table in `PIPELINE.md` names one owner and one gate per row.
 3. **Plans live under `memory-bank/plans/<date>-<feature>/`.** Specs, tickets, plans, TDD cards, discovery, risks and verification all go there.
-   Check: `find . -maxdepth 2 -type f -name 'spec.md' -not -path './memory-bank/plans/*'` returns nothing.
+   Check: `find . -maxdepth 2 -type f -name 'spec.md' -not -path './memory-bank/plans/*' -not -path './templates/*'` returns nothing.
 4. **Research cites primary sources.** Findings in `research/` carry a URL per claim; uncertainty is marked `[INFERENCE]`.
    Check: every finding row in a research note has a source or an explicit `[INFERENCE]`.
 5. **No publication without confirmation.** Push, merge, send, spend, delete and permission changes need Wed's explicit OK.

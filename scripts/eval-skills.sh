@@ -2,12 +2,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-pass=0
-fail=0
-ok()  { printf 'PASS  %s\n' "$1"; pass=$((pass + 1)); }
-bad() { printf 'FAIL  %s\n' "$1"; fail=$((fail + 1)); }
+cases=$(python3 -c 'import json; print(len(json.load(open("evals/cases.json"))["cases"]))')
 
-python3 - <<'PY'
+if python3 - <<'PY'
 import json
 import pathlib
 import sys
@@ -33,12 +30,10 @@ for case in data["cases"]:
         print(f"PASS  {name}")
 sys.exit(1 if failed else 0)
 PY
-status=$?
-if [ "$status" -eq 0 ]; then
-  ok "static trigger matrix"
+then
+  printf '\n%d/%d cases passed\n' "$cases" "$cases"
+  exit 0
 else
-  bad "static trigger matrix"
+  printf '\n%d cases checked, at least one failed\n' "$cases"
+  exit 1
 fi
-
-printf '\n%d passed, %d failed\n' "$pass" "$fail"
-[ "$fail" -eq 0 ]

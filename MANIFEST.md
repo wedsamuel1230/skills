@@ -27,6 +27,8 @@ Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cro
 
 Old stage names (Memory load, Grill, Spec, Tickets, Implement, Review, Memory write-back) map one-to-one onto the new names; see `PIPELINE.md`.
 
+`writing-plans` is optional: it requires the unbundled `superpowers:*` skills and writes `docs/superpowers/plans/`. The kit's `/plan` command writes the authoritative copy to `memory-bank/plans/`.
+
 ## Not bundled
 
 | Skill | Why |

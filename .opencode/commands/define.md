@@ -6,6 +6,6 @@ Read `discovery.md` and `research/`.
 
 Run `to-spec`. Synthesize; do not interview again.
 
-Confirm the test seams with Wed.
+Write the authoritative copy to `memory-bank/plans/<feature>/spec.md`. Publish to a tracker only when the repo has one configured; the tracker copy is a mirror, not the source.
 
-Write `spec.md` in the feature folder. Publish it with `ready-for-agent` when a tracker is configured.
+Confirm the test seams with the owner.

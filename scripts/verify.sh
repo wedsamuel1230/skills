@@ -9,6 +9,7 @@ bad() { printf 'FAIL  %s\n' "$1"; fail=$((fail + 1)); }
 
 # 1. Skill snapshot
 skills_count=$(find . -maxdepth 2 -name SKILL.md -not -path './.git/*' | wc -l | tr -d ' ')
+command_count=$(find .opencode/commands -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')
 [ "$skills_count" -ge "1" ] && ok "$skills_count SKILL.md files" || bad "no SKILL.md files"
 
 # 2. Installer
@@ -19,8 +20,8 @@ names=$(./install.sh --target omp --dry-run | tail -n +2 | wc -l | tr -d ' ')
 tmp_home=$(mktemp -d)
 if HOME="$tmp_home" ./install.sh --target omp --commands "$tmp_home/commands" >/dev/null 2>&1 \
   && [ "$(find "$tmp_home/.omp/agent/skills" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')" = "$skills_count" ] \
-  && [ "$(find "$tmp_home/commands" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')" = "9" ]; then
-  ok "temp-HOME install with 9 commands"
+  && [ "$(find "$tmp_home/commands" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')" = "$command_count" ]; then
+  ok "temp-HOME install with $command_count commands"
 else
   bad "temp-HOME install with commands"
 fi
@@ -96,7 +97,7 @@ templates=(discovery.md spec.md tickets.md plan.md principles.md risks.md verifi
 for t in "${templates[@]}"; do
   [ -s "templates/$t" ] && ok "template $t" || bad "missing template $t"
 done
-commands=(pipeline recover discover define plan build verify converge learn)
+commands=(pipeline setup recover discover define plan build verify converge learn)
 for c in "${commands[@]}"; do
   [ -s ".opencode/commands/$c.md" ] && ok "/$c command" || bad "missing /$c command"
 done

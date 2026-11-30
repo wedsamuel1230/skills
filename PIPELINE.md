@@ -79,6 +79,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 
 - Two axes. Standards: `code-review` against the diff. Spec: acceptance audit against `verification.md` — every requirement row shows a check and recorded evidence.
 - Run `/converge`; require `convergence.md` to say `Status: converged` before calling the work done.
+- Run `scripts/verify-feature.sh <feature>`; it executes every `features.json` gate and fails closed.
 - Run the full check suite once, at the end.
 - Fix findings before claiming done. Flip a status only with recorded command output; never delete a check to make it pass.
 

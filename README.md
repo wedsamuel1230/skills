@@ -23,7 +23,10 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 | `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md` | Comparison with five open-source skill repos and the S-grade path |
 | `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
 | `install.sh` | Install into omp, Claude Code or a project-local directory |
-| `templates/` | Blank discovery, spec, tickets, plan, principles, risks, verification, features and TDD files |
+| `templates/` | Blank discovery, spec, tickets, plan, principles, risks, verification, convergence, features, TDD and AGENTS files |
+| `scripts/` | `verify.sh`, portable `verify-feature.sh`, `eval-skills.sh` |
+| `evals/` | Static trigger matrix and its scope |
+| `docs/adr/`, `docs/reviews/` | Durable decisions and review evidence |
 | `memory-bank/` | Live project bank for this repo |
 | `memory-bank/plans/2026-11-30-skill-pipeline/` | Spec, tickets, plan, TDD card, both playbooks, `discovery.md`, `principles.md`, `risks.md`, `verification.md` and `research/` |
 | `pages/skills-pipeline.html` | Rendered explainer |
@@ -40,6 +43,7 @@ The repo ships commands in `.opencode/commands/`:
 | Command | Stage |
 |---|---|
 | `/pipeline` | Route the current task to the earliest unfinished stage |
+| `/setup` | Configure tracker, labels and domain docs |
 | `/recover` | Read the bank and report state |
 | `/discover` | Grill the frontier, then research primary sources |
 | `/define` | Turn discovery into a spec |

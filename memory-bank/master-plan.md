@@ -10,10 +10,9 @@
 
 ## Upcoming Work
 
-- [ ] Verify `install.sh` in a temp HOME.
-- [ ] Write `RATING.md` from the evidence pack and independent rescore.
-- [ ] Patch `pages/skills-pipeline.html` with the rating.
-- [ ] Commit, zip, review.
+- [ ] Fresh plain-agent rating of the portable-verify tree.
+- [ ] Update `RATING.md` and the page with the new score.
+- [ ] Rebuild the zip and re-run the archive check.
 - [ ] Ask Wed about the private remote.
 
 ## Completed
@@ -22,6 +21,7 @@
 - [x] Core skill snapshot copied.
 - [x] Pipeline and playbooks written.
 - [x] Spec, tickets, plan and TDD card written.
+- [x] Payload install, converge gate, trigger evals and optional context.
 
 ---
 *Last Updated: 2026-11-30*

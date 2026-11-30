@@ -40,7 +40,7 @@ Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--commands 
   --target all       Install to all three
   --dest PATH        Override the project-local destination
   --commands DIR     Copy the slash commands to DIR
-  --payload DIR      Copy PIPELINE.md, templates and commands into DIR
+  --payload DIR      Copy PIPELINE.md, templates, scripts, evals, bank and commands into DIR
   --dry-run          Print destinations without writing
   --force            Replace an existing skill folder
 EOF
@@ -153,10 +153,17 @@ if [ -n "$PAYLOAD_DIR" ]; then
   if [ "$DRY_RUN" -eq 1 ]; then
     echo "payload -> $PAYLOAD_DIR"
   else
-    mkdir -p "$PAYLOAD_DIR/templates" "$PAYLOAD_DIR/.opencode/commands"
+    mkdir -p "$PAYLOAD_DIR/templates" "$PAYLOAD_DIR/.opencode/commands" "$PAYLOAD_DIR/scripts" "$PAYLOAD_DIR/evals"
     cp "$ROOT"/templates/* "$PAYLOAD_DIR/templates/"
     cp "$ROOT"/templates/AGENTS.md "$PAYLOAD_DIR/AGENTS.kit.md"
     cp "$ROOT"/.opencode/commands/*.md "$PAYLOAD_DIR/.opencode/commands/"
+    cp "$ROOT"/scripts/verify-feature.sh "$ROOT"/scripts/eval-skills.sh "$PAYLOAD_DIR/scripts/"
+    cp "$ROOT"/evals/* "$PAYLOAD_DIR/evals/"
+    if [ ! -d "$PAYLOAD_DIR/memory-bank" ]; then
+      mkdir -p "$PAYLOAD_DIR/memory-bank/logs" "$PAYLOAD_DIR/memory-bank/archive" "$PAYLOAD_DIR/memory-bank/plans"
+      cp "$ROOT"/memory-bank-management/templates/*.md "$PAYLOAD_DIR/memory-bank/"
+      touch "$PAYLOAD_DIR/memory-bank/logs/.gitkeep" "$PAYLOAD_DIR/memory-bank/archive/.gitkeep"
+    fi
     if [ -e "$PAYLOAD_DIR/PIPELINE.md" ] && [ "$FORCE" -ne 1 ]; then
       echo "  skip existing $PAYLOAD_DIR/PIPELINE.md (use --force)"
     else
