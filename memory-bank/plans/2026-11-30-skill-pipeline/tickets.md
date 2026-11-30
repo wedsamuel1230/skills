@@ -99,11 +99,11 @@ Work the frontier: any ticket whose blockers are done.
 ## 10 Independent review of the redesign
 
 **Blocked by:** 09
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A fresh-context reviewer checks the redesign against `verification.md` acceptance rows.
-- [ ] Every requirement row shows a check and recorded evidence.
-- [ ] Findings are fixed or recorded before the redesign is called done.
+- [x] A fresh-context reviewer checks the redesign against `verification.md` acceptance rows.
+- [x] Every requirement row shows a check and recorded evidence.
+- [x] Findings are fixed or recorded before the redesign is called done.
 
 ## Frontier
 
