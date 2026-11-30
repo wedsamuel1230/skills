@@ -78,6 +78,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 ### 5 Verify
 
 - Two axes. Standards: `code-review` against the diff. Spec: acceptance audit against `verification.md` — every requirement row shows a check and recorded evidence.
+- Run `/converge`; require `convergence.md` to say `Status: converged` before calling the work done.
 - Run the full check suite once, at the end.
 - Fix findings before claiming done. Flip a status only with recorded command output; never delete a check to make it pass.
 
@@ -117,6 +118,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 | Principles | `memory-bank/plans/<date>-<feature>/principles.md` |
 | Risks | `memory-bank/plans/<date>-<feature>/risks.md` |
 | Verification | `memory-bank/plans/<date>-<feature>/verification.md` |
+| Convergence | `memory-bank/plans/<date>-<feature>/convergence.md` |
 | Machine gate | `memory-bank/plans/<date>-<feature>/features.json` |
 | TDD card | `memory-bank/plans/<date>-<feature>/tdd.md` |
 | Session | `memory-bank/SESSION.md` |

@@ -44,6 +44,7 @@ required=(
   memory-bank/plans/2026-11-30-skill-pipeline/principles.md
   memory-bank/plans/2026-11-30-skill-pipeline/risks.md
   memory-bank/plans/2026-11-30-skill-pipeline/verification.md
+  memory-bank/plans/2026-11-30-skill-pipeline/convergence.md
   memory-bank/plans/2026-11-30-skill-pipeline/features.json
   memory-bank/plans/2026-11-30-skill-pipeline/research/agent-viability-2026-11-30.md
   memory-bank/plans/2026-11-30-skill-pipeline/research/grade-a-2026-11-30.md
@@ -91,7 +92,7 @@ urls=$(grep -ohE 'https?://[^ )|]+' memory-bank/plans/2026-11-30-skill-pipeline/
 [ "$urls" -ge "15" ] && ok "unique research URLs: $urls" || bad "unique research URLs: $urls (need 15)"
 
 # 9. Templates and commands
-templates=(discovery.md spec.md tickets.md plan.md principles.md risks.md verification.md features.json tdd.md)
+templates=(discovery.md spec.md tickets.md plan.md principles.md risks.md verification.md convergence.md features.json tdd.md AGENTS.md)
 for t in "${templates[@]}"; do
   [ -s "templates/$t" ] && ok "template $t" || bad "missing template $t"
 done
@@ -99,6 +100,7 @@ commands=(pipeline recover discover define plan build verify converge learn)
 for c in "${commands[@]}"; do
   [ -s ".opencode/commands/$c.md" ] && ok "/$c command" || bad "missing /$c command"
 done
+if ./scripts/eval-skills.sh >/dev/null 2>&1; then ok "static trigger matrix"; else bad "static trigger matrix"; fi
 
 # 10. README count and comparison
 grep -q "$skills_count skills" README.md && ok "README names $skills_count skills" || bad "README does not name $skills_count skills"

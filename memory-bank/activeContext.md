@@ -6,7 +6,7 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 
 ## Current Task
 
-Handover complete: plain-agent rating 73, F6 closed, 47/47 checks, zip built. The remaining decision is whether to create and push the private GitHub remote.
+A-grade hardening done: payload install, converge gate, trigger evals, optional context. 51/51 checks. A fresh plain agent rates the hardened tree next.
 
 ## Pending
 
@@ -20,6 +20,8 @@ Handover complete: plain-agent rating 73, F6 closed, 47/47 checks, zip built. Th
 - [x] Collect the third plain-agent rating and update the headline.
 - [x] Zip and verify with `unzip -t`.
 - [x] Ask the reviewer to re-check F6 and fix any remaining finding.
+- [ ] Get the fresh A-grade plain-agent rating and update RATING/page.
+- [ ] Rebuild the zip after the rating.
 - [ ] Ask Wed before creating or pushing a private GitHub remote.
 
 ## Recovery Instructions

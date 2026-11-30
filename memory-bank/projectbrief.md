@@ -17,6 +17,8 @@ Ship a portable `skills` repo that lets another AI install the core engineering 
 - Wed: owner and operator.
 - Another AI or machine: consumer of the kit.
 
+Optional context: `systemPatterns.md` and `techContext.md`. Read them when changing the pipeline or tooling.
+
 ## Definition of Done
 
 - [ ] 18 core and dependency skill folders are present, each with `SKILL.md`.

@@ -15,6 +15,8 @@
 | F4 | README states the count; MANIFEST lists 18 skills | 09 | `awk '/^\| `/{c++} /^Old stage names/{print c; exit}' MANIFEST.md` plus `grep '18 skills' README.md` | `manifest_skill_rows=18`; README names 18 and points to MANIFEST | ok |
 | F5 | Bank stays valid after the redesign | 09 | `uv run memory-bank-management/scripts/validate_memory_bank.py .` | `✅ Memory bank is valid` | ok |
 | F6 | Independent review of the redesign passes | 10 | fresh-context review report | reviewer confirmed B1-B3/M1-M9 fixed after the template-gate fix | ok |
+| F9 | Convergence report says converged | 11 | `grep '^\*\*Status:\*\* converged' convergence.md` | match; exit 0 | ok |
+| F10 | Static trigger matrix passes | 11 | `./scripts/eval-skills.sh` | all cases pass | ok |
 
 ## Acceptance checklist
 - [x] Every requirement row has a check that could fail.

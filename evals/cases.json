@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "note": "Static trigger matrix: each case checks that the command exists, the expected skill exists, and the prompt contains a declared trigger. It does not call a model.",
+  "cases": [
+    {
+      "prompt": "recover the state from the memory bank and tell me the next action",
+      "command": "recover",
+      "skill": "memory-bank-management",
+      "triggers": ["recover", "memory bank"]
+    },
+    {
+      "prompt": "grill me on this idea, then research primary sources before we spec it",
+      "command": "discover",
+      "skill": "grill-with-docs",
+      "triggers": ["grill", "research"]
+    },
+    {
+      "prompt": "turn the discovery notes into a spec with test seams",
+      "command": "define",
+      "skill": "to-spec",
+      "triggers": ["spec", "seams"]
+    },
+    {
+      "prompt": "split the spec into tracer tickets with blocking edges",
+      "command": "plan",
+      "skill": "to-tickets",
+      "triggers": ["tickets", "blocking"]
+    },
+    {
+      "prompt": "build one ticket with TDD in a fresh context",
+      "command": "build",
+      "skill": "implement",
+      "triggers": ["build", "tdd"]
+    },
+    {
+      "prompt": "audit the acceptance rows and review the diff",
+      "command": "verify",
+      "skill": "code-review",
+      "triggers": ["audit", "review"]
+    },
+    {
+      "prompt": "converge the code against the spec and append any gaps",
+      "command": "converge",
+      "skill": "code-review",
+      "triggers": ["converge", "gaps"]
+    },
+    {
+      "prompt": "write the session record, verified evidence and lessons",
+      "command": "learn",
+      "skill": "memory-bank-management",
+      "triggers": ["session", "lessons"]
+    },
+    {
+      "prompt": "route this task through the pipeline and start at the earliest stage",
+      "command": "pipeline",
+      "skill": "grilling",
+      "triggers": ["pipeline", "stage"]
+    }
+  ]
+}

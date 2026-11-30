@@ -41,3 +41,19 @@
 **Status:** ✅ Complete
 
 ---
+
+## 2026-11-30 — A-grade hardening
+**Objective:** Close the gaps the plain agents named: payload install, converge gate, trigger evals, optional context.
+
+**Actions:**
+- Added `install.sh --payload` for `PIPELINE.md`, 11 templates, `AGENTS.kit.md` and 9 commands.
+- Made `/converge` write `convergence.md`; Verify requires `Status: converged`.
+- Added `evals/cases.json` and `scripts/eval-skills.sh` as a static trigger matrix.
+- Added `systemPatterns.md` and `techContext.md` as optional context.
+- Added F9 convergence and F10 eval gates; `verify.sh` now runs 51 checks.
+
+**Verified:** `./scripts/verify.sh` -> 51 passed, 0 failed; payload install -> 11 templates + 9 commands; `./scripts/eval-skills.sh` -> 9/9 cases; commit `8f5fabba1a51d75dad4e8230ec84d5a5bb48eb1d`.
+
+**Status:** ⏳ In Progress (fresh plain-agent rating pending)
+
+---

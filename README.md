@@ -67,6 +67,9 @@ From this repo:
 ./install.sh --target all          # all three
 ./install.sh --target project --dest /path/to/repo/.agents/skills
 ./install.sh --target omp --dry-run
+
+# One command: skills plus the pipeline payload and commands
+./install.sh --target omp --payload /path/to/repo
 ```
 
 Then, once per target repo:

@@ -108,3 +108,14 @@ Work the frontier: any ticket whose blockers are done.
 ## Frontier
 
 Start with 01 and 04. 02 and 03 follow 01. 05 follows 02 and 03. 07 and 08 follow 01; 09 follows 07 and 08; 10 follows 09. 06 is last.
+
+## 11 A-grade hardening
+
+**Blocked by:** 06
+**Status:** done
+
+- [x] `install.sh --payload DIR` copies PIPELINE, templates and commands.
+- [x] `/converge` writes `convergence.md`; Verify requires `Status: converged`.
+- [x] Static trigger matrix runs in `scripts/eval-skills.sh` and `verify.sh`.
+- [x] Optional `systemPatterns.md` and `techContext.md` added.
+- [x] 47+ checks pass, including F9/F10.

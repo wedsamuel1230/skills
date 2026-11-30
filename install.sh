@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="omp"
 DEST=""
 COMMANDS_DIR=""
+PAYLOAD_DIR=""
 DRY_RUN=0
 FORCE=0
 
@@ -31,7 +32,7 @@ SKILLS=(
 
 usage() {
   cat <<'EOF'
-Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--commands DIR] [--dry-run] [--force]
+Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--commands DIR] [--payload DIR] [--dry-run] [--force]
 
   --target omp       Install to ~/.omp/agent/skills (default)
   --target claude    Install to ~/.claude/skills
@@ -39,6 +40,7 @@ Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--commands 
   --target all       Install to all three
   --dest PATH        Override the project-local destination
   --commands DIR     Copy the slash commands to DIR
+  --payload DIR      Copy PIPELINE.md, templates and commands into DIR
   --dry-run          Print destinations without writing
   --force            Replace an existing skill folder
 EOF
@@ -59,6 +61,11 @@ while [ $# -gt 0 ]; do
     --commands)
       [ $# -ge 2 ] || { echo "missing value for --commands" >&2; exit 2; }
       COMMANDS_DIR="$2"
+      shift 2
+      ;;
+    --payload)
+      [ $# -ge 2 ] || { echo "missing value for --payload" >&2; exit 2; }
+      PAYLOAD_DIR="$2"
       shift 2
       ;;
     --dry-run)
@@ -139,5 +146,22 @@ if [ -n "$COMMANDS_DIR" ]; then
     mkdir -p "$COMMANDS_DIR"
     cp "$ROOT"/.opencode/commands/*.md "$COMMANDS_DIR"/
     echo "  installed commands in $COMMANDS_DIR"
+  fi
+fi
+
+if [ -n "$PAYLOAD_DIR" ]; then
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "payload -> $PAYLOAD_DIR"
+  else
+    mkdir -p "$PAYLOAD_DIR/templates" "$PAYLOAD_DIR/.opencode/commands"
+    cp "$ROOT"/templates/* "$PAYLOAD_DIR/templates/"
+    cp "$ROOT"/templates/AGENTS.md "$PAYLOAD_DIR/AGENTS.kit.md"
+    cp "$ROOT"/.opencode/commands/*.md "$PAYLOAD_DIR/.opencode/commands/"
+    if [ -e "$PAYLOAD_DIR/PIPELINE.md" ] && [ "$FORCE" -ne 1 ]; then
+      echo "  skip existing $PAYLOAD_DIR/PIPELINE.md (use --force)"
+    else
+      cp "$ROOT/PIPELINE.md" "$PAYLOAD_DIR/PIPELINE.md"
+    fi
+    echo "  installed payload in $PAYLOAD_DIR"
   fi
 fi
