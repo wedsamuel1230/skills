@@ -86,9 +86,9 @@ Borrow: optional `systemPatterns.md` and `techContext.md`; keep the always-on se
 | Spec | `to-spec` | Spec Kit specify + checklist | No requirements-quality checklist gate |
 | Plan | Tracer tickets | BMAD ticket tree, Superpowers bite-sized tasks | Flat tickets; no epic/story hierarchy |
 | Build | `implement-spec`, TDD | Superpowers worktrees + subagent-driven | Worktree isolation is described, not automated |
-| Verify | `code-review` + `verification.md` | Spec Kit converge, Superpowers verification skill | No converge loop; no skill-behaviour evals |
+| Verify | `code-review` + `verification.md` | Spec Kit converge, Superpowers verification skill | `/converge` command exists but is not a pipeline gate; no skill-behaviour evals |
 | Memory | 4-file bank + plan artifacts | Cline 6-file bank | No optional systemPatterns/techContext |
-| Evidence | SESSION `Verified`, `features.json` | ADRs in VCS (GDS/AWS) | No mandatory commit SHA in the entry |
+| Evidence | SESSION `Verified`, `features.json` | ADRs in VCS (GDS/AWS) | ADR 0003 requires a commit SHA; no automated check yet |
 | Context | 18 skills, description budget | Anthropic progressive disclosure | No measured token report |
 | Evaluation | `verify.sh` | Superpowers evals, BMAD eval | No behavioural evaluation of skills |
 | Distribution | zip + git | Plugin marketplaces | No versioned plugin manifest |
@@ -117,7 +117,7 @@ S is earned by evidence outside the author's own session. A higher self-score al
 
 | Priority | Action | Borrowed from | Effect |
 |---|---|---|---|
-| P0 | Add `/converge`: compare code against spec, tickets and verification; append gaps until clean | Spec Kit | Verification, evidence |
+| P0 | Make `/converge` a Verify gate: compare code against spec, tickets and verification; append gaps until clean | Spec Kit | Verification, evidence |
 | P0 | Add a session-start bootstrap command that reads activeContext and SESSION | Superpowers | Decision survivability, context |
 | P1 | Add skill-behaviour evals: does each stage skill trigger on a matching prompt? | Superpowers, BMAD | Verification, reuse |
 | P1 | Automate worktree isolation for Build | Superpowers | Maintenance, verification |

@@ -7,6 +7,8 @@ Two contexts are rated separately: single-session work and multi-session work.
 
 No scores appear in this file. Score from the artifacts below.
 
+External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is not bundled. They explain the harness, not the kit; every other source is in this repo.
+
 ## Sources
 
 | ID | Path | What it shows |

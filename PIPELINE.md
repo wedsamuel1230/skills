@@ -20,21 +20,24 @@ Older artifacts use the previous names: Memory load = Recover, Grill = Discover,
 
 ## Stages
 
-| # | Stage | Skill | Artifact | Gate |
+| # | Stage | Lead | Artifact | Gate |
 |---|---|---|---|---|
 | 0 | Recover | `memory-bank-management` | `activeContext.md` recovery state | Four canonical files read |
-| 1 | Discover | `grilling`, `grill-with-docs`, `domain-modeling`, `research` | `discovery.md`, findings in `research/`, glossary terms, ADRs | Frontier empty; research questions answered or parked |
-| 2 | Define | `to-spec` (optional `writing-plans`) | Spec, published `ready-for-agent` | Seams confirmed; ambiguity clarified |
+| 1 | Discover | `grill-with-docs` | `discovery.md`, findings in `research/`, glossary terms, ADRs | Frontier empty; research questions answered or parked |
+| 2 | Define | `to-spec` | Spec, published `ready-for-agent` | Seams confirmed; ambiguity clarified |
 | 3 | Plan | `to-tickets` | Vertical slices with blocking edges | Wed approves the graph |
-| 4 | Build | `implement` or `implement-spec`, `tdd` | Integration branch, commits | Frontier empty; suite green |
+| 4 | Build | `implement` | Integration branch, commits | Frontier empty; suite green |
 | 5 | Verify | `code-review` | Findings + acceptance audit against `verification.md` | Findings fixed; criteria proved |
-| 6 | Learn | `memory-bank-management`, `retro` | SESSION, logs, lessons | `Verified` has evidence |
+| 6 | Learn | `memory-bank-management` | SESSION, logs, lessons | `Verified` has evidence |
+
+Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Define may use `writing-plans`; Build uses `tdd` or `implement-spec`; Learn uses `retro`.
 
 ## Stage detail
 
 ### 0 Recover
 
-- Read `projectbrief.md`, `activeContext.md`, `SESSION.md`, `master-plan.md`.
+- Fast path: read `activeContext.md` and `SESSION.md`, then resume.
+- Full Recover: read `projectbrief.md` -> `activeContext.md` -> `SESSION.md` -> `master-plan.md`.
 - If the SESSION index exceeds 20 entries, archive the oldest and keep the latest 10.
 - Resume from `activeContext.md`.
 
@@ -93,6 +96,14 @@ Older artifacts use the previous names: Memory load = Recover, Grill = Discover,
 - At a phase boundary: continue, `/clear`, `/compact`, subagent or `/handoff`.
 - Use `/handoff` only for a new harness, a new directory, a colleague, or a mid-phase fork.
 - `pre-compact` is a hard rule: write `activeContext.md` first.
+
+## Concurrency
+
+- `SESSION.md` is append-only. Never rewrite another agent's entry; add a new one.
+- `activeContext.md` has one writer at a time. Re-read before writing; if two agents are active, use a worktree.
+- One agent owns the bank per session. The other writes a handoff note instead.
+- Commit before switching agents, and merge session entries in date order.
+- `handoff` is for portability, not continuity. Continuity lives in the bank.
 
 ## Artifact map
 

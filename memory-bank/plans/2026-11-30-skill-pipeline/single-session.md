@@ -5,7 +5,7 @@ Use when the change fits one context window, has no parallel work, and can close
 ## Flow
 
 0. **Recover** (if the repo has a memory bank)
-   - Read `projectbrief.md`, `activeContext.md`, `SESSION.md`, `master-plan.md`.
+   - Fast path: read `activeContext.md` and `SESSION.md`. Full order is in `PIPELINE.md`.
    - Resume from `activeContext.md` recovery instructions.
 
 1. **Discover** (optional, 3-5 questions)

@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="omp"
 DEST=""
+COMMANDS_DIR=""
 DRY_RUN=0
 FORCE=0
 
@@ -30,13 +31,14 @@ SKILLS=(
 
 usage() {
   cat <<'EOF'
-Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--dry-run] [--force]
+Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--commands DIR] [--dry-run] [--force]
 
   --target omp       Install to ~/.omp/agent/skills (default)
   --target claude    Install to ~/.claude/skills
   --target project   Install to $PWD/.agents/skills, or --dest PATH
   --target all       Install to all three
   --dest PATH        Override the project-local destination
+  --commands DIR     Copy the slash commands to DIR
   --dry-run          Print destinations without writing
   --force            Replace an existing skill folder
 EOF
@@ -52,6 +54,11 @@ while [ $# -gt 0 ]; do
     --dest)
       [ $# -ge 2 ] || { echo "missing value for --dest" >&2; exit 2; }
       DEST="$2"
+      shift 2
+      ;;
+    --commands)
+      [ $# -ge 2 ] || { echo "missing value for --commands" >&2; exit 2; }
+      COMMANDS_DIR="$2"
       shift 2
       ;;
     --dry-run)
@@ -124,3 +131,13 @@ for target in "${TARGETS[@]}"; do
     echo "  installed $skill"
   done
 done
+
+if [ -n "$COMMANDS_DIR" ]; then
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "commands -> $COMMANDS_DIR"
+  else
+    mkdir -p "$COMMANDS_DIR"
+    cp "$ROOT"/.opencode/commands/*.md "$COMMANDS_DIR"/
+    echo "  installed commands in $COMMANDS_DIR"
+  fi
+fi

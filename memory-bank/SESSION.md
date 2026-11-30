@@ -7,6 +7,8 @@
 - Created memory-bank directory structure
 - Initialized core files from templates
 
+**Verified:** none (initialization only)
+
 **Status:** ✅ Complete
 
 ---
@@ -34,6 +36,6 @@
 - [LESSON] A format validator can pass a bank whose SESSION entry has no evidence; the reviewer catches it.
 - [LESSON] A rating is only credible when the artifact chain is committed and reproducible.
 
-**Status:** ✅ Complete
+**Status:** ⏳ In Progress (plain-agent rating, F6 re-check and zip pending)
 
 ---

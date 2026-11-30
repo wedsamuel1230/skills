@@ -4,7 +4,7 @@ Use when the work spans sessions, tickets or parallel implementers. The unit tha
 
 ## Phase 0: Recover
 
-- Read `projectbrief.md`, `activeContext.md`, `SESSION.md`, `master-plan.md`.
+- Fast path: read `activeContext.md` and `SESSION.md`. Full order is in `PIPELINE.md`.
 - If the SESSION index exceeds 20 entries, archive the oldest and keep the latest 10.
 - Resume from `activeContext.md`.
 

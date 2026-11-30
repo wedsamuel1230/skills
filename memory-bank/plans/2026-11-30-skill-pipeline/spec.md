@@ -35,7 +35,7 @@ A git repo named `skills` at `project/ai-related/skills`. It contains:
 
 ## Implementation Decisions
 
-- Repo location: `/Users/wed/Documents/project/ai-related/skills`.
+- Repo location: `project/ai-related/skills` under the owner's home.
 - Repo name: `skills`; skill folders live at the repo root.
 - Core set (18): grilling, grill-with-docs, domain-modeling, to-spec, to-tickets, implement, implement-spec, tdd, code-review, retro, handoff, memory-bank-management, setup-matt-pocock-skills, writing-plans, research, triage, codebase-design, writing-for-agents.
 - Skill folders are copies, not symlinks. The repo is a snapshot.

@@ -2,6 +2,8 @@
 
 Portable engineering skill set and operating pipeline. The repo bundles 18 skills. Snapshot date: 2026-11-30. Owner: Wed.
 
+`Wed` in these docs means the repo owner. Substitute your own name when you adopt the kit.
+
 ## Purpose
 
 Another agent or machine can install this set and run the same flow:
@@ -28,7 +30,7 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 
 ## Default read policy
 
-If `memory-bank/activeContext.md` exists, read it and `SESSION.md` first. Read `projectbrief.md` and `master-plan.md` when resuming. Read `PIPELINE.md` only when a stage gate is unclear. Read plan artifacts only for the active feature.
+If `memory-bank/activeContext.md` exists, fast path: read it and `SESSION.md`. Full Recover order is in `PIPELINE.md` (projectbrief -> activeContext -> SESSION -> master-plan). Read `PIPELINE.md` only when a stage gate is unclear. Read plan artifacts only for the active feature.
 
 ## Slash commands
 
@@ -49,8 +51,8 @@ The repo ships commands in `.opencode/commands/`:
 To use them in another repo:
 
 ```bash
-mkdir -p /path/to/repo/.opencode/commands
-cp .opencode/commands/*.md /path/to/repo/.opencode/commands/
+./install.sh --target omp --commands /path/to/repo/.opencode/commands
+./install.sh --target claude --commands /path/to/repo/.claude/commands
 ```
 
 ## Install

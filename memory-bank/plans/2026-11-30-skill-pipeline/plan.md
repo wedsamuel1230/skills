@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Repo path: `/Users/wed/Documents/project/ai-related/skills`.
+- Repo path: `project/ai-related/skills` under the owner's home.
 - Core set: 18 skills, no upstream edits.
 - No push without a second confirmation.
 - Every completion claim names a command and its result.

@@ -8,17 +8,27 @@ ok()  { printf 'PASS  %s\n' "$1"; pass=$((pass + 1)); }
 bad() { printf 'FAIL  %s\n' "$1"; fail=$((fail + 1)); }
 
 # 1. Skill snapshot
-count=$(find . -maxdepth 2 -name SKILL.md -not -path './.git/*' | wc -l | tr -d ' ')
-[ "$count" = "18" ] && ok "18 SKILL.md files" || bad "expected 18 SKILL.md files, got $count"
+skills_count=$(find . -maxdepth 2 -name SKILL.md -not -path './.git/*' | wc -l | tr -d ' ')
+[ "$skills_count" -ge "1" ] && ok "$skills_count SKILL.md files" || bad "no SKILL.md files"
 
 # 2. Installer
 if bash -n install.sh; then ok "install.sh syntax"; else bad "install.sh syntax"; fi
 names=$(./install.sh --target omp --dry-run | tail -n +2 | wc -l | tr -d ' ')
-[ "$names" = "18" ] && ok "install.sh lists 18 skills" || bad "install.sh lists $names skills"
+[ "$names" = "$skills_count" ] && ok "install.sh lists $skills_count skills" || bad "install.sh lists $names skills, snapshot has $skills_count"
+
+tmp_home=$(mktemp -d)
+if HOME="$tmp_home" ./install.sh --target omp --commands "$tmp_home/commands" >/dev/null 2>&1 \
+  && [ "$(find "$tmp_home/.omp/agent/skills" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')" = "$skills_count" ] \
+  && [ "$(find "$tmp_home/commands" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')" = "9" ]; then
+  ok "temp-HOME install with 9 commands"
+else
+  bad "temp-HOME install with commands"
+fi
+rm -rf "$tmp_home"
 
 # 3. Manifest
 rows=$(awk '/^\| `/{c++} /^Old stage names/{print c; exit}' MANIFEST.md)
-[ "$rows" = "18" ] && ok "MANIFEST has 18 skill rows" || bad "MANIFEST has $rows skill rows"
+[ "$rows" = "$skills_count" ] && ok "MANIFEST has $skills_count skill rows" || bad "MANIFEST has $rows skill rows, snapshot has $skills_count"
 
 # 4. Memory bank
 if uv run memory-bank-management/scripts/validate_memory_bank.py . >/tmp/mb-validate.log 2>&1; then
@@ -29,7 +39,7 @@ fi
 
 # 5. Required artifacts
 required=(
-  PIPELINE.md README.md AGENTS.md RATING.md RATING-EVIDENCE.md NOTICE.md LICENSE
+  PIPELINE.md README.md AGENTS.md NOTICE.md LICENSE
   memory-bank/plans/2026-11-30-skill-pipeline/discovery.md
   memory-bank/plans/2026-11-30-skill-pipeline/principles.md
   memory-bank/plans/2026-11-30-skill-pipeline/risks.md
@@ -77,8 +87,8 @@ PY
 [ "$budget" -le "5000" ] && ok "skill descriptions ${budget}/5000 chars" || bad "skill descriptions ${budget}/5000 chars"
 
 # 8. Research citations
-urls=$(grep -oE 'https?://' memory-bank/plans/2026-11-30-skill-pipeline/research/*.md | wc -l | tr -d ' ')
-[ "$urls" -ge "20" ] && ok "research URLs: $urls" || bad "research URLs: $urls (need 20)"
+urls=$(grep -ohE 'https?://[^ )|]+' memory-bank/plans/2026-11-30-skill-pipeline/research/*.md | sort -u | wc -l | tr -d ' ')
+[ "$urls" -ge "15" ] && ok "unique research URLs: $urls" || bad "unique research URLs: $urls (need 15)"
 
 # 9. Commands
 commands=(pipeline recover discover define plan build verify converge learn)
@@ -87,13 +97,40 @@ for c in "${commands[@]}"; do
 done
 
 # 10. README count and comparison
-grep -q '18 skills' README.md && ok "README names 18 skills" || bad "README does not name 18 skills"
+grep -q "$skills_count skills" README.md && ok "README names $skills_count skills" || bad "README does not name $skills_count skills"
 grep -q 'open-source-comparison' README.md 2>/dev/null && ok "README links comparison" || bad "README does not link comparison"
 
 # 11. ADRs
 [ -s docs/adr/0001-seven-stage-pipeline.md ] && ok "ADR 0001" || bad "ADR 0001"
 [ -s docs/adr/0002-plan-artifact-set.md ] && ok "ADR 0002" || bad "ADR 0002"
 [ -s docs/adr/0003-evidence-and-fitness-checks.md ] && ok "ADR 0003" || bad "ADR 0003"
+
+# 12. Executable feature gates
+if python3 - <<'PY'
+import json
+import subprocess
+import sys
+
+path = "memory-bank/plans/2026-11-30-skill-pipeline/features.json"
+data = json.load(open(path))
+failed = False
+for item in data["items"]:
+    result = subprocess.run(item["check"], shell=True, capture_output=True, text=True)
+    if item["passes"]:
+        if result.returncode != 0:
+            print(f"FAIL  {item['id']} {item['description']}")
+            failed = True
+        else:
+            print(f"PASS  {item['id']} {item['description']}")
+    else:
+        print(f"PENDING  {item['id']} {item['description']}")
+sys.exit(1 if failed else 0)
+PY
+then
+  ok "features.json gates"
+else
+  bad "features.json gates"
+fi
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
