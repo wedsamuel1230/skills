@@ -6,7 +6,7 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 
 ## Current Task
 
-Collect the plain-agent rating, reconcile it with the structured pass, update the page, ask the reviewer to re-check F6, then zip and hand over. The first commit is `1c7fbd68224fb6fb6a82cb4096162c6e58206051`.
+Handover complete: plain-agent rating 73, F6 closed, 47/47 checks, zip built. The remaining decision is whether to create and push the private GitHub remote.
 
 ## Pending
 
@@ -18,7 +18,7 @@ Collect the plain-agent rating, reconcile it with the structured pass, update th
 - [x] Patch the HTML page with commands, S grade, comparison and the plain rating.
 - [x] Re-run `scripts/verify.sh` after the last edit.
 - [x] Collect the third plain-agent rating and update the headline.
-- [ ] Zip and verify with `unzip -t`.
+- [x] Zip and verify with `unzip -t`.
 - [x] Ask the reviewer to re-check F6 and fix any remaining finding.
 - [ ] Ask Wed before creating or pushing a private GitHub remote.
 

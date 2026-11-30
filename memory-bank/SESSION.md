@@ -24,7 +24,7 @@
 - Added `/pipeline` plus eight stage commands, three ADRs, `scripts/verify.sh` and CI.
 - Ran a structured rating and an independent verifier pass; commissioned a plain-agent rating.
 
-**Verified:** `./scripts/verify.sh` -> 38 passed, 0 failed; `bash -n install.sh` -> SYNTAX_OK; temp-HOME install -> 18 `SKILL.md`; `uv run memory-bank-management/scripts/validate_memory_bank.py .` -> valid; commit `1c7fbd68224fb6fb6a82cb4096162c6e58206051`.
+**Verified:** `./scripts/verify.sh` -> 47 passed, 0 failed; fresh `git archive` copy -> 47 passed, 0 failed; `bash -n install.sh` -> SYNTAX_OK; temp-HOME install -> 18 `SKILL.md` + 9 commands; `uv run memory-bank-management/scripts/validate_memory_bank.py .` -> valid; `unzip -t skills-2026-11-30.zip` -> no errors; commit `68d0edddf7b7ac4b7589fa518b27c9ef90c23e6c`.
 
 **Decisions:**
 - [DEC] Seven stage names replace the bespoke names; old names keep a mapping line.
@@ -36,6 +36,8 @@
 - [LESSON] A format validator can pass a bank whose SESSION entry has no evidence; the reviewer catches it.
 - [LESSON] A rating is only credible when the artifact chain is committed and reproducible.
 
-**Status:** ⏳ In Progress (plain-agent rating, F6 re-check and zip pending)
+**Artifact:** `../skills-2026-11-30.zip` (223 KB, 18 skills, 9 templates, 9 commands, page).
+
+**Status:** ✅ Complete
 
 ---

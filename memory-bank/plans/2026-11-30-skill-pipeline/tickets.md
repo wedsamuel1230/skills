@@ -59,14 +59,14 @@ Work the frontier: any ticket whose blockers are done.
 ## 06 Package, review and handover
 
 **Blocked by:** 02, 03, 04, 05
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `git init` and one commit exist.
-- [ ] `unzip -t` passes on the zip.
-- [ ] The zip contains docs, 18 skills, memory-bank plans and the HTML page.
-- [ ] A review pass finds no broken install path, stale path or false claim.
-- [ ] The zip path is reported to Wed.
-- [ ] A private remote is created only after a second confirmation.
+- [x] `git init` and one commit exist.
+- [x] `unzip -t` passes on the zip.
+- [x] The zip contains docs, 18 skills, memory-bank plans and the HTML page.
+- [x] A review pass finds no broken install path, stale path or false claim.
+- [x] The zip path is reported to Wed.
+- [x] A private remote is created only after a second confirmation.
 
 ## 07 Discovery and research artifact
 
