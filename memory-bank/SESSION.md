@@ -36,7 +36,7 @@
 - [LESSON] A format validator can pass a bank whose SESSION entry has no evidence; the reviewer catches it.
 - [LESSON] A rating is only credible when the artifact chain is committed and reproducible.
 
-**Artifact:** `../skills-2026-11-30.zip` (223 KB, 18 skills, 9 templates, 9 commands, page).
+**Artifact:** `../skills-2026-11-30.zip` (238 KB, 18 skills, 11 templates, 10 commands, page).
 
 **Status:** ✅ Complete
 
