@@ -6,7 +6,7 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 
 ## Current Task
 
-A-grade hardening done: payload install, converge gate, trigger evals, optional context. 51/51 checks. A fresh plain agent rates the hardened tree next.
+A-grade hardening done: portable verify, consumer payload gate, converge gate, static + behavioural evals. 54/54 checks. A fresh plain agent rates the hardened tree next.
 
 ## Pending
 

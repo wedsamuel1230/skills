@@ -19,6 +19,8 @@
 | F8 | Acceptance checklist has no unchecked item | 11 | `! grep '^- \[ \]' verification.md` | no match; exit 0 | ok |
 | F9 | Convergence report says converged | 11 | `grep '^\*\*Status:\*\* converged' convergence.md` | match; exit 0 | ok |
 | F10 | Static trigger matrix passes | 11 | `./scripts/eval-skills.sh` | all cases pass | ok |
+| F11 | Discovery and verification are substantive | 11 | section + word-count check | discovery > 80 words; traceability table present | ok |
+| F12 | Behavioural trigger eval recorded 10/10 | 11 | `grep '10/10 matched' evals/results-2026-11-30.md` | 10/10 judge match | ok |
 
 ## Acceptance checklist
 - [x] Every requirement row has a check that could fail.

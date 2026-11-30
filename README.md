@@ -79,15 +79,16 @@ From this repo:
 Then, once per target repo:
 
 ```bash
-# 1. Configure tracker, triage labels and domain docs
-#    Run /setup-matt-pocock-skills inside that repo.
+# 1. One command installs the payload: PIPELINE, templates, scripts, evals,
+#    a bank skeleton, local skills and 10 commands.
+./install.sh --target omp --payload /path/to/repo
 
-# 2. Initialize a memory bank if the repo has none
-uv run memory-bank-management/scripts/init_memory_bank.py /path/to/repo
+# 2. Configure tracker, triage labels and domain docs
+#    Run /setup inside that repo.
 
-# 3. Copy the blank plan templates and the pipeline
-cp -R templates /path/to/repo/memory-bank/plans/<feature>
-cp PIPELINE.md /path/to/repo/
+# 3. Or copy a blank feature folder by hand
+mkdir -p /path/to/repo/memory-bank/plans/<feature>
+cp -R templates/. /path/to/repo/memory-bank/plans/<feature>/
 ```
 
 ## Rules

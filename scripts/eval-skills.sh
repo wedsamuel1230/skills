@@ -14,12 +14,16 @@ failed = False
 for case in data["cases"]:
     name = f"{case['command']}: {case['prompt'][:48]}"
     command = pathlib.Path(".opencode/commands") / f"{case['command']}.md"
-    skill = pathlib.Path(case["skill"]) / "SKILL.md"
+    skill_paths = [
+        pathlib.Path(case["skill"]) / "SKILL.md",
+        pathlib.Path(".agents/skills") / case["skill"] / "SKILL.md",
+        pathlib.Path.home() / ".omp/agent/skills" / case["skill"] / "SKILL.md",
+    ]
     problems = []
     if not command.is_file():
         problems.append(f"missing {command}")
-    if case["skill"] != "-" and not skill.is_file():
-        problems.append(f"missing {skill}")
+    if case["skill"] != "-" and not any(p.is_file() for p in skill_paths):
+        problems.append(f"missing skill {case['skill']}")
     low = case["prompt"].lower()
     if not any(t.lower() in low for t in case["triggers"]):
         problems.append("no trigger in prompt")

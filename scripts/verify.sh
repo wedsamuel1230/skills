@@ -50,6 +50,7 @@ required=(
   memory-bank/plans/2026-11-30-skill-pipeline/research/agent-viability-2026-11-30.md
   memory-bank/plans/2026-11-30-skill-pipeline/research/grade-a-2026-11-30.md
   memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md
+  evals/results-2026-11-30.md
   pages/skills-pipeline.html
 )
 for f in "${required[@]}"; do
@@ -102,6 +103,23 @@ for c in "${commands[@]}"; do
   [ -s ".opencode/commands/$c.md" ] && ok "/$c command" || bad "missing /$c command"
 done
 if ./scripts/eval-skills.sh >/dev/null 2>&1; then ok "static trigger matrix"; else bad "static trigger matrix"; fi
+
+# Consumer path: payload bank, local skills, eval and a sample feature gate
+payload_dir=$(mktemp -d)
+payload_home=$(mktemp -d)
+if HOME="$payload_home" ./install.sh --target omp --payload "$payload_dir/repo" >/dev/null 2>&1 \
+  && [ -s "$payload_dir/repo/README.md" ] \
+  && [ -s "$payload_dir/repo/LICENSE" ] \
+  && [ -s "$payload_dir/repo/NOTICE.md" ] \
+  && [ "$(find "$payload_dir/repo/.agents/skills" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')" = "$skills_count" ] \
+  && (cd "$payload_dir/repo" && uv run .agents/skills/memory-bank-management/scripts/validate_memory_bank.py . >/dev/null 2>&1) \
+  && (cd "$payload_dir/repo" && ./scripts/eval-skills.sh >/dev/null 2>&1) \
+  && (cd "$payload_dir/repo" && mkdir -p memory-bank/plans/demo && printf '{"items":[{"id":"D1","description":"demo","check":"test -f PIPELINE.md","passes":true}]}' > memory-bank/plans/demo/features.json && ./scripts/verify-feature.sh memory-bank/plans/demo >/dev/null 2>&1); then
+  ok "consumer payload: bank, eval and feature gate"
+else
+  bad "consumer payload"
+fi
+rm -rf "$payload_dir" "$payload_home"
 
 # 10. README count and comparison
 grep -q "$skills_count skills" README.md && ok "README names $skills_count skills" || bad "README does not name $skills_count skills"

@@ -18,6 +18,10 @@ omp --model opencode-go/glm-5.3 -p "<prompt>"
 
 Record the chosen skill, the expected skill and the result. Treat a mismatch as a trigger bug, not a model bug.
 
+## Behavioural result
+
+`results-2026-11-30.md` records a `judge_batch` run over the 10 prompts: **10/10** matched the expected command. It is a model-judge routing check, not a harness-level trigger test.
+
 ## Why a static matrix still helps
 
 It catches the cheap failures: a renamed command, a deleted skill, a prompt that no longer contains the trigger, or a case added without a matching artifact. It is a contract, not a quality score.

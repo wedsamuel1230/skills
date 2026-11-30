@@ -64,10 +64,10 @@
 
 **Files:** `../skills-2026-11-30.zip`
 
-- [ ] `git init`, add, commit.
-- [ ] `ditto -c -k --keepParent skills skills-2026-11-30.zip` from the parent.
-- [ ] `unzip -t` passes.
-- [ ] Review the install path, links and claims.
+- [x] `git init`, add, commit.
+- [x] Zip built from the parent.
+- [x] `unzip -t` passes.
+- [x] Review the install path, links and claims.
 - [ ] Ask before creating a private remote.
 
 ## Self-review

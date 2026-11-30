@@ -159,9 +159,33 @@ if [ -n "$PAYLOAD_DIR" ]; then
     cp "$ROOT"/.opencode/commands/*.md "$PAYLOAD_DIR/.opencode/commands/"
     cp "$ROOT"/scripts/verify-feature.sh "$ROOT"/scripts/eval-skills.sh "$PAYLOAD_DIR/scripts/"
     cp "$ROOT"/evals/* "$PAYLOAD_DIR/evals/"
+    cp "$ROOT"/README.md "$ROOT"/LICENSE "$ROOT"/NOTICE.md "$PAYLOAD_DIR/"
+    mkdir -p "$PAYLOAD_DIR/.agents/skills"
+    for skill in "${SKILLS[@]}"; do
+      cp -R "$ROOT/$skill" "$PAYLOAD_DIR/.agents/skills/"
+    done
     if [ ! -d "$PAYLOAD_DIR/memory-bank" ]; then
       mkdir -p "$PAYLOAD_DIR/memory-bank/logs" "$PAYLOAD_DIR/memory-bank/archive" "$PAYLOAD_DIR/memory-bank/plans"
-      cp "$ROOT"/memory-bank-management/templates/*.md "$PAYLOAD_DIR/memory-bank/"
+      cp "$ROOT"/memory-bank-management/templates/projectbrief.md "$PAYLOAD_DIR/memory-bank/"
+      cp "$ROOT"/memory-bank-management/templates/activeContext.md "$PAYLOAD_DIR/memory-bank/"
+      cp "$ROOT"/memory-bank-management/templates/master-plan.md "$PAYLOAD_DIR/memory-bank/"
+      cp "$ROOT"/memory-bank-management/templates/daily-log.md "$PAYLOAD_DIR/memory-bank/logs/$(date +%F).md"
+      cp "$ROOT"/memory-bank/README.md "$PAYLOAD_DIR/memory-bank/"
+      cat > "$PAYLOAD_DIR/memory-bank/SESSION.md" <<EOF
+# Session Log
+
+## $(date +%F) — Initialized
+**Objective:** Initialize the memory bank for this repo.
+
+**Actions:**
+- Created from the skills kit payload.
+
+**Verified:** none (initialization only)
+
+**Status:** ✅ Complete
+
+---
+EOF
       touch "$PAYLOAD_DIR/memory-bank/logs/.gitkeep" "$PAYLOAD_DIR/memory-bank/archive/.gitkeep"
     fi
     if [ -e "$PAYLOAD_DIR/PIPELINE.md" ] && [ "$FORCE" -ne 1 ]; then
