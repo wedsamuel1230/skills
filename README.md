@@ -60,6 +60,14 @@ To use them in another repo:
 ./install.sh --target claude --commands /path/to/repo/.claude/commands
 ```
 
+## Claude Code plugin
+
+The repo is also a Claude Code plugin: `.claude-plugin/plugin.json` points at the skill folders and `.opencode/commands/`.
+
+```bash
+claude --plugin-dir /path/to/skills
+```
+
 ## Install
 
 From this repo:

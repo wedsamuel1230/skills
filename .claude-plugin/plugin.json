@@ -1,0 +1,13 @@
+{
+  "name": "skills",
+  "displayName": "Skills Pipeline",
+  "version": "0.2.0",
+  "description": "Seven-stage engineering pipeline with a memory bank, plan templates, commands and verification.",
+  "author": {
+    "name": "Wed"
+  },
+  "license": "MIT",
+  "keywords": ["agent-skills", "engineering", "pipeline", "memory-bank"],
+  "skills": ["./"],
+  "commands": "./.opencode/commands"
+}

@@ -130,6 +130,7 @@ grep -q 'open-source-comparison' README.md 2>/dev/null && ok "README links compa
 [ -s docs/adr/0001-seven-stage-pipeline.md ] && ok "ADR 0001" || bad "ADR 0001"
 [ -s docs/adr/0002-plan-artifact-set.md ] && ok "ADR 0002" || bad "ADR 0002"
 [ -s docs/adr/0003-evidence-and-fitness-checks.md ] && ok "ADR 0003" || bad "ADR 0003"
+[ -s .claude-plugin/plugin.json ] && ok "Claude plugin manifest" || bad "Claude plugin manifest"
 
 # 12. Executable feature gates
 if python3 - <<'PY'

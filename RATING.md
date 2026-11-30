@@ -2,80 +2,84 @@
 
 **Date:** 2026-11-30
 **Primary method:** fresh plain agents with no prior context. Each chose its own criteria, scored the repo, then compared with the written ratings.
-**Headline:** **73 / 100 (B)** after fixes. Two earlier plain agents scored 68 and 70 on the pre-fix tree.
+**Headline:** **75 / 100 (B)** from the latest plain agent. The six plain-agent scores are 68, 70, 71, 72, 73 and 75 as the tree improved.
 
 ## Plain-agent results
 
-| Agent | Tree | Score | Strongest | Weakest |
-|---|---|---|---|---|
-| PlainRateA | pre-fix | 68 | System shape: stages, gates, four-file bank | Gates passed a blank discovery artifact; SESSION said Complete with F6 open |
-| PlainRateB | pre-fix | 70 | Operational pipeline and continuity mechanics | Fresh clone verify failed; structural checks; portability and licence friction |
-| PlainRateC | post-fix | 73 | Authentic snapshot; real mutation-sensitive sensor; low ceremony | Install payload incomplete; pending gate did not fail the build; stale evidence |
+| Agent | Tree | Score | Main finding |
+|---|---|---|---|
+| A | pre-fix | 68 | Gates passed a blank discovery artifact |
+| B | pre-fix | 70 | Fresh clone verify failed; structural checks |
+| C | post-payload | 73 | Payload incomplete; pending gate did not fail |
+| D | portable verify | 71 | Verify not portable; three artifact homes |
+| E | consumer path | 72 | Payload bank broken; blank artifacts passed |
+| F | behavioural evidence | 75 | F6/F12 were tautological; self-rating stale |
 
-The spread is 5 points. That is the honest uncertainty of a judgement-based score.
+The spread is 7 points. The latest score is the headline; earlier scores show which fix moved it.
 
-## PlainRateC criteria
+## Latest criteria (PlainRateF)
 
 | Criterion | Weight | Score |
 |---|---|---|
-| Workflow coherence | 15 | 12 |
-| Distribution and installability | 20 | 13 |
+| Workflow architecture and artifact model | 15 | 13 |
+| Install and distribution | 15 | 11 |
+| Verification and evidence integrity | 20 | 15 |
 | Skill quality and provenance | 15 | 12 |
-| Verification and evidence integrity | 20 | 14 |
 | Context economy | 10 | 8 |
 | Continuity and memory bank | 10 | 7 |
 | Documentation honesty and maintainability | 10 | 7 |
-| **Total** | **100** | **73** |
+| Eval realism | 5 | 2 |
+| **Total** | **100** | **75** |
 
-What it ran: `./scripts/verify.sh` -> 38/0; a fresh `git archive` copy -> 38/0; a mutation (delete ADR 0003) -> 37/1 with exit 1; temp-HOME install -> 18 skills + 9 commands; a diff against `~/.omp/agent/skills` -> 17/18 byte-identical.
+What it ran: `verify.sh` 54/54; fresh `git archive` 54/54; blank `discovery.md` -> 52/2 exit 1; delete ADR -> 53/1 exit 1; payload bank, eval and feature gate pass.
 
-## What the plain agents changed
+## What changed after 75
 
-- Tracked `memory-bank/archive/.gitkeep`, so a fresh checkout validates.
-- Added `install.sh --commands`, so Claude Code and project-local agents get the pipeline commands too.
-- Added `LICENSE`, `NOTICE.md` and `memory-bank-management/LICENSE`.
-- Made `features.json` gates executable and fail-closed.
-- Added a temp-HOME install check, unique-URL count and template-header scan.
-- Added blank `templates/`; README no longer tells a consumer to copy this repo's completed plan.
-- Replaced absolute paths with relative paths and defined `Wed` as the owner role.
+- Removed the tautological F6/F12 machine gates; review and behavioural evidence are manual rows now.
+- Added a rerunnable `evals/eval-behaviour.sh`; the live run scored **10/10** after fixing a biased Discover prompt.
+- Payload ships its own README, MANIFEST, LICENSE, NOTICE, local skills and a valid bank.
+- `verify.sh` accepts the payload only when the bank validates, the eval passes and a sample feature gate passes.
+- Added substantive-artifact gate F11; a blank discovery or verification now fails.
+- Added `Makefile` targets and a per-ticket acceptance step in `/build`.
 
-## Remaining gaps after 73
+## Remaining gaps to A
 
-1. **Install payload.** The skills and commands install, but `PIPELINE.md`, the playbooks and `templates/` need a copy step. A `--payload` flag would close it.
-2. **Pending gates.** `verify.sh` now fails on `passes:false`; the repo must keep F6/F8 green or the build is red.
-3. **Behavioural evaluation.** `verify.sh` checks structure. No eval proves each stage skill triggers on the right prompt.
-4. **Converge as a gate.** `/converge` exists; Verify does not require it yet.
-5. **Distribution.** Zip and git only; no plugin manifest or marketplace.
+1. **Distribution.** No plugin manifest or marketplace; install is still a script plus a zip.
+2. **Behavioural eval scope.** Ten command routes, not all 18 skills; the live script is harness-specific.
+3. **Dependency weight.** Bank validation needs `uv` and network access on a fresh machine.
+4. **Skill integration.** `writing-plans` is optional but depends on unbundled `superpowers:*` skills.
+5. **Gate realism.** Some principles and risks checks remain prose; only the mechanical ones run.
 
 ## Structured rubric (appendix)
 
-An earlier verifier scored the method with `agent-method-rating` on a six-dimension rubric.
+An earlier verifier scored the method with `agent-method-rating` on six dimensions.
 
 | Context | Scores (decision, verification, context, reuse, evidence, maintenance) | Total | Grade |
 |---|---|---|---|
 | Single-session | 4,4,4,4,3,3 | 74 | B |
 | Multi-session | 5,4,4,4,3,2 | 76 | B |
 
-This scores the **method**, not the shipped repo. It predates the plain-agent fixes. The plain-agent score is the headline because it measures the deliverable a consumer receives.
+This scores the method, not the shipped deliverable. The plain-agent score is the headline.
 
 ## Path to A and S
 
 | Priority | Action | Dimension |
 |---|---|---|
-| P0 | Add `install.sh --payload` for `PIPELINE.md`, playbooks and `templates/` | Distribution, reuse |
-| P0 | Keep every `features.json` gate green in CI; no pending pass | Evidence |
-| P1 | Add skill-behaviour evals: does each stage skill trigger on a matching prompt? | Verification |
-| P1 | Make `/converge` a required Verify step | Verification |
-| P2 | Add a plugin manifest and one-line install | Reuse, adoption |
-| P2 | Add optional `systemPatterns.md` and `techContext.md` | Continuity |
+| P0 | Add a plugin manifest and a one-line marketplace install | Distribution |
+| P0 | Run the behavioural eval across all 18 skills in CI with a pinned harness | Verification |
+| P1 | Remove `writing-plans` or bundle its Superpowers dependencies | Skill integration |
+| P1 | Remove the `uv`/network dependency from bank validation | Continuity |
+| P2 | Execute the remaining principles and risks checks | Evidence |
+| P2 | Add a pre-commit hook that runs `verify.sh` | Maintenance |
 
-[INFERENCE] With P0 and P1, the plain-agent score should reach the high 70s or low 80s. That is a projection, not a measurement.
+[INFERENCE] Closing P0 and P1 should put the plain-agent score in the mid-80s. It is a projection, not a measurement.
 
-**S grade** is not a higher self-score. It requires: 92+ from a fresh agent; five consecutive sessions with zero skipped verification rows; CI green for 30 days; one-command install verified on two harnesses by another agent; one ticket completed by another agent without help; and skill-behaviour evals passing.
+**S grade** is not a higher self-score. It requires: 92+ from a fresh agent; five consecutive sessions with zero skipped verification rows; CI green for 30 days; one-command install verified on two harnesses by another agent; one ticket completed by another agent without help; and the behavioural eval passing on a pinned harness.
 
 ## Sources
 
-- Plain-agent transcripts: `memory-bank/plans/2026-11-30-skill-pipeline/research/plain-agent-ratings-2026-11-30.md`
+- Plain-agent evidence: `memory-bank/plans/2026-11-30-skill-pipeline/research/plain-agent-ratings-2026-11-30.md`
 - Evidence pack: `RATING-EVIDENCE.md`
+- Behavioural eval: `evals/results-live-2026-11-30.md`
 - Grade path: `memory-bank/plans/2026-11-30-skill-pipeline/research/grade-a-2026-11-30.md`
 - Open-source comparison: `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md`
