@@ -15,11 +15,11 @@ Collect the plain-agent rating, reconcile it with the structured pass, update th
 - [x] Collect the structured and verifier ratings; write `RATING.md`.
 - [x] `git init` and the first commit.
 - [x] Collect two plain-agent ratings and make them the headline.
-- [ ] Patch the HTML page with commands, S grade, comparison and the plain rating.
-- [ ] Re-run `scripts/verify.sh` after the last edit.
-- [ ] Collect the third plain-agent rating and update the headline.
+- [x] Patch the HTML page with commands, S grade, comparison and the plain rating.
+- [x] Re-run `scripts/verify.sh` after the last edit.
+- [x] Collect the third plain-agent rating and update the headline.
 - [ ] Zip and verify with `unzip -t`.
-- [ ] Ask the reviewer to re-check F6 and fix any remaining finding.
+- [x] Ask the reviewer to re-check F6 and fix any remaining finding.
 - [ ] Ask Wed before creating or pushing a private GitHub remote.
 
 ## Recovery Instructions
