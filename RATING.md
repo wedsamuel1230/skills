@@ -46,7 +46,6 @@ What it ran: `verify.sh` 54/54; fresh `git archive` 54/54; blank `discovery.md` 
 ## Remaining gaps to A
 
 1. **Skill efficacy.** The evals prove command routing, not that a skill improves an outcome. No task-level A/B eval exists.
-2. **CI execution.** The workflow exists but has not run on a remote; local `verify.sh` is the evidence.
 3. **Dependency weight.** Bank validation needs `uv` and network access on a fresh machine.
 4. **Skill integration.** `writing-plans` is optional but depends on unbundled `superpowers:*` skills.
 5. **Gate realism.** Some principles and risks checks remain prose; only the mechanical ones run.

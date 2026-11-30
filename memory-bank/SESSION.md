@@ -57,3 +57,16 @@
 **Status:** ⏳ In Progress (fresh plain-agent rating pending)
 
 ---
+
+## 2026-11-30 — Private remote
+**Objective:** Publish the repo to a private GitHub remote and run CI.
+
+**Actions:**
+- Created `wedsamuel1230/skills` as a private repository.
+- Pushed `main`; the `verify` workflow ran on GitHub Actions.
+
+**Verified:** `gh repo view` -> PRIVATE; run `46361200047` -> success in 10s; remote `https://github.com/wedsamuel1230/skills`.
+
+**Status:** ✅ Complete
+
+---
