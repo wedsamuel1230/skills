@@ -1,0 +1,13 @@
+{
+  "feature": "<feature>",
+  "updated": "YYYY-MM-DD",
+  "rule": "Flip passes to true only with recorded evidence. Never delete or edit a check to make it pass.",
+  "items": [
+    {
+      "id": "F1",
+      "description": "<requirement>",
+      "check": "<command that fails when the requirement is false>",
+      "passes": false
+    }
+  ]
+}

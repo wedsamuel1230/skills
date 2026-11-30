@@ -1,83 +1,81 @@
 # Rating: engineering skill pipeline
 
 **Date:** 2026-11-30
-**Target:** the installed engineering skill set plus its operating pipeline.
-**Method:** `agent-method-rating` six-dimension rubric, weights 25/20/15/10/15/15.
-**Evidence:** `RATING-EVIDENCE.md`.
-**Independent pass:** a fresh-context verifier scored the same evidence without seeing the author's draft.
+**Primary method:** fresh plain agents with no prior context. Each chose its own criteria, scored the repo, then compared with the written ratings.
+**Headline:** **73 / 100 (B)** after fixes. Two earlier plain agents scored 68 and 70 on the pre-fix tree.
 
-## Context
+## Plain-agent results
 
-Solo developer, omp harness, long-term project work. Two contexts are rated separately because the costs differ.
+| Agent | Tree | Score | Strongest | Weakest |
+|---|---|---|---|---|
+| PlainRateA | pre-fix | 68 | System shape: stages, gates, four-file bank | Gates passed a blank discovery artifact; SESSION said Complete with F6 open |
+| PlainRateB | pre-fix | 70 | Operational pipeline and continuity mechanics | Fresh clone verify failed; structural checks; portability and licence friction |
+| PlainRateC | post-fix | 73 | Authentic snapshot; real mutation-sensitive sensor; low ceremony | Install payload incomplete; pending gate did not fail the build; stale evidence |
 
-## A. Single-session
+The spread is 5 points. That is the honest uncertainty of a judgement-based score.
 
-| Dimension | Score | Reason |
+## PlainRateC criteria
+
+| Criterion | Weight | Score |
 |---|---|---|
-| Decision survivability (25%) | 4 | Dated SESSION entry plus optional ADR; no spec or tickets by design. |
-| Verification strength (20%) | 4 | Narrow test after the last edit, full suite once, fresh-context diff review; no per-criterion acceptance run. |
-| Context economy (15%) | 4 | One-page playbook, pointers only; the always-on skill catalog is the cost. |
-| Reuse leverage (10%) | 4 | TDD card, review checklist and playbook recur; one dependency skill was missing. |
-| Evidence and auditability (15%) | 3 | `Verified` is required, but the live entry lacked it and no commit SHA is linked. |
-| Maintenance cost (15%, 5=cheapest) | 3 | Four memory files plus two or three writes for a small change. |
+| Workflow coherence | 15 | 12 |
+| Distribution and installability | 20 | 13 |
+| Skill quality and provenance | 15 | 12 |
+| Verification and evidence integrity | 20 | 14 |
+| Context economy | 10 | 8 |
+| Continuity and memory bank | 10 | 7 |
+| Documentation honesty and maintainability | 10 | 7 |
+| **Total** | **100** | **73** |
 
-**Total: 74 / B. Confidence: low. Deciding dimension: maintenance cost.**
+What it ran: `./scripts/verify.sh` -> 38/0; a fresh `git archive` copy -> 38/0; a mutation (delete ADR 0003) -> 37/1 with exit 1; temp-HOME install -> 18 skills + 9 commands; a diff against `~/.omp/agent/skills` -> 17/18 byte-identical.
 
-**Risk:** a one-window change still pays memory-load and write-back; when the bank is placeholder text, that cost buys nothing and trains the developer to skip `Verified`.
+## What the plain agents changed
 
-## B. Multi-session
+- Tracked `memory-bank/archive/.gitkeep`, so a fresh checkout validates.
+- Added `install.sh --commands`, so Claude Code and project-local agents get the pipeline commands too.
+- Added `LICENSE`, `NOTICE.md` and `memory-bank-management/LICENSE`.
+- Made `features.json` gates executable and fail-closed.
+- Added a temp-HOME install check, unique-URL count and template-header scan.
+- Added blank `templates/`; README no longer tells a consumer to copy this repo's completed plan.
+- Replaced absolute paths with relative paths and defined `Wed` as the owner role.
 
-| Dimension | Score | Reason |
+## Remaining gaps after 73
+
+1. **Install payload.** The skills and commands install, but `PIPELINE.md`, the playbooks and `templates/` need a copy step. A `--payload` flag would close it.
+2. **Pending gates.** `verify.sh` now fails on `passes:false`; the repo must keep F6/F8 green or the build is red.
+3. **Behavioural evaluation.** `verify.sh` checks structure. No eval proves each stage skill triggers on the right prompt.
+4. **Converge as a gate.** `/converge` exists; Verify does not require it yet.
+5. **Distribution.** Zip and git only; no plugin manifest or marketplace.
+
+## Structured rubric (appendix)
+
+An earlier verifier scored the method with `agent-method-rating` on a six-dimension rubric.
+
+| Context | Scores (decision, verification, context, reuse, evidence, maintenance) | Total | Grade |
+|---|---|---|---|
+| Single-session | 4,4,4,4,3,3 | 74 | B |
+| Multi-session | 5,4,4,4,3,2 | 76 | B |
+
+This scores the **method**, not the shipped repo. It predates the plain-agent fixes. The plain-agent score is the headline because it measures the deliverable a consumer receives.
+
+## Path to A and S
+
+| Priority | Action | Dimension |
 |---|---|---|
-| Decision survivability (25%) | 5 | Dated spec with `ready-for-agent`, tickets with blocking edges, `[DEC]` capture, pre-compact rule, handoff. |
-| Verification strength (20%) | 4 | Fresh implementer per ticket, TDD, fresh-context two-axis review; no per-criterion audit on the integration branch. |
-| Context economy (15%) | 4 | Fresh context per ticket and pointer-only subagent comms; four-file Recover read and a large catalog offset it. |
-| Reuse leverage (10%) | 4 | Eighteen skills plus templates; three dependency skills were initially missing. |
-| Evidence and auditability (15%) | 3 | Formats require `Verified`, dates and decisions; the live bank had placeholders, no log, no SHA link. |
-| Maintenance cost (15%, 5=cheapest) | 2 | Spec, tickets, plan, TDD card, SESSION, log, distill and archive are all manual. |
+| P0 | Add `install.sh --payload` for `PIPELINE.md`, playbooks and `templates/` | Distribution, reuse |
+| P0 | Keep every `features.json` gate green in CI; no pending pass | Evidence |
+| P1 | Add skill-behaviour evals: does each stage skill trigger on a matching prompt? | Verification |
+| P1 | Make `/converge` a required Verify step | Verification |
+| P2 | Add a plugin manifest and one-line install | Reuse, adoption |
+| P2 | Add optional `systemPatterns.md` and `techContext.md` | Continuity |
 
-**Total: 76 / B. Confidence: medium. Deciding dimension: maintenance cost.**
+[INFERENCE] With P0 and P1, the plain-agent score should reach the high 70s or low 80s. That is a projection, not a measurement.
 
-**Risk:** write-back is the only bridge between sessions. This repo's own bank showed the bridge skipped: placeholders, no log, no `Verified`. The artifact chain looked complete while stage 0 resumed from template text.
-
-## Reading
-
-- The chain earns its grade on decision survival: grill -> spec -> tickets -> review leaves a dated trail a fresh agent can use.
-- It loses on the cost of that trail. Maintenance is the lowest score in both contexts.
-- Single-session is cheaper and nearly as strong inside one window. Multi-session buys real survival, but only if write-back is actually paid.
-- A grade of B is honest. The method is stronger than an ad-hoc prompt and weaker than a self-maintaining system.
-
-## Improvement plan
-
-### P0: make done checkable
-
-- Require `Verified` in every SESSION entry; reject `none` unless nothing ran.
-- Add `verification.md` with requirement -> ticket -> check -> evidence rows.
-- Add a `features.json` with `passes: false` for end-to-end behaviours, following Anthropic's long-running-agent harness.
-- Add the `research` stage after grilling, with cited findings under `research/`.
-
-### P1: make the plan layer complete
-
-- Add `discovery.md` (problem, unknowns, research questions, alternatives).
-- Add `risks.md` with detection for each risk.
-- Add `principles.md` (constitution) and `systemPatterns.md` / `techContext.md` for architecture and stack.
-- Add traceability IDs so a requirement cannot disappear between spec and verification.
-
-### P2: reduce ceremony
-
-- Automate archive, validate and distill in the session-end path.
-- Add a `converge` pass that appends missing work instead of relying on memory.
-- Flag human-in-the-loop items explicitly.
-- Measure the always-on token cost and prune the catalog.
-
-## Projected effect
-
-[INFERENCE] P0 raises verification from 4 to 5 and evidence from 3 to 4 in both contexts. P1 raises decision survivability in A from 4 to 5. P2 raises maintenance from 3 to 4. That puts single-session near 79-82 and multi-session near 83-86, still B until the ceremony is near-zero. Re-score after the redesign; do not assume the projection.
+**S grade** is not a higher self-score. It requires: 92+ from a fresh agent; five consecutive sessions with zero skipped verification rows; CI green for 30 days; one-command install verified on two harnesses by another agent; one ticket completed by another agent without help; and skill-behaviour evals passing.
 
 ## Sources
 
-- Cline Memory Bank: <https://docs.cline.bot/best-practices/memory-bank>
-- Anthropic, long-running agents: <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents>
-- GitHub Spec Kit, Agentic SDD: <https://github.github.com/spec-kit/reference/agentic-sdd.html>
-- BMAD, How BMad Works: <https://docs.bmad-method.org/start/how-bmad-works/>
-- ArchDocs, design doc guide: <https://archdocs.io/blog/how-to-write-a-software-design-doc>
+- Plain-agent transcripts: `memory-bank/plans/2026-11-30-skill-pipeline/research/plain-agent-ratings-2026-11-30.md`
+- Evidence pack: `RATING-EVIDENCE.md`
+- Grade path: `memory-bank/plans/2026-11-30-skill-pipeline/research/grade-a-2026-11-30.md`
+- Open-source comparison: `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md`

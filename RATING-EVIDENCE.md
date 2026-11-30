@@ -84,12 +84,12 @@ External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is n
 
 ## Revision after the independent pass
 
-The independent pass scored the repo before these fixes:
+The independent pass scored the repo before these fixes. They are now closed:
 
-- `RATING.md` now exists.
+- `RATING.md` exists.
 - The memory-bank root files are filled, not bracketed templates.
-- The bundle now carries the dependency skills the pass flagged: `codebase-design`, `writing-for-agents`, `triage`, plus `research`.
-- A real SESSION entry with `Verified` is still pending at the time of this note.
-- `logs/2026-11-30.md` is still pending at the time of this note.
+- The bundle carries the dependency skills the pass flagged: `codebase-design`, `writing-for-agents`, `triage`, plus `research`.
+- A SESSION entry with `Verified` exists, and `logs/2026-11-30.md` exists.
+- `scripts/verify.sh` runs from a fresh `git archive` copy.
 
-Re-score only after the write-back items are closed.
+The structured rubric below is a method score. The current measurement is the plain-agent rating in `RATING.md`.

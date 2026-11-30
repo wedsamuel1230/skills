@@ -3,7 +3,7 @@
 **Date:** 2026-11-30
 **Owner of this brief:** Wed
 **Executor:** GLM-5.3 via `omp --model opencode-go/glm-5.3`
-**Repo:** `/Users/wed/Documents/project/ai-related/skills`
+**Repo:** `project/ai-related/skills` under the owner's home
 
 ## Objective
 
@@ -104,7 +104,7 @@ Update the layout table and the skill count to 18. Add the new plan files. Keep 
 ## Checks (run these)
 
 ```bash
-cd /Users/wed/Documents/project/ai-related/skills
+cd project/ai-related/skills
 for f in PIPELINE.md README.md MANIFEST.md \
   memory-bank/plans/2026-11-30-skill-pipeline/{discovery,principles,risks,verification}.md \
   memory-bank/plans/2026-11-30-skill-pipeline/research/agent-viability-2026-11-30.md; do

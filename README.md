@@ -19,10 +19,11 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 | `AGENTS.md` | Bootstrap for an agent that opens this repo |
 | `PIPELINE.md` | Stages 0-6 (Recover, Discover, Define, Plan, Build, Verify, Learn), each with a skill, artifact and gate |
 | `MANIFEST.md` | The 18 bundled skills, their stage and source |
-| `RATING.md` | Rating for single-session and multi-session contexts |
+| `RATING.md` | Plain-agent rating, with the structured rubric as an appendix |
 | `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md` | Comparison with five open-source skill repos and the S-grade path |
 | `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
 | `install.sh` | Install into omp, Claude Code or a project-local directory |
+| `templates/` | Blank discovery, spec, tickets, plan, principles, risks, verification, features and TDD files |
 | `memory-bank/` | Live project bank for this repo |
 | `memory-bank/plans/2026-11-30-skill-pipeline/` | Spec, tickets, plan, TDD card, both playbooks, `discovery.md`, `principles.md`, `risks.md`, `verification.md` and `research/` |
 | `pages/skills-pipeline.html` | Rendered explainer |
@@ -77,8 +78,9 @@ Then, once per target repo:
 # 2. Initialize a memory bank if the repo has none
 uv run memory-bank-management/scripts/init_memory_bank.py /path/to/repo
 
-# 3. Copy the plan templates
-cp -R memory-bank/plans/2026-11-30-skill-pipeline /path/to/repo/memory-bank/plans/
+# 3. Copy the blank plan templates and the pipeline
+cp -R templates /path/to/repo/memory-bank/plans/<feature>
+cp PIPELINE.md /path/to/repo/
 ```
 
 ## Rules

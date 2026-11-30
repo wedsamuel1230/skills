@@ -90,7 +90,11 @@ PY
 urls=$(grep -ohE 'https?://[^ )|]+' memory-bank/plans/2026-11-30-skill-pipeline/research/*.md | sort -u | wc -l | tr -d ' ')
 [ "$urls" -ge "15" ] && ok "unique research URLs: $urls" || bad "unique research URLs: $urls (need 15)"
 
-# 9. Commands
+# 9. Templates and commands
+templates=(discovery.md spec.md tickets.md plan.md principles.md risks.md verification.md features.json tdd.md)
+for t in "${templates[@]}"; do
+  [ -s "templates/$t" ] && ok "template $t" || bad "missing template $t"
+done
 commands=(pipeline recover discover define plan build verify converge learn)
 for c in "${commands[@]}"; do
   [ -s ".opencode/commands/$c.md" ] && ok "/$c command" || bad "missing /$c command"
@@ -123,7 +127,8 @@ for item in data["items"]:
         else:
             print(f"PASS  {item['id']} {item['description']}")
     else:
-        print(f"PENDING  {item['id']} {item['description']}")
+        print(f"FAIL  {item['id']} pending (fail-closed)")
+        failed = True
 sys.exit(1 if failed else 0)
 PY
 then
