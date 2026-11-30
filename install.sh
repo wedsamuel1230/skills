@@ -96,6 +96,16 @@ case "$TARGET" in
     ;;
 esac
 
+copy_payload() {
+  src="$1"
+  dst="$2"
+  if [ -e "$dst" ] && [ "$FORCE" -ne 1 ]; then
+    echo "  skip existing $dst"
+  else
+    cp "$src" "$dst"
+  fi
+}
+
 dest_for() {
   case "$1" in
     omp) printf '%s\n' "$HOME/.omp/agent/skills" ;;
@@ -154,17 +164,30 @@ if [ -n "$PAYLOAD_DIR" ]; then
     echo "payload -> $PAYLOAD_DIR"
   else
     mkdir -p "$PAYLOAD_DIR/templates" "$PAYLOAD_DIR/.opencode/commands" "$PAYLOAD_DIR/scripts" "$PAYLOAD_DIR/evals"
-    cp "$ROOT"/templates/* "$PAYLOAD_DIR/templates/"
-    cp "$ROOT"/templates/AGENTS.md "$PAYLOAD_DIR/AGENTS.kit.md"
-    cp "$ROOT"/.opencode/commands/*.md "$PAYLOAD_DIR/.opencode/commands/"
-    cp "$ROOT"/scripts/verify-feature.sh "$ROOT"/scripts/eval-skills.sh "$PAYLOAD_DIR/scripts/"
-    cp "$ROOT"/evals/eval-behaviour.sh "$PAYLOAD_DIR/scripts/"
-    cp "$ROOT"/evals/* "$PAYLOAD_DIR/evals/"
-    cp "$ROOT"/README.payload.md "$PAYLOAD_DIR/README.md"
-    cp "$ROOT"/LICENSE "$ROOT"/NOTICE.md "$ROOT"/MANIFEST.md "$PAYLOAD_DIR/"
+    for tpl in "$ROOT"/templates/*; do
+      copy_payload "$tpl" "$PAYLOAD_DIR/templates/$(basename "$tpl")"
+    done
+    copy_payload "$ROOT/templates/AGENTS.md" "$PAYLOAD_DIR/AGENTS.kit.md"
+    for cmd in "$ROOT"/.opencode/commands/*.md; do
+      copy_payload "$cmd" "$PAYLOAD_DIR/.opencode/commands/$(basename "$cmd")"
+    done
+    copy_payload "$ROOT/scripts/verify-feature.sh" "$PAYLOAD_DIR/scripts/verify-feature.sh"
+    copy_payload "$ROOT/scripts/eval-skills.sh" "$PAYLOAD_DIR/scripts/eval-skills.sh"
+    copy_payload "$ROOT/evals/eval-behaviour.sh" "$PAYLOAD_DIR/scripts/eval-behaviour.sh"
+    for ev in "$ROOT"/evals/*; do
+      copy_payload "$ev" "$PAYLOAD_DIR/evals/$(basename "$ev")"
+    done
+    copy_payload "$ROOT/README.payload.md" "$PAYLOAD_DIR/README.md"
+    copy_payload "$ROOT/LICENSE" "$PAYLOAD_DIR/LICENSE"
+    copy_payload "$ROOT/NOTICE.md" "$PAYLOAD_DIR/NOTICE.md"
+    copy_payload "$ROOT/MANIFEST.md" "$PAYLOAD_DIR/MANIFEST.md"
     mkdir -p "$PAYLOAD_DIR/.agents/skills"
     for skill in "${SKILLS[@]}"; do
-      cp -R "$ROOT/$skill" "$PAYLOAD_DIR/.agents/skills/"
+      if [ -e "$PAYLOAD_DIR/.agents/skills/$skill" ] && [ "$FORCE" -ne 1 ]; then
+        echo "  skip existing $PAYLOAD_DIR/.agents/skills/$skill"
+      else
+        cp -R "$ROOT/$skill" "$PAYLOAD_DIR/.agents/skills/"
+      fi
     done
     if [ ! -d "$PAYLOAD_DIR/memory-bank" ]; then
       mkdir -p "$PAYLOAD_DIR/memory-bank/logs" "$PAYLOAD_DIR/memory-bank/archive" "$PAYLOAD_DIR/memory-bank/plans"
@@ -188,7 +211,7 @@ if [ -n "$PAYLOAD_DIR" ]; then
 
 ---
 EOF
-      touch "$PAYLOAD_DIR/memory-bank/logs/.gitkeep" "$PAYLOAD_DIR/memory-bank/archive/.gitkeep"
+      touch "$PAYLOAD_DIR/memory-bank/logs/.gitkeep" "$PAYLOAD_DIR/memory-bank/archive/.gitkeep" "$PAYLOAD_DIR/memory-bank/plans/.gitkeep"
     fi
     if [ -e "$PAYLOAD_DIR/PIPELINE.md" ] && [ "$FORCE" -ne 1 ]; then
       echo "  skip existing $PAYLOAD_DIR/PIPELINE.md (use --force)"

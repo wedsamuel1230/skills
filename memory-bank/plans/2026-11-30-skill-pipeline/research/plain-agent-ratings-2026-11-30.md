@@ -39,3 +39,15 @@ Neither saw the other's score. Both landed within 2 points of each other and bel
 ## Status
 
 A third fresh agent rates the fixed tree. Its score is the headline; these two are the variance evidence.
+
+## Later plain-agent rounds
+
+| Agent | Tree | Score | Finding |
+|---|---|---|---|
+| C | payload | 73 | Payload incomplete; pending gate did not fail |
+| D | portable verify | 71 | Verify not portable; three artifact homes |
+| E | consumer path | 72 | Payload bank broken; blank artifacts passed |
+| F | behavioural evidence | 75 | F6/F12 tautological; self-rating stale |
+| G | payload safety | 76 | Payload clobbered files; clone lost plans |
+
+The later fixes: portable `verify-feature.sh`, consumer-path gate, payload non-destructive copy, clone-safe `plans/.gitkeep`, live 10/10 trigger eval, plugin manifest, and removal of the tautological machine gates.

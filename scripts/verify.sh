@@ -112,6 +112,7 @@ if HOME="$payload_home" ./install.sh --target omp --payload "$payload_dir/repo" 
   && [ -s "$payload_dir/repo/README.md" ] \
   && [ -s "$payload_dir/repo/LICENSE" ] \
   && [ -s "$payload_dir/repo/NOTICE.md" ] \
+  && [ -e "$payload_dir/repo/memory-bank/plans/.gitkeep" ] \
   && [ "$(find "$payload_dir/repo/.agents/skills" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')" = "$skills_count" ] \
   && (cd "$payload_dir/repo" && uv run .agents/skills/memory-bank-management/scripts/validate_memory_bank.py . >/dev/null 2>&1) \
   && (cd "$payload_dir/repo" && ./scripts/eval-skills.sh >/dev/null 2>&1) \
@@ -119,6 +120,19 @@ if HOME="$payload_home" ./install.sh --target omp --payload "$payload_dir/repo" 
   ok "consumer payload: bank, eval and feature gate"
 else
   bad "consumer payload"
+fi
+
+populated="$payload_dir/populated"
+mkdir -p "$populated"
+printf 'CUSTOM README\n' > "$populated/README.md"
+printf 'CUSTOM LICENSE\n' > "$populated/LICENSE"
+if HOME="$payload_home" ./install.sh --target omp --payload "$populated" >/dev/null 2>&1 \
+  && grep -q 'CUSTOM README' "$populated/README.md" \
+  && grep -q 'CUSTOM LICENSE' "$populated/LICENSE" \
+  && [ -s "$populated/PIPELINE.md" ]; then
+  ok "payload preserves existing files"
+else
+  bad "payload overwrote existing files"
 fi
 rm -rf "$payload_dir" "$payload_home"
 

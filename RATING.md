@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-30
 **Primary method:** fresh plain agents with no prior context. Each chose its own criteria, scored the repo, then compared with the written ratings.
-**Headline:** **75 / 100 (B)** from the latest plain agent. The six plain-agent scores are 68, 70, 71, 72, 73 and 75 as the tree improved.
+**Headline:** **76 / 100 (B)** from the latest plain agent. The seven plain-agent scores are 68, 70, 71, 72, 73, 75 and 76 as the tree improved.
 
 ## Plain-agent results
 
@@ -14,6 +14,7 @@
 | D | portable verify | 71 | Verify not portable; three artifact homes |
 | E | consumer path | 72 | Payload bank broken; blank artifacts passed |
 | F | behavioural evidence | 75 | F6/F12 were tautological; self-rating stale |
+| G | payload safety | 76 | Payload clobbered existing files; clone lost plans; evals routing-only |
 
 The spread is 7 points. The latest score is the headline; earlier scores show which fix moved it.
 
@@ -44,8 +45,8 @@ What it ran: `verify.sh` 54/54; fresh `git archive` 54/54; blank `discovery.md` 
 
 ## Remaining gaps to A
 
-1. **Distribution.** No plugin manifest or marketplace; install is still a script plus a zip.
-2. **Behavioural eval scope.** Ten command routes, not all 18 skills; the live script is harness-specific.
+1. **Skill efficacy.** The evals prove command routing, not that a skill improves an outcome. No task-level A/B eval exists.
+2. **CI execution.** The workflow exists but has not run on a remote; local `verify.sh` is the evidence.
 3. **Dependency weight.** Bank validation needs `uv` and network access on a fresh machine.
 4. **Skill integration.** `writing-plans` is optional but depends on unbundled `superpowers:*` skills.
 5. **Gate realism.** Some principles and risks checks remain prose; only the mechanical ones run.
@@ -65,8 +66,8 @@ This scores the method, not the shipped deliverable. The plain-agent score is th
 
 | Priority | Action | Dimension |
 |---|---|---|
-| P0 | Add a plugin manifest and a one-line marketplace install | Distribution |
-| P0 | Run the behavioural eval across all 18 skills in CI with a pinned harness | Verification |
+| P0 | Add task-level A/B evals: does a skill improve an outcome? | Verification |
+| P0 | Run CI on a real remote and keep it green for 30 days | Evidence |
 | P1 | Remove `writing-plans` or bundle its Superpowers dependencies | Skill integration |
 | P1 | Remove the `uv`/network dependency from bank validation | Continuity |
 | P2 | Execute the remaining principles and risks checks | Evidence |

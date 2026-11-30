@@ -8,7 +8,7 @@ This repo bundles unmodified skill snapshots. The root `LICENSE` covers the orig
 |---|---|---|
 | grilling, grill-with-docs, domain-modeling, to-spec, to-tickets, implement, implement-spec, tdd, code-review, retro, handoff, setup-matt-pocock-skills | https://github.com/mattpocock/skills | MIT |
 | research, triage, codebase-design, writing-for-agents | https://github.com/mattpocock/skills | MIT |
-| writing-plans | Upstream per its `SKILL.md`; plan format follows the Superpowers lineage | See upstream |
+| writing-plans | https://github.com/obra/superpowers | MIT |
 | memory-bank-management | https://github.com/wedsamuel1230/hook (`.agents/skills/memory-bank-management`) | MIT; see `memory-bank-management/LICENSE` |
 
 ## Upstream licences

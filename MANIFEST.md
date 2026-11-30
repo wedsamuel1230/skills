@@ -11,7 +11,7 @@ Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cro
 | `domain-modeling` | 1 Discover | Matt Pocock, MIT | Sharpen terms, write GLOSSARY and ADRs |
 | `research` | 1 Discover | Upstream per `SKILL.md` | Desk research from primary sources, cited findings |
 | `to-spec` | 2 Define | Matt Pocock, MIT | Synthesize the conversation into a spec |
-| `writing-plans` | 2 Define (optional) | Upstream per `SKILL.md` | Exact implementation plan for an executor |
+| `writing-plans` | 2 Define (optional) | Superpowers, MIT | Exact implementation plan for an executor |
 | `to-tickets` | 3 Plan | Matt Pocock, MIT | Vertical slices with blocking edges |
 | `implement` | 4 Build | Matt Pocock, MIT | One ticket, TDD, review, commit |
 | `implement-spec` | 4 Build | Matt Pocock, MIT | Whole ticket graph on an integration branch |
