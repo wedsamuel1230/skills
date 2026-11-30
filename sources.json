@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "skills": {
+        "grilling": "skills/productivity/grilling",
+        "grill-with-docs": "skills/engineering/grill-with-docs",
+        "domain-modeling": "skills/engineering/domain-modeling",
+        "to-spec": "skills/engineering/to-spec",
+        "to-tickets": "skills/engineering/to-tickets",
+        "implement": "skills/engineering/implement",
+        "implement-spec": "skills/engineering/implement-spec",
+        "tdd": "skills/engineering/tdd",
+        "code-review": "skills/engineering/code-review",
+        "retro": "skills/engineering/retro",
+        "handoff": "skills/productivity/handoff",
+        "setup-matt-pocock-skills": "skills/engineering/setup-matt-pocock-skills",
+        "research": "skills/engineering/research",
+        "triage": "skills/engineering/triage",
+        "codebase-design": "skills/engineering/codebase-design",
+        "writing-for-agents": "skills/productivity/writing-for-agents"
+      }
+    },
+    {
+      "repo": "obra/superpowers",
+      "ref": "main",
+      "skills": {
+        "writing-plans": "skills/writing-plans"
+      }
+    },
+    {
+      "repo": "wedsamuel1230/hook",
+      "ref": "main",
+      "auth": "SKILLS_SYNC_TOKEN",
+      "skills": {
+        "memory-bank-management": {
+          "path": ".agents/skills/memory-bank-management",
+          "preserve": ["LICENSE"]
+        }
+      }
+    }
+  ]
+}

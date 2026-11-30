@@ -22,9 +22,10 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 | `RATING.md` | Plain-agent rating, with the structured rubric as an appendix |
 | `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md` | Comparison with five open-source skill repos and the S-grade path |
 | `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
-| `install.sh` | Install into omp, Claude Code or a project-local directory |
+| `install.sh` | Install skills and commands into omp, Claude Code, Codex, AntiGravity or a project-local directory |
+| `sources.json` | Upstream repo and path for each bundled skill |
 | `templates/` | Blank discovery, spec, tickets, plan, principles, risks, verification, convergence, features, TDD and AGENTS files |
-| `scripts/` | `verify.sh`, portable `verify-feature.sh`, `eval-skills.sh` |
+| `scripts/` | `verify.sh`, `sync-skills.py`, `render-command-skill.py`, portable `verify-feature.sh`, `eval-skills.sh` |
 | `evals/` | Static trigger matrix and its scope |
 | `docs/adr/`, `docs/reviews/` | Durable decisions and review evidence |
 | `memory-bank/` | Live project bank for this repo |
@@ -53,12 +54,18 @@ The repo ships commands in `.opencode/commands/`:
 | `/converge` | Compare code with spec and append gaps |
 | `/learn` | Write SESSION, log and lessons |
 
-To use them in another repo:
+`install.sh` installs the same commands for each agent:
 
-```bash
-./install.sh --target omp --commands /path/to/repo/.opencode/commands
-./install.sh --target claude --commands /path/to/repo/.claude/commands
-```
+| Agent | Install target | Where the commands land | Invoke |
+|---|---|---|---|
+| omp | `--target omp` | `~/.omp/agent/commands/` | `/pipeline` |
+| Claude Code | `--target claude` | `~/.claude/commands/` | `/pipeline` |
+| Codex | `--target codex` | `~/.codex/skills/<name>/SKILL.md` | `$pipeline` or `/skills` |
+| AntiGravity | `--target antigravity` | `~/.gemini/antigravity/skills/<name>/SKILL.md` | `/pipeline` |
+| opencode | repo checkout | `.opencode/commands/` | `/pipeline` |
+| project | `--target project` | `.agents/commands/` and `.agents/skills/` | per agent |
+
+Codex and AntiGravity need skills, not commands. `scripts/render-command-skill.py` converts each command to a `SKILL.md` wrapper; the body is unchanged.
 
 ## Claude Code plugin
 
@@ -73,10 +80,12 @@ claude --plugin-dir /path/to/skills
 From this repo:
 
 ```bash
-./install.sh --target omp          # ~/.omp/agent/skills
-./install.sh --target claude       # ~/.claude/skills
-./install.sh --target project      # $PWD/.agents/skills
-./install.sh --target all          # all three
+./install.sh --target omp          # ~/.omp/agent/skills + commands
+./install.sh --target claude       # ~/.claude/skills + commands
+./install.sh --target codex        # ~/.codex/skills (command wrappers)
+./install.sh --target antigravity  # ~/.gemini/antigravity/skills (command wrappers)
+./install.sh --target project      # $PWD/.agents/skills + .agents/commands
+./install.sh --target all          # all five targets
 ./install.sh --target project --dest /path/to/repo/.agents/skills
 ./install.sh --target omp --dry-run
 
@@ -97,6 +106,19 @@ Then, once per target repo:
 # 3. Or copy a blank feature folder by hand
 mkdir -p /path/to/repo/memory-bank/plans/<feature>
 cp -R templates/. /path/to/repo/memory-bank/plans/<feature>/
+```
+
+## Upstream sync
+
+`sources.json` maps each bundled skill to its repository and path. `scripts/sync-skills.py` sparse-clones each source and replaces a skill folder only when its tree changed. Files listed in a skill's `preserve` stay in place; `memory-bank-management/LICENSE` is one.
+
+The `sync-skills` workflow runs every Monday at 03:00 UTC and on manual dispatch. It runs `scripts/verify.sh` before it commits. Set the `SKILLS_SYNC_TOKEN` secret to a fine-grained PAT with read access to `wedsamuel1230/hook`; without it, that private source is skipped and the public sources still sync.
+
+To run the sync by hand:
+
+```bash
+GH_TOKEN=$(gh auth token) SKILLS_SYNC_TOKEN=$(gh auth token) python3 scripts/sync-skills.py
+./scripts/verify.sh
 ```
 
 ## Rules

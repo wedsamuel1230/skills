@@ -32,12 +32,14 @@ SKILLS=(
 
 usage() {
   cat <<'EOF'
-Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--commands DIR] [--payload DIR] [--dry-run] [--force]
+Usage: ./install.sh [--target omp|claude|codex|antigravity|project|all] [--dest PATH] [--commands DIR] [--payload DIR] [--dry-run] [--force]
 
-  --target omp       Install to ~/.omp/agent/skills (default)
-  --target claude    Install to ~/.claude/skills
-  --target project   Install to $PWD/.agents/skills, or --dest PATH
-  --target all       Install to all three
+  --target omp          Install skills and commands for OMP (default)
+  --target claude       Install skills and commands for Claude Code
+  --target codex        Install skills and commands for Codex
+  --target antigravity  Install skills and commands for AntiGravity
+  --target project      Install to $PWD/.agents, or --dest PATH
+  --target all          Install to omp, claude, codex, antigravity and project
   --dest PATH        Override the project-local destination
   --commands DIR     Copy the slash commands to DIR
   --payload DIR      Copy PIPELINE.md, templates, scripts, evals, bank and commands into DIR
@@ -89,7 +91,7 @@ while [ $# -gt 0 ]; do
 done
 
 case "$TARGET" in
-  omp|claude|project|all) ;;
+  omp|claude|codex|antigravity|project|all) ;;
   *)
     echo "invalid --target: $TARGET" >&2
     exit 2
@@ -110,12 +112,63 @@ dest_for() {
   case "$1" in
     omp) printf '%s\n' "$HOME/.omp/agent/skills" ;;
     claude) printf '%s\n' "$HOME/.claude/skills" ;;
+    codex) printf '%s\n' "$HOME/.codex/skills" ;;
+    antigravity) printf '%s\n' "$HOME/.gemini/antigravity/skills" ;;
     project) printf '%s\n' "${DEST:-$PWD/.agents/skills}" ;;
   esac
 }
 
+commands_dest_for() {
+  case "$1" in
+    omp) printf '%s\n' "$HOME/.omp/agent/commands" ;;
+    claude) printf '%s\n' "$HOME/.claude/commands" ;;
+    codex|antigravity) dest_for "$1" ;;
+    project) dest_for project ;;
+  esac
+}
+
+install_commands() {
+  target="$1"
+  out="$(commands_dest_for "$target")"
+  [ -n "$out" ] || return 0
+  mkdir -p "$out"
+  case "$target" in
+    omp|claude)
+      for cmd in "$ROOT"/.opencode/commands/*.md; do
+        base="$(basename "$cmd")"
+        if [ -e "$out/$base" ] && [ "$FORCE" -ne 1 ]; then
+          echo "  skip existing $out/$base"
+          continue
+        fi
+        cp "$cmd" "$out/$base"
+        echo "  installed command $base"
+      done
+      ;;
+    codex|antigravity|project)
+      force_flag=""
+      [ "$FORCE" -eq 1 ] && force_flag="--force"
+      for cmd in "$ROOT"/.opencode/commands/*.md; do
+        python3 "$ROOT/scripts/render-command-skill.py" "$cmd" "$out" $force_flag
+      done
+      ;;
+  esac
+  if [ "$target" = "project" ]; then
+    raw="$(dirname "$(dest_for project)")/commands"
+    mkdir -p "$raw"
+    for cmd in "$ROOT"/.opencode/commands/*.md; do
+      base="$(basename "$cmd")"
+      if [ -e "$raw/$base" ] && [ "$FORCE" -ne 1 ]; then
+        echo "  skip existing $raw/$base"
+        continue
+      fi
+      cp "$cmd" "$raw/$base"
+      echo "  installed command $base"
+    done
+  fi
+}
+
 if [ "$TARGET" = "all" ]; then
-  TARGETS=(omp claude project)
+  TARGETS=(omp claude codex antigravity project)
 else
   TARGETS=("$TARGET")
 fi
@@ -147,6 +200,7 @@ for target in "${TARGETS[@]}"; do
     cp -R "$src" "$dst"
     echo "  installed $skill"
   done
+  install_commands "$target"
 done
 
 if [ -n "$COMMANDS_DIR" ]; then

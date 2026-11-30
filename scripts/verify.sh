@@ -14,6 +14,7 @@ command_count=$(find .opencode/commands -maxdepth 1 -name '*.md' | wc -l | tr -d
 
 # 2. Installer
 if bash -n install.sh; then ok "install.sh syntax"; else bad "install.sh syntax"; fi
+if python3 -m py_compile scripts/sync-skills.py scripts/render-command-skill.py; then ok "sync and command scripts compile"; else bad "sync and command scripts compile"; fi
 names=$(./install.sh --target omp --dry-run | tail -n +2 | wc -l | tr -d ' ')
 [ "$names" = "$skills_count" ] && ok "install.sh lists $skills_count skills" || bad "install.sh lists $names skills, snapshot has $skills_count"
 
@@ -53,6 +54,9 @@ required=(
   evals/results-2026-11-30.md
   evals/results-live-2026-11-30.md
   pages/skills-pipeline.html
+  sources.json
+  scripts/sync-skills.py
+  .github/workflows/sync-skills.yml
 )
 for f in "${required[@]}"; do
   [ -s "$f" ] && ok "$f" || bad "missing or empty $f"
@@ -139,6 +143,44 @@ rm -rf "$payload_dir" "$payload_home"
 # 10. README count and comparison
 grep -q "$skills_count skills" README.md && ok "README names $skills_count skills" || bad "README does not name $skills_count skills"
 grep -q 'open-source-comparison' README.md 2>/dev/null && ok "README links comparison" || bad "README does not link comparison"
+
+# 10b. Command targets and upstream source map
+tmp_agents=$(mktemp -d)
+if HOME="$tmp_agents" ./install.sh --target omp >/dev/null 2>&1 \
+  && [ "$(find "$tmp_agents/.omp/agent/commands" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')" = "$command_count" ]; then
+  ok "omp command install"
+else
+  bad "omp command install"
+fi
+if HOME="$tmp_agents" ./install.sh --target codex >/dev/null 2>&1 \
+  && [ "$(find "$tmp_agents/.codex/skills" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')" = "$((skills_count + command_count))" ]; then
+  ok "codex skill and command install"
+else
+  bad "codex skill and command install"
+fi
+if HOME="$tmp_agents" ./install.sh --target antigravity >/dev/null 2>&1 \
+  && [ "$(find "$tmp_agents/.gemini/antigravity/skills" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')" = "$((skills_count + command_count))" ]; then
+  ok "antigravity skill and command install"
+else
+  bad "antigravity skill and command install"
+fi
+rm -rf "$tmp_agents"
+
+if python3 - <<'PY'
+import json
+import pathlib
+import sys
+
+skills = {path.parent.name for path in pathlib.Path(".").glob("*/SKILL.md")}
+sources = json.load(open("sources.json"))
+mapped = {name for source in sources["sources"] for name in source["skills"]}
+missing = skills - mapped
+extra = mapped - skills
+if missing or extra:
+    print(f"missing={sorted(missing)} extra={sorted(extra)}")
+    sys.exit(1)
+PY
+then ok "sources.json covers $skills_count skills"; else bad "sources.json coverage"; fi
 
 # 11. ADRs
 [ -s docs/adr/0001-seven-stage-pipeline.md ] && ok "ADR 0001" || bad "ADR 0001"

@@ -39,4 +39,4 @@ Old stage names (Memory load, Grill, Spec, Tickets, Implement, Review, Memory wr
 
 ## Refresh
 
-Copy the upstream folder over the snapshot, then re-run the checks in `plan.md`. Do not edit a bundled skill in place.
+Run `python3 scripts/sync-skills.py`, then `./scripts/verify.sh`. The weekly `sync-skills` workflow does both and commits when the tree changed. Do not edit a bundled skill in place; update `sources.json` when a skill moves upstream.

@@ -1,4 +1,4 @@
-.PHONY: verify eval install payload
+.PHONY: verify eval install payload sync
 
 verify:
 	./scripts/verify.sh
@@ -11,3 +11,6 @@ install:
 
 payload:
 	./install.sh --target omp --payload .
+
+sync:
+	python3 scripts/sync-skills.py
