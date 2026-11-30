@@ -6,17 +6,19 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 
 ## Current Task
 
-Finish the long-term kit task: verify the install script, collect the independent rating, write `RATING.md`, update the HTML page, commit, zip, review, and ask before creating a private remote.
+Collect the plain-agent rating, reconcile it with the structured pass, update the page, ask the reviewer to re-check F6, then zip and hand over. The first commit is `1c7fbd68224fb6fb6a82cb4096162c6e58206051`.
 
 ## Pending
 
-- [ ] Run `bash -n install.sh` and a temp-HOME install check.
-- [ ] Validate the memory bank.
-- [ ] Collect the independent rescore and write `RATING.md`.
-- [ ] Patch the HTML page with the rating.
-- [ ] `git init` and commit.
+- [x] Run `bash -n install.sh` and a temp-HOME install check.
+- [x] Validate the memory bank.
+- [x] Collect the structured and verifier ratings; write `RATING.md`.
+- [x] `git init` and the first commit.
+- [ ] Collect two plain-agent ratings and make them the headline.
+- [ ] Patch the HTML page with commands, S grade, comparison and the plain rating.
+- [ ] Re-run `scripts/verify.sh` after the last edit.
 - [ ] Zip and verify with `unzip -t`.
-- [ ] Run a review pass and fix findings.
+- [ ] Ask the reviewer to re-check F6 and fix any remaining finding.
 - [ ] Ask Wed before creating or pushing a private GitHub remote.
 
 ## Recovery Instructions
