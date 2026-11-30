@@ -1,0 +1,13 @@
+---
+description: Build one ticket with TDD in a fresh context
+---
+
+Read the ticket, not the chat. Confirm its blockers are done.
+
+Run `tdd` at the ticket's seam: red, green, refactor.
+
+Run the narrow test after each edit. Run the full suite once at the end.
+
+Run `code-review` before committing.
+
+Write the commit and the next action to `activeContext.md`.

@@ -1,0 +1,92 @@
+# skills
+
+Portable engineering skill set and operating pipeline. The repo bundles 18 skills. Snapshot date: 2026-11-30. Owner: Wed.
+
+## Purpose
+
+Another agent or machine can install this set and run the same flow:
+
+```text
+recover -> discover -> define -> plan -> build -> verify -> learn
+```
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `AGENTS.md` | Bootstrap for an agent that opens this repo |
+| `PIPELINE.md` | Stages 0-6 (Recover, Discover, Define, Plan, Build, Verify, Learn), each with a skill, artifact and gate |
+| `MANIFEST.md` | The 18 bundled skills, their stage and source |
+| `RATING.md` | Rating for single-session and multi-session contexts |
+| `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md` | Comparison with five open-source skill repos and the S-grade path |
+| `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
+| `install.sh` | Install into omp, Claude Code or a project-local directory |
+| `memory-bank/` | Live project bank for this repo |
+| `memory-bank/plans/2026-11-30-skill-pipeline/` | Spec, tickets, plan, TDD card, both playbooks, `discovery.md`, `principles.md`, `risks.md`, `verification.md` and `research/` |
+| `pages/skills-pipeline.html` | Rendered explainer |
+| 18 skill folders | Snapshots at the repo root; the full list is in `MANIFEST.md` |
+
+## Default read policy
+
+If `memory-bank/activeContext.md` exists, read it and `SESSION.md` first. Read `projectbrief.md` and `master-plan.md` when resuming. Read `PIPELINE.md` only when a stage gate is unclear. Read plan artifacts only for the active feature.
+
+## Slash commands
+
+The repo ships commands in `.opencode/commands/`:
+
+| Command | Stage |
+|---|---|
+| `/pipeline` | Route the current task to the earliest unfinished stage |
+| `/recover` | Read the bank and report state |
+| `/discover` | Grill the frontier, then research primary sources |
+| `/define` | Turn discovery into a spec |
+| `/plan` | Cut tracer tickets with blocking edges |
+| `/build` | Build one ticket with TDD |
+| `/verify` | Audit acceptance rows and review the diff |
+| `/converge` | Compare code with spec and append gaps |
+| `/learn` | Write SESSION, log and lessons |
+
+To use them in another repo:
+
+```bash
+mkdir -p /path/to/repo/.opencode/commands
+cp .opencode/commands/*.md /path/to/repo/.opencode/commands/
+```
+
+## Install
+
+From this repo:
+
+```bash
+./install.sh --target omp          # ~/.omp/agent/skills
+./install.sh --target claude       # ~/.claude/skills
+./install.sh --target project      # $PWD/.agents/skills
+./install.sh --target all          # all three
+./install.sh --target project --dest /path/to/repo/.agents/skills
+./install.sh --target omp --dry-run
+```
+
+Then, once per target repo:
+
+```bash
+# 1. Configure tracker, triage labels and domain docs
+#    Run /setup-matt-pocock-skills inside that repo.
+
+# 2. Initialize a memory bank if the repo has none
+uv run memory-bank-management/scripts/init_memory_bank.py /path/to/repo
+
+# 3. Copy the plan templates
+cp -R memory-bank/plans/2026-11-30-skill-pipeline /path/to/repo/memory-bank/plans/
+```
+
+## Rules
+
+- Treat the skill folders as a snapshot. Refresh from upstream; do not fork silently.
+- One repo has one `memory-bank/`.
+- Discovery notes, research, specs, tickets, plans, risks, verification and TDD cards live in `memory-bank/plans/<date>-<feature>/`.
+- Cross-project decisions go to the agent's wiki, not a project bank.
+- Do not push this repo to a remote without Wed's confirmation.
+
+## Licensing
+
+See `NOTICE.md` for the source and licence of each bundled skill. The original docs and scripts in this repo are MIT; see `LICENSE`. Bundled skills keep their upstream terms.

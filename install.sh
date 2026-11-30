@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TARGET="omp"
+DEST=""
+DRY_RUN=0
+FORCE=0
+
+SKILLS=(
+  grilling
+  grill-with-docs
+  domain-modeling
+  to-spec
+  to-tickets
+  implement
+  implement-spec
+  tdd
+  code-review
+  retro
+  handoff
+  memory-bank-management
+  setup-matt-pocock-skills
+  writing-plans
+  research
+  triage
+  codebase-design
+  writing-for-agents
+)
+
+usage() {
+  cat <<'EOF'
+Usage: ./install.sh [--target omp|claude|project|all] [--dest PATH] [--dry-run] [--force]
+
+  --target omp       Install to ~/.omp/agent/skills (default)
+  --target claude    Install to ~/.claude/skills
+  --target project   Install to $PWD/.agents/skills, or --dest PATH
+  --target all       Install to all three
+  --dest PATH        Override the project-local destination
+  --dry-run          Print destinations without writing
+  --force            Replace an existing skill folder
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --target)
+      [ $# -ge 2 ] || { echo "missing value for --target" >&2; exit 2; }
+      TARGET="$2"
+      shift 2
+      ;;
+    --dest)
+      [ $# -ge 2 ] || { echo "missing value for --dest" >&2; exit 2; }
+      DEST="$2"
+      shift 2
+      ;;
+    --dry-run)
+      DRY_RUN=1
+      shift
+      ;;
+    --force)
+      FORCE=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "unknown argument: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+case "$TARGET" in
+  omp|claude|project|all) ;;
+  *)
+    echo "invalid --target: $TARGET" >&2
+    exit 2
+    ;;
+esac
+
+dest_for() {
+  case "$1" in
+    omp) printf '%s\n' "$HOME/.omp/agent/skills" ;;
+    claude) printf '%s\n' "$HOME/.claude/skills" ;;
+    project) printf '%s\n' "${DEST:-$PWD/.agents/skills}" ;;
+  esac
+}
+
+if [ "$TARGET" = "all" ]; then
+  TARGETS=(omp claude project)
+else
+  TARGETS=("$TARGET")
+fi
+
+for target in "${TARGETS[@]}"; do
+  out="$(dest_for "$target")"
+  echo "target: $target -> $out"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    printf '  %s\n' "${SKILLS[@]}"
+    continue
+  fi
+
+  mkdir -p "$out"
+  for skill in "${SKILLS[@]}"; do
+    src="$ROOT/$skill"
+    dst="$out/$skill"
+    if [ ! -f "$src/SKILL.md" ]; then
+      echo "missing skill: $src/SKILL.md" >&2
+      exit 1
+    fi
+    if [ -e "$dst" ]; then
+      if [ "$FORCE" -eq 1 ]; then
+        rm -rf "$dst"
+      else
+        echo "  skip existing $dst (use --force)"
+        continue
+      fi
+    fi
+    cp -R "$src" "$dst"
+    echo "  installed $skill"
+  done
+done
