@@ -21,44 +21,44 @@
 
 **Files:** `grilling/`, `grill-with-docs/`, `domain-modeling/`, `to-spec/`, `to-tickets/`, `implement/`, `implement-spec/`, `tdd/`, `code-review/`, `retro/`, `handoff/`, `memory-bank-management/`, `setup-matt-pocock-skills/`, `writing-plans/`, `research/`, `triage/`, `codebase-design/`, `writing-for-agents/`
 
-- [ ] Copy the 18 skill folders from `~/.omp/agent/skills/`.
-- [ ] Check each folder has `SKILL.md`: `find . -maxdepth 2 -name SKILL.md | wc -l` returns 18.
-- [ ] Write `MANIFEST.md`.
+- [x] Copy the 18 skill folders from `~/.omp/agent/skills/`.
+- [x] Check each folder has `SKILL.md`: `find . -maxdepth 2 -name SKILL.md | wc -l` returns 18.
+- [x] Write `MANIFEST.md`.
 
 ## Task 2: Install script and bootstrap
 
 **Files:** `install.sh`, `README.md`, `AGENTS.md`
 
-- [ ] Implement `--target omp|claude|project|all`, `--dest`, `--dry-run`, `--force`.
-- [ ] Run `bash -n install.sh`.
-- [ ] Run a dry-run and confirm 18 names.
-- [ ] Run a real install into `$(mktemp -d)` and count 18 `SKILL.md` files.
+- [x] Implement `--target omp|claude|project|all`, `--dest`, `--dry-run`, `--force`.
+- [x] Run `bash -n install.sh`.
+- [x] Run a dry-run and confirm 18 names.
+- [x] Run a real install into `$(mktemp -d)` and count 18 `SKILL.md` files.
 
 ## Task 3: Pipeline and playbooks
 
 **Files:** `PIPELINE.md`, `memory-bank/plans/2026-11-30-skill-pipeline/single-session.md`, `multi-session.md`
 
-- [ ] Stage table covers 0-6, each with skill, artifact and gate.
-- [ ] Single-session playbook skips spec/tickets unless the change needs them.
-- [ ] Multi-session playbook covers Recover, Discover, Define, Plan, fresh-context Build, Verify and Learn.
-- [ ] Both point to `memory-bank/plans/<feature>/` for artifacts.
+- [x] Stage table covers 0-6, each with skill, artifact and gate.
+- [x] Single-session playbook skips spec/tickets unless the change needs them.
+- [x] Multi-session playbook covers Recover, Discover, Define, Plan, fresh-context Build, Verify and Learn.
+- [x] Both point to `memory-bank/plans/<feature>/` for artifacts.
 
 ## Task 4: Memory bank
 
 **Files:** `memory-bank/*`
 
-- [ ] Fill `projectbrief.md`, `activeContext.md`, `SESSION.md`, `master-plan.md`.
-- [ ] Run `uv run memory-bank-management/scripts/validate_memory_bank.py .`.
-- [ ] On-end: write `logs/2026-11-30.md` and a SESSION entry with `Verified`.
+- [x] Fill `projectbrief.md`, `activeContext.md`, `SESSION.md`, `master-plan.md`.
+- [x] Run `uv run memory-bank-management/scripts/validate_memory_bank.py .`.
+- [x] On-end: write `logs/2026-11-30.md` and a SESSION entry with `Verified`.
 
 ## Task 5: Rating
 
 **Files:** `RATING-EVIDENCE.md`, `RATING.md`
 
-- [ ] Collect evidence with paths and claims.
-- [ ] Score single-session and multi-session contexts separately.
-- [ ] Run one independent fresh-context rescore.
-- [ ] Report grade, confidence, deciding dimension and one risk per context.
+- [x] Collect evidence with paths and claims.
+- [x] Score single-session and multi-session contexts separately.
+- [x] Run one independent fresh-context rescore.
+- [x] Report grade, confidence, deciding dimension and one risk per context.
 
 ## Task 6: Package and review
 
