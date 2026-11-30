@@ -52,7 +52,7 @@
 - Added `systemPatterns.md` and `techContext.md` as optional context.
 - Added F9 convergence and F10 eval gates; `verify.sh` now runs 52 checks.
 
-**Verified:** `./scripts/verify.sh` -> 54 passed, 0 failed; consumer payload -> bank + eval + feature gate; `./scripts/eval-skills.sh` -> 10/10 cases; judge eval -> 10/10 routes; hardening commit `9fe6f14256b5cdd2e53b0742dd4ceed1031c525d`.
+**Verified:** `./scripts/verify.sh` -> 54 passed, 0 failed; consumer payload -> bank + eval + feature gate; `./scripts/eval-skills.sh` -> 10/10 cases; behavioural judge -> 10/10 routes; hardening commit `9fe6f14256b5cdd2e53b0742dd4ceed1031c525d`.
 
 **Status:** ⏳ In Progress (fresh plain-agent rating pending)
 

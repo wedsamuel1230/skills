@@ -158,8 +158,10 @@ if [ -n "$PAYLOAD_DIR" ]; then
     cp "$ROOT"/templates/AGENTS.md "$PAYLOAD_DIR/AGENTS.kit.md"
     cp "$ROOT"/.opencode/commands/*.md "$PAYLOAD_DIR/.opencode/commands/"
     cp "$ROOT"/scripts/verify-feature.sh "$ROOT"/scripts/eval-skills.sh "$PAYLOAD_DIR/scripts/"
+    cp "$ROOT"/evals/eval-behaviour.sh "$PAYLOAD_DIR/scripts/"
     cp "$ROOT"/evals/* "$PAYLOAD_DIR/evals/"
-    cp "$ROOT"/README.md "$ROOT"/LICENSE "$ROOT"/NOTICE.md "$PAYLOAD_DIR/"
+    cp "$ROOT"/README.payload.md "$PAYLOAD_DIR/README.md"
+    cp "$ROOT"/LICENSE "$ROOT"/NOTICE.md "$ROOT"/MANIFEST.md "$PAYLOAD_DIR/"
     mkdir -p "$PAYLOAD_DIR/.agents/skills"
     for skill in "${SKILLS[@]}"; do
       cp -R "$ROOT/$skill" "$PAYLOAD_DIR/.agents/skills/"

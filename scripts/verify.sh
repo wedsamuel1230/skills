@@ -51,6 +51,7 @@ required=(
   memory-bank/plans/2026-11-30-skill-pipeline/research/grade-a-2026-11-30.md
   memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md
   evals/results-2026-11-30.md
+  evals/results-live-2026-11-30.md
   pages/skills-pipeline.html
 )
 for f in "${required[@]}"; do

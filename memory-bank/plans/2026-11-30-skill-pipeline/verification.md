@@ -34,9 +34,15 @@ Machine-readable form of the same rows; flip only `passes` after verification. N
 
 ```json
 {
-  "category": "pipeline",
-  "description": "PIPELINE.md uses the new stage names",
-  "check": "rg -n 'Recover|Discover|Define|Plan|Build|Verify|Learn' PIPELINE.md",
-  "passes": false
+  "feature": "skills-kit",
+  "updated": "2026-11-30",
+  "items": [
+    {
+      "id": "F1",
+      "description": "PIPELINE.md uses the new stage names",
+      "check": "grep -Eq 'Recover.*Discover.*Define.*Plan.*Build.*Verify.*Learn' PIPELINE.md",
+      "passes": true
+    }
+  ]
 }
 ```

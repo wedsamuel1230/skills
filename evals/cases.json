@@ -9,7 +9,7 @@
       "triggers": ["recover", "memory bank"]
     },
     {
-      "prompt": "grill me on this idea, then research primary sources before we spec it",
+      "prompt": "grill me on this idea and research primary sources; keep it in discovery, no spec yet",
       "command": "discover",
       "skill": "grill-with-docs",
       "triggers": ["grill", "research"]

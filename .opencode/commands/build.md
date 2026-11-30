@@ -8,6 +8,8 @@ Run `tdd` at the ticket's seam: red, green, refactor.
 
 Run the narrow test after each edit. Run the full suite once at the end.
 
+Run the ticket's acceptance check and record the output.
+
 Run `code-review` before committing.
 
 Write the commit and the next action to `activeContext.md`.
