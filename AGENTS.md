@@ -21,6 +21,10 @@ Fast path: read `memory-bank/activeContext.md` and `memory-bank/SESSION.md`. Ful
 - Before compaction, write `memory-bank/activeContext.md`.
 - End every session with a SESSION entry whose `Verified` field names a command and result.
 - No unqualified `done`. Name the check and its output.
+- Review a change by its artifact: the command output, the failing-then-passing test names, or a
+  before/after capture. "It works now" is not evidence.
+- The second time a review comment repeats, it becomes a check (test, script, type) in the same
+  change, not another note.
 
 ## Route
 

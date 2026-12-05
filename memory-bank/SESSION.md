@@ -70,3 +70,20 @@
 **Status:** ✅ Complete
 
 ---
+
+## 2026-12-05 — Adoption of the verify skill and the enforcement rule
+**Objective:** Act on the pstack research: R1 (executable per-repo verify skill), R2 (mistake class -> gate), R3 (review by artifact)
+
+**Actions:**
+- Added `.omp/skills/verify-skills-kit/SKILL.md`: Launch (temp-HOME install, 18 skills + 10 commands), Doctor (`./scripts/verify.sh`), Drive (`omp -p` in a throwaway HOME, credential `agent.db` symlinked), Evidence, Cleanup, Helpers. Kept out of `install.sh` so it never ships to consumers; `find -maxdepth 2` does not see it, so the 18-skill counts stay truthful
+- Executed it: Launch 18/10, Doctor `65 passed, 0 failed`, Drive named `grilling` and `grill-with-docs`. The first Drive attempt failed at `/login`, which is why the recipe now symlinks `agent.db`
+- Added `docs/adr/0004-enforcement-pairs.md` and indexed it: each observed mistake class paired with its gate, plus the rule that a new gate must be proven on the real past mistake. Swept all 18 commits for each class
+- Rejected one gate: a `NOTICE` backtick-path check was written, tested against `d803df2^`, passed there, and was removed unshipped
+- `AGENTS.md` Non-negotiables: review by artifact; a repeat review comment becomes a check in the same change
+
+**Verified:** `./scripts/verify.sh` -> 65 passed, 0 failed; `git worktree` at `d803df2^` -> 37 passed, 1 failed (`memory bank validation`), which is the proof that class already has a gate; Drive probe -> `grilling`, `grill-with-docs`.
+
+**Status:** ✅ Complete
+**Next:** the two new files need a commit Wed approves; `scripts/verify.sh` itself is unchanged.
+
+---
