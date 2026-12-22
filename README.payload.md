@@ -56,7 +56,7 @@ Pick a playbook: `single-session.md` for a one-context change; `multi-session.md
 Optional commands:
 
 ```bash
-python scripts/eval_skills.py --live   # opt-in paid 3-trial run; parked by default
+python scripts/eval_skills.py --live   # opt-in paid 3-trial runner; bounded 2026-12-23 run recorded
 ```
 
-The static and outcome evals need no network. The live run is not part of this payload's verification and was not performed in this increment.
+The static and outcome evals need no network. The bounded live trigger eval was run on 2026-12-23 on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`, 3 trials/case): exit 0, 68/68 cases, 204/204 trials, all 17 skills average 1.00; results are in `evals/results-live-2026-12-23.md` (single-model synthetic-menu limit; no task-level A/B lift claim). Task-level A/B, live Codex/AntiGravity, remote CI/push, external fresh rating and rebuild of the release zip remain parked/deferred.

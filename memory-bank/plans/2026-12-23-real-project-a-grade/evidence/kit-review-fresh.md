@@ -91,3 +91,65 @@ All commands were run from `D:/Github/skills` unless stated; Python commands use
 ## Verdict
 
 **blocked** for external rating until F-01–F-04 are fixed (F-05–F-07 should also be corrected or explicitly acknowledged). No functional, installer, payload, gate, or Ledgerly regression defect was found: the kit gates pass, the installer/payload path is correct, the red/green checks are real, the recorded live trigger eval is internally consistent, and the Ledgerly evidence pack matches the final tree. The blockers are documentation/evidence-integrity defects: false "live eval parked/unrun" claims at HEAD and checked acceptance/verification claims for tests and probes not present or not supported by the cited evidence. Fix these in a follow-up commit, re-run `scripts/verify.py`, `scripts/validate_memory_bank.py .`, evals and feature gates, then re-freeze for the fresh external rating.
+
+## Re-review after remediation
+
+- **Re-reviewed exact HEAD:** `f686e4bfa3cc0d7d267498b47e35cfd672b2e37d` (`docs: record kit review remediation`), including fix commit `f57e8d5fee77099c9ccc52448760c86a2c819718` (`fix: address fresh kit review findings`) with this review file preserved unedited (`sha256 5bcdf26711c996e99fd599c25428211ba195e22f2151467019b15508add503cc` before append) and docs follow-up `f686e4b`.
+- **Date:** 2026-12-23. **Reviewer:** same fresh-context reviewer; read-only except this appended section; no commit/push, no paid calls, no Ledgerly edits.
+- **Working tree:** clean before this append (`git status --porcelain --ignored` empty); a reviewer-created ignored `scripts/__pycache__` from directly importing `scripts/verify.py` was removed so the tree/ignore set is clean. Ledgerly HEAD `43c208c8f0e1a600855480df851127c756bf5d07`, clean.
+
+### Commands run and outputs
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `git rev-parse HEAD` / `git status --porcelain` | `f686e4bfa3cc0d7d267498b47e35cfd672b2e37d`; clean | 0 |
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` | **311 passed, 0 failed**; installer 51, verification 50, ci 14, supply-chain 23, bundle 24, context 14, mechanisms 41, docs 67, closure 14; evals + F1-F11 gates | 0 |
+| `python scripts/verify_feature.py 2026-12-22-mega-improvement` | `F1`-`F11` **PASS** | 0 |
+| `python scripts/eval_skills.py --static` | **66/66** | 0 |
+| `python scripts/eval_skills.py --outcome` | **7 passed, 0 failed, 0 pending** | 0 |
+| `python scripts/sync-skills.py --check` | **OK** 17 bundled skills, 2 sources, 17 overrides, 0 pending pins | 0 |
+| `python scripts/validate_memory_bank.py .` | **80 passed, 0 failed** | 0 |
+| Old tree `1b9afa1` + final `scripts/verify.py` | `--check docs`: **59/4 fail** (expected 4); `--check installer`: **44/7 fail** (3 original + 4 `verify-*` checks, exactly as corrected F-05) | 1 |
+| Integration tree `e23a5f1` + final `scripts/verify.py` | `--check docs`: **66 passed, 1 failed** (`live trigger eval claims ...`), matching F-01 red claim | 1 |
+| Current docs stale-live mutation (temp copy) | Injected "live paid 3-trial trigger eval is parked and was not performed" into README → docs **66/1**, flagged `live trigger eval claims ...` | 1 |
+| Inventory mutations (temp copy) | MANIFEST `grilling`→`bogus-skill`: `--check bundle` fails (names check); `sources.lock.json` rename: `--check supply-chain` fails (19/4) and `sync-skills.py --check` fails with `skills mismatch (missing=['grilling'], extra=['bogus-skill'])` | 1 |
+| Independent fake-`omp` runner test (temp copy) | missing/unparseable negative choice → exit 1, `Errors recorded: 3`, `Errored trials: 3/6`, row `0/3 | ?, ?, ?`; non-zero exit with valid choice → exit 1, 3 errors; absent `omp` → exit 3 and no results file; passing 2-case/3-trial → exit 0, 0 errors, `3/3` rows | 0/1/3 |
+| Live results sha256 / copies | Both `evals/results-live-2026-12-23.md` and evidence copy `6db28b4a6bf4d31deaf4c98e9639dda155fec334280cb13c68a4a30be5e13bdb`, byte-identical; recorded file unchanged by remediation | 0 |
+| Ledgerly evidence pack | HEAD `43c208c`, clean; 24/24 `ledgerly-plans`, 3/3 `ledgerly-docs`, generated `verify-ledgerly/SKILL.md` all byte-identical | 0 |
+| `live_claim_problems()` on `README.payload.md` | Returns **no hits** despite stale lines (file omitted from check list and regex misses semicolon/"live run" variants) | n/a |
+
+### Per-finding status
+
+| Finding | Previous severity | Status | Evidence / remaining issue |
+|---|---|---|---|
+| F-01 stale/false live-eval parked/unrun claims | High | **Partially resolved — open** | Root `README`, `HANDOVER`, `RATING`, `RATING-EVIDENCE`, `evals/README`, bank state docs and plan line 131 were fixed and `--check docs` passes for them. Residual stale claims remain in current docs: `README.payload.md:59` ("paid 3-trial run; parked by default") and `:62` ("The live run ... was not performed in this increment"), a file copied into every payload; and `pages/skills-pipeline.html:1050,1185,1189,1352,1432,1436` ("live 3-trial run 仍 parked", "Live eval 與 remote CI 仍 parked", "live eval／task-level A/B 仍 parked"). These contradict the recorded 2026-12-23 run. |
+| F-02 missing tests/probes cited as delivered | High | **Resolved** | Automated fixtures now exist in `scripts/verify.py --check verification` and pass: static-eval baseline/mutations, missing outcome dependency exit 2, fake-`omp` mechanics/errors/threshold/absent exit 3, fake runtime probes (old Python/Store/timeout/uv/none), validator `plan_header`/`--fix`; supply-chain sync tamper fixtures; bundle MANIFEST mutation. Independent mutation/fake-runner tests above confirm they are real. `verify.py` total 311/0. |
+| F-03 inventory parity incomplete | Medium | **Resolved** | `MANIFEST.md` skill names, `sources.lock.json` skill names and evals trigger skill set are now checked against `SKILL_NAMES`; independent MANIFEST/lock mutations fail. |
+| F-04 stale-claim sensor too narrow | Medium | **Partially resolved — open** | New `live_claim_problems()` works for scanned files (e23a5f1 red 66/1; current docs green) and negative fixture passes, but `live_claim_files` omits `README.payload.md` and `pages/skills-pipeline.html`, and the regex does not match `README.payload.md:59` (semicolon before `parked`) or `:62` (`live run ... not performed`). HTML/page text is not checked at all. It therefore missed the residual F-01 claims. |
+| F-05 old-tree red count evidence | Low | **Resolved** | Final `verify.py` on `1b9afa1` gives docs 59/4 docs and installer 44/7 exactly as corrected; intermediate 44/3 is labelled. |
+| F-06 SHA wording/recording | Low | **Resolved** | `verification.md:6,76` and `SESSION.md` remediation entry record `e23a5f1` and `f57e8d5`; commit-contains-own-hash caveat recorded. (Docs follow-up `f686e4b` is necessarily recorded outside itself; see N-03 for next-review target wording.) |
+| F-07 live-runner negative error handling | Low | **Resolved** | Independent temp-copy test confirms any non-zero exit or missing/unparseable choice fails positive and negative cases, results file records `Errors recorded`/`Errored trials`, and absent `omp` exits 3 without writing. Recorded `results-live-2026-12-23.md` was not altered (sha unchanged); new automated fixture covers it. |
+
+### New findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| N-01 | **Medium-High** (open blocker) | `README.payload.md:59,62`; `pages/skills-pipeline.html:1050,1185,1189,1352,1432,1436` | Residual F-01: current shipped payload README and explainer page still state the live 3-trial eval is parked / not performed / "仍 parked", contradicting the recorded 2026-12-23 run and payload's shipped `evals/results-live-2026-12-23.md`. The payload README is distributed to consumer repos. | Update both docs to record the bounded 2026-12-23 single-model live trigger eval and keep only task-level A/B, Codex/AntiGravity, remote CI/push and further paid approvals parked; regenerate/update the explainer page text. |
+| N-02 | **Medium** (open blocker) | `scripts/verify.py` (`live_claim_files` / `LIVE_STALE_CLAIM_RE`, around 1395-1413 and 3350-3395) | Residual F-04: the live-claim check does not include `README.payload.md` or HTML pages, and misses `paid 3-trial run; parked by default` (semicolon) and `live run ... was not performed` (no `eval`/`--live`/`3-trial` token). Direct call returned no hits on `README.payload.md`, so the check passes while stale claims ship. | Add `README.payload.md` and `pages/skills-pipeline.html` (or stripped page text) to the scan; broaden patterns for `live run` and semicolon/colon-separated `parked`/`not performed`; add negative fixtures for those phrasings. |
+| N-03 | **Low** | `tickets.md:154` ("no commit yet"); `verification.md:100` ("kit fresh review is the next T08 step"); `risks.md:18,38` ("kit fresh review is next step"/"T08 deferred: fresh kit review of frozen SHA"); `activeContext.md:13,20`, `SESSION.md:179`, `tickets.md:166`, `plan.md:385` (re-review target still `f57e8d5`); `plan.md:359` (§13 still frames paid live eval as needing approval/parked); `kit-fixes-2026-12-23.md:68,127` (pre-commit "untracked/no commit" wording) | Post-commit stale status/next-step wording: fixes are committed (`f57e8d5`, docs `f686e4b`), fresh kit review at `e23a5f1` has occurred, yet several current-state lines say no commit / fresh review is next / re-review `f57e8d5` (HEAD is `f686e4b`). The plan §13 planning block still reads as current for live approval; evidence-note "no commit" wording is historical-as-of-writing. | Update current-state status/next-step lines to cite `f57e8d5` fixes, `f686e4b` docs follow-up and point re-review/freeze at current HEAD (`f686e4b` or later); mark plan §13 historical or note trigger eval approved/run; optionally annotate the evidence note as pre-commit. |
+
+### Acceptance status (re-review)
+
+| Area | Status |
+|---|---|
+| Full kit sensor, feature gates, static/outcome evals, sync, bank validator | **PASS** (311/0 exit 0; 11/11 gates; 66/66; 7/0/0; OK; 80/0) |
+| New automated fixtures/mutations (F-02/F-03/F-04/F-05) | **PASS** except live-claim coverage gap N-02 |
+| Fake-`omp` runner error handling (F-07) | **PASS** independent test and recorded results untouched |
+| Ledgerly final tree/evidence pack | **PASS** at `43c208c`; pack byte-identical |
+| Docs live-eval honesty (F-01 residual) | **FAIL** — `README.payload.md`, `pages/skills-pipeline.html` still claim live eval parked/unperformed |
+| Current-state status/next-step accuracy | **FAIL (Low)** — N-03 stale post-commit/review-target wording |
+| Parked items (task A/B, harness session, Codex/AntiGravity, Bash 3.2/Docker/macOS, remote CI/push, manual UI, external rating/zip) | **PASS** — still explicitly parked with no run/rating claim; live trigger eval itself is no longer parked (residual docs contradict) |
+
+### Updated verdict
+
+**blocked** for external rating pending F-01/F-04 closure. F-02, F-03, F-05, F-06 and F-07 are resolved and independently verified; the code, installer/payload, verification sensor, fixtures, fake-runner mechanics, live results artifact and Ledgerly E2E pack all pass and show no regression. The remaining blockers are narrow documentation/verification gaps: stale live-eval claims in `README.payload.md` and `pages/skills-pipeline.html` (N-01) and the live-claim check that omits/misses them (N-02). Fix those (and the Low stale status/next-step lines N-03), re-run `scripts/verify.py` and related gates, and the tree should be ready for the fresh external rating; I did not run live/paid calls or the external rating.

@@ -176,4 +176,21 @@
 - [LESSON] Ticket checkboxes must match delivered automated tests/fixtures; verify `verification.md` citations resolve to real checks.
 - [LESSON] A live runner must treat missing/unparseable model choices and non-zero exits as trial failures for positive and negative cases and surface error counts.
 
-**Status:** ✅ Remediation committed locally as `f57e8d5fee77099c9ccc52448760c86a2c819718` (`fix: address fresh kit review findings`; FIX_SHA) plus this docs commit; fresh re-review of `f57e8d5` and external rating next; release zip/rating unchanged; no push.
+**Status:** ✅ Remediation committed locally as `f57e8d5fee77099c9ccc52448760c86a2c819718` (`fix: address fresh kit review findings`; FIX_SHA) plus docs commit `f686e4bfa3cc0d7d267498b47e35cfd672b2e37d`; the fresh reviewer later appended a re-review at `f686e4b` (verdict blocked on N-01..N-03; see next entry). External rating deferred; release zip/rating unchanged; no push.
+
+---
+
+## 2026-12-23 — Re-review N-01..N-03 remediation
+
+**Objective:** Remediate the fresh kit re-review at `f686e4bfa3cc0d7d267498b47e35cfd672b2e37d` appended to `evidence/kit-review-fresh.md` (verdict still blocked on N-01..N-03) without editing the review file, committing, pushing, or touching Ledgerly.
+
+**Actions:**
+- Read the appended re-review; left `evidence/kit-review-fresh.md` untouched.
+- **N-01:** Updated `README.payload.md` and `pages/skills-pipeline.html` (both rendered body and hidden `am-source` textarea) to record the completed bounded 2026-12-23 live trigger eval (68/68 cases, 204/204 trials, 17 skills avg 1.00, pinned `opencode-go/deepseek-v4.1-flash`/`omp/19.8.9`, single-model/synthetic-menu limit, no task-level A/B) and leave only task-level A/B, live Codex/AntiGravity, remote CI/push, further paid approvals and external rating/zip as parked/deferred; historical 85/B unchanged.
+- **N-02:** Extended `scripts/verify.py` live-claim detection to scan `README.payload.md` and `pages/skills-pipeline.html` (including hidden textarea), catch semicolon and live-run park/not-performed phrasings and Chinese page sentences, split payload/page into its own check, and added negative probes. Old `f686e4b` docs fail 67 passed / 1 failed; current docs pass 68/0.
+- **N-03:** Corrected stale post-commit/review-target wording in `tickets.md`, `verification.md`, `risks.md`, `plan.md`, `memory-bank/activeContext.md`, `memory-bank/SESSION.md` and `evidence/kit-fixes-2026-12-23.md`; status now reflects f57e8d5/f686e4b commits, re-review at f686e4b blocked on N-01..N-03, and remediation in progress uncommitted.
+- Ran final gates with `PYTHONDONTWRITEBYTECODE=1`; cleaned caches.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> 312 passed, 0 failed (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> 11 PASS (F1-F11, exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> 66/66 checks passed, 0 failed; `--outcome` -> 7 passed, 0 failed, 0 pending; `PYTHONDONTWRITEBYTECODE=1 python scripts/sync-skills.py --check` -> OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); `PYTHONDONTWRITEBYTECODE=1 python scripts/validate_memory_bank.py .` -> 80 passed, 0 failed; `bash -n` wrappers -> OK; `python -m py_compile install.py scripts/verify.py scripts/eval_skills.py` -> OK; old `f686e4b` docs with final verify.py -> 67 passed, 1 failed (expected stale payload/page check).
+
+**Status:** N-01..N-03 remediation applied uncommitted on top of `f686e4b`; no commit/push; kit-closure will record the final SHA/SESSION and trigger re-review; external rating and release zip remain deferred; remote CI/push, task-level A/B and live Codex/AntiGravity parked.

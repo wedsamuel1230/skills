@@ -1390,12 +1390,18 @@ def make_eval_fixture(dest: Path, layout: str = "repo") -> None:
 
 
 LIVE_STALE_CLAIM_RE = re.compile(
-    r"(?:\b(?:live|paid)\b[^.;\n]{0,60}?"
+    r"(?:\blive\b[^.;\n]{0,40}?"
     r"(?:trigger\s+eval(?:uation)?|trigger\s+results?|eval(?:uation)?s?|"
-    r"3-trial\s+(?:run|runner|eval)|--live)|--live\b|"
-    r"\blive\s+trigger\s+results?\b)"
+    r"3-trial\s+(?:run|runner|eval))"
+    r"|\bpaid\b[^.;\n]{0,40}?"
+    r"(?:3-trial\s+(?:run|runner|eval)|live\s+(?:3-trial\s+)?(?:run|eval)|"
+    r"trigger\s+eval|eval(?:uation)?s?)"
+    r"|\blive\s+run\b|\bpaid\s+run\b|--live\b|\blive\s+trigger\s+results?\b)"
     r"[^.;\n]{0,100}?\b(?:parked|unrun|not performed|not run|needs approval|"
     r"requires approval|needs paid approval|requires paid approval)\b"
+    r"|(?:\b(?:live|paid)\b[^.;\n]{0,40}?"
+    r"(?:3-trial\s+(?:run|runner)|run|eval(?:uation)?s?))"
+    r"[^.;\n]{0,40}?[;,:]\s*\b(?:parked|unrun|not performed|not run)\b"
     r"|\bstill parked\b[^.;\n]{0,60}?(?:live|paid)[^.;\n]{0,30}?"
     r"(?:\beval\b|\brun\b|3-trial)",
     re.IGNORECASE,
@@ -1405,10 +1411,22 @@ LIVE_STALE_CLAIM_RE = re.compile(
 def live_claim_problems(text: str) -> List[str]:
     problems: List[str] = []
     for line_no, line in enumerate(text.splitlines(), 1):
-        if re.search(r"2026-12-22|historical|earlier revision", line, re.IGNORECASE):
-            continue
-        if LIVE_STALE_CLAIM_RE.search(line):
-            problems.append(f"{line_no}: {line.strip()[:140]}")
+        segments = re.split(r"(?<=。)|(?<=\.)\s+|(?<=[!?])\s+", line)
+        for segment in segments:
+            if not segment.strip():
+                continue
+            if re.search(
+                r"2026-12-22|historical|earlier revision", segment, re.IGNORECASE
+            ):
+                continue
+            if re.search(
+                r"\b(?:recorded|completed|executed|was run|exit 0|passed)\b",
+                segment,
+                re.IGNORECASE,
+            ):
+                continue
+            if LIVE_STALE_CLAIM_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
     return problems
 
 
@@ -3393,12 +3411,25 @@ def check_docs(c: Checker) -> None:
             "live trigger eval claims match recorded results-live-2026-12-23.md",
             f"stale={stale_live_hits[:10]}",
         )
-        negative_probe = (
-            "The live paid 3-trial eval is parked and was not performed."
+        payload_page_hits: List[str] = []
+        for rel in ("README.payload.md", "pages/skills-pipeline.html"):
+            for problem in live_claim_problems(read_file(ROOT / rel)):
+                payload_page_hits.append(f"{rel}:{problem}")
+        c.check(
+            not payload_page_hits,
+            "payload README and explainer page live trigger eval claims match results-live-2026-12-23.md (including hidden textarea)",
+            f"stale={payload_page_hits[:10]}",
+        )
+        negative_probes = (
+            "The live paid 3-trial eval is parked and was not performed.",
+            "python scripts/eval_skills.py --live   # opt-in paid 3-trial run; parked by default",
+            "The live run is not part of this payload's verification and was not performed in this increment.",
+            "Live eval 與 remote CI 仍 parked，未宣稱 A／S。",
         )
         c.check(
-            bool(live_claim_problems(negative_probe)),
-            "stale-claim fixture flags parked/not-performed live eval text",
+            all(bool(live_claim_problems(probe)) for probe in negative_probes),
+            "stale-claim fixtures flag parked/not-performed live eval phrasings",
+            f"probes={[bool(live_claim_problems(probe)) for probe in negative_probes]}",
         )
 
 
