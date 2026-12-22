@@ -3432,6 +3432,25 @@ def check_docs(c: Checker) -> None:
         f"json={outcome_ids} readme={listed_outcome_ids} error={outcome_error}",
     )
 
+    missing_eval_refs: List[str] = []
+    for rel in ("README.md", "evals/README.md"):
+        for token in re.findall(r"`([^`\n]+\.md)`", read_file(ROOT / rel)):
+            if "<" in token or ">" in token:
+                continue
+            if token.startswith("evals/results-"):
+                candidate = ROOT / token
+            elif token.startswith("results-"):
+                candidate = ROOT / "evals" / token
+            else:
+                continue
+            if not candidate.is_file():
+                missing_eval_refs.append(f"{rel}: {token}")
+    c.check(
+        not missing_eval_refs,
+        "README and evals/README referenced results files exist",
+        f"missing={missing_eval_refs[:10]}",
+    )
+
     live_results_path = ROOT / "evals" / "results-live-2026-12-23.md"
     if live_results_path.is_file():
         live_text = read_file(live_results_path)

@@ -12,16 +12,17 @@ External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is n
 ## 2026-12-23 external fresh-context rating (current)
 
 - **Result:** **84.0 / 100 — Grade B (not A)**, confidence medium-high, on frozen kit commit `f95dfe460aecc50ee044761c4c6eebf243f2139c` (external fresh-context rater; independent score written before opening prior rating files).
-- **Raw report (unedited):** `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md`.
+- **Raw report (unedited):** `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md` (sha256 `af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`).
+- **Rater auditability:** prompt `evidence/rater/prompt-2026-12-23.md`; metadata `evidence/rater/metadata-2026-12-23.md`; session `external-rater` (new-context `omp` worker, model `opencode-go/deepseek-v4.1-flash`, high effort, 2026-12-23).
 - **Criteria:** Workflow 14/15, Install 12.5/15, Verification 17/20, Skill quality/provenance 13/15, Context economy 8/10, Continuity 8.5/10, Docs honesty 8/10, Eval realism 3/5 → 84.0/100.
 - **Decisive gaps:** Install 12.5 (no macOS/Docker/remote CI runtime; release zip predated the tree) and Eval realism 3 (no task-level A/B or harness session at rating time), plus context/continuity/docs deductions; no P0 integrity defect found. Prior **85/100 (B)** at `25a8f63` remains historical.
 - **Round-2 remediation evidence (completed after the report; new external re-rating deferred, no score change claimed):**
   - Real GNU Bash 3.2.57 Linux runtime in WSL `/tmp`: syntax 6/6, `install.sh --target omp`/`all` exit 0, `verify.sh --check installer` 53/0, `verify.sh --check verification` 50/0, static 66/66, feature help — `evidence/bash32-2026-12-23.md`.
   - Harness-level `omp` session on Ledgerly baseline `4174309` with kit payload: `skill://grilling` observed loaded and followed (round-based questions); direct "pipeline steps" prompt read no skill; 8 model-invocable kit skills in rendered system, 9 `disable-model-invocation` skills on disk — `evidence/live/harness-2026-12-23.md`.
   - Task-level A/B: 2 tasks × 2 arms × 3 trials = 12 runs, all passed existing + hidden tests (6/6 vs 6/6), **lift 0.0 pp** (ceiling effect; no `skill://` reads in kit task runs; median 46s control vs 52s kit) — `evidence/live/ab-2026-12-23.md`.
-  - Second-model subset `github-copilot/gpt-4o-mini`: 24 calls, 11/12 cases ≥0.5, 20/24 correct, 4 unparseable, one 0/2 (`domain-modeling-pos-en-extra-train`); per-skill 0.50/0.88/0.88; limits recorded — `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md`.
+  - Second-model subset `github-copilot/gpt-4o-mini`: 24 calls, 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2 (`domain-modeling-pos-en-extra-train`); per-skill 0.50/0.88/0.88; limits recorded — `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md`.
   - Kit polish: `activeContext.md` 7,079→2,594 B, `HANDOVER.md` ~9.2 KB→8,142 B, live-claim heuristic hardened (mixed-claim probes), installer cwd stderr notes; SESSION unchanged at 11 entries (<20 threshold) — `evidence/kit-polish-2026-12-23.md`.
-- **Still parked / not claimed:** macOS runtime, Docker Linux container, remote CI/push, live Codex temp-home load and AntiGravity runtime, human manual UI/spreadsheet checks, further paid evaluations, new external re-rating, final release zip until recorded (see `evidence/zip-2026-12-23.md` after build).
+- **Still parked / not claimed:** macOS runtime, Docker Linux container, remote CI/push, live Codex temp-home load and AntiGravity runtime, human manual UI/spreadsheet checks, further paid evaluations, new external re-rating. Release zip `D:/Github/skills-2026-12-23.zip` is recorded in `evidence/zip-2026-12-23.md` (673,173 bytes, 258 entries/files, 19 `SKILL.md`, sha256 `ed87be8e9abbf10e04613012809bcc7aa3fd5a6b4ee74e26967d8d265e497fb0`, `unzip -t` OK, `testzip` None), built from clean working tree at commit A; R2-05 LF rebuild from committed tree pending kit-closure (no new hash claimed yet).
 
 ## 2026-12-22/23 fresh rating evidence
 

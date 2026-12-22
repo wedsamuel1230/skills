@@ -83,7 +83,7 @@ On Windows run the same `python` commands from PowerShell or cmd. `./scripts/ver
 
 The verifier checks skill count, installer, manifest, memory bank, command targets, source map, templates, supply chain, mechanisms, docs and feature gates using only the Python standard library (no `uv` or network).
 
-The evals include a static coverage gate for all 17 skills and deterministic outcome checks. `--live` is an opt-in paid 3-trial runner; the bounded 2026-12-23 run was executed on one pinned model (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`): 68/68 cases, 204/204 trials, all 17 skills avg 1.00 (`evals/results-live-2026-12-23.md`). Round-2 evidence adds a gpt-4o-mini subset (11/12 cases ≥0.5, 20/24 correct, 4 unparseable, one 0/2), a harness-level session observing `skill://grilling`, and task-level A/B 12 runs (6/6 vs 6/6, 0.0 pp lift ceiling; no skill reads in kit runs). Live Codex/AntiGravity remain parked.
+The evals include a static coverage gate for all 17 skills and deterministic outcome checks. `--live` is an opt-in paid 3-trial runner; the bounded 2026-12-23 run was executed on one pinned model (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`): 68/68 cases, 204/204 trials, all 17 skills avg 1.00 (`evals/results-live-2026-12-23.md`). Round-2 evidence adds a gpt-4o-mini subset (11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2), a harness-level session observing `skill://grilling`, and task-level A/B 12 runs (6/6 vs 6/6, 0.0 pp lift ceiling; no skill reads in kit runs). Live Codex/AntiGravity remain parked.
 
 ## 6. How updates work
 

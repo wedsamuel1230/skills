@@ -131,5 +131,5 @@ held-out cases were tuned.
   passed both arms → null/ceiling result, no task-level lift claimed; see
   `live/ab-2026-12-23.md`.
 - Second configured model (`github-copilot/gpt-4o-mini`) bounded 12-case ×
-  2-trial trigger subset: 11/12 cases ≥0.5, 20/24 trials correct, 4 unparseable;
+  2-trial trigger subset: 11/12 cases ≥0.5, 18/24 trials correct (2 parsed wrong, 4 unparseable), one 0/2;
   raw result `live/results-live-copilot-gpt-4o-mini-2026-12-23.md`.

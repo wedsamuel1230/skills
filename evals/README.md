@@ -8,7 +8,7 @@ The eval suite has three layers: a deterministic static gate, deterministic kit-
 - `outcome_cases.json`: deterministic kit-gate cases run in temporary directories with `sys.executable`.
 - `results-2026-12-22.md`: what was actually run on 2026-12-22; live runs were parked/unrun for that earlier revision.
 - `results-live-2026-12-23.md`: recorded live trigger eval for 2026-12-23 (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`, 3 trials/case, 68/68 cases, all 17 skills avg 1.00, single model).
-- `results-live-copilot-gpt-4o-mini-2026-12-23.md`: second-model bounded subset (`github-copilot/gpt-4o-mini`, 12 cases × 2 trials = 24 calls; 11/12 cases ≥0.5, 20/24 correct, 4 unparseable, one 0/2; per-skill 0.50/0.88/0.88; limits recorded).
+- `results-live-copilot-gpt-4o-mini-2026-12-23.md`: second-model bounded subset (`github-copilot/gpt-4o-mini`, 12 cases × 2 trials = 24 calls; 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2; per-skill 0.50/0.88/0.88; limits recorded).
 - `eval-behaviour.sh`: compatibility wrapper for the old behaviour eval; delegates to `scripts/eval-skills.sh --live` (using `MODEL` or the default model). It exits 3 with a parked message when `omp` is absent and never silently skips.
 
 ## Commands
@@ -69,7 +69,7 @@ Opt-in only. Requires `omp` on `PATH` and an explicit `--model <model>`. It runs
 
 Any missing/unparseable choice (`?`) or non-zero harness exit is a failed trial for both positive and negative cases. It writes per-case choices, error counts and per-skill average pass rates to `evals/results-live-<YYYY-MM-DD>.md` and exits non-zero if any case's pass rate is below 0.5. This is an opt-in harness check, not part of CI.
 
-The recorded 2026-12-23 run (`results-live-2026-12-23.md`) passed 68/68 cases at 3/3 trials on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); it is one model on a synthetic menu. Round-2 evidence adds a second-model subset (`results-live-copilot-gpt-4o-mini-2026-12-23.md`: 11/12 cases ≥0.5, 20/24 correct, 4 unparseable, one 0/2), a harness-level omp session observing `skill://grilling` loaded/followed (`evidence/live/harness-2026-12-23.md`), and a task-level A/B (12 runs, 6/6 vs 6/6, **0.0 pp lift** ceiling; `evidence/live/ab-2026-12-23.md`).
+The recorded 2026-12-23 run (`results-live-2026-12-23.md`) passed 68/68 cases at 3/3 trials on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); it is one model on a synthetic menu. Round-2 evidence adds a second-model subset (`results-live-copilot-gpt-4o-mini-2026-12-23.md`: 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2), a harness-level omp session observing `skill://grilling` loaded/followed (`evidence/live/harness-2026-12-23.md`), and a task-level A/B (12 runs, 6/6 vs 6/6, **0.0 pp lift** ceiling; `evidence/live/ab-2026-12-23.md`).
 
 ## Train/held-out rule
 
@@ -81,7 +81,7 @@ The recorded 2026-12-23 run (`results-live-2026-12-23.md`) passed 68/68 cases at
 
 ## What is NOT proven
 
-- **Live trigger evidence is bounded and mostly single-model.** `results-live-2026-12-23.md` records 68/68 cases at 3/3 on `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); the second-model subset is only 12 cases × 2 trials (11/12 ≥0.5, 20/24 correct, 4 unparseable, one 0/2). Task-level A/B showed no lift on small tasks (0.0 pp ceiling); live Codex/AntiGravity behavior and remote CI remain unmeasured/parked.
+- **Live trigger evidence is bounded and mostly single-model.** `results-live-2026-12-23.md` records 68/68 cases at 3/3 on `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); the second-model subset is only 12 cases × 2 trials (11/12 ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2). Task-level A/B showed no lift on small tasks (0.0 pp ceiling); live Codex/AntiGravity behavior and remote CI remain unmeasured/parked.
 - Static checks do not call a model, so they cannot prove that an agent will choose a skill or command. They are a schema/coverage/parity contract.
 - **Codex omits skill descriptions by default** in the initial model-visible list (names and locations only; see the 2026-12-22 primary-sources research finding 7-8). Descriptions and Cantonese phrases do not guarantee Codex auto-trigger; explicit `$skill-name` invocation and self-describing skill names matter there.
 - Cantonese/mixed-language rates were 1.00 in the single-model DeepSeek run; the gpt-4o-mini subset includes mixed/yue cases but is small; cross-harness and full multi-model rates remain unmeasured/parked.
