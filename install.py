@@ -459,6 +459,8 @@ def install_payload(dest_dir: str, force: bool, home: Optional[str]) -> None:
         ("LICENSE", "LICENSE"),
         ("NOTICE.md", "NOTICE.md"),
         ("MANIFEST.md", "MANIFEST.md"),
+        ("single-session.md", "single-session.md"),
+        ("multi-session.md", "multi-session.md"),
     ):
         src = ROOT / src_name
         if src.is_file():

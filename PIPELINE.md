@@ -12,6 +12,8 @@ One stage, one owner, one gate. A stage may write several artifacts; they live i
 
 ## Playbook-to-todo
 
+The two repo-root playbooks are [single-session.md](single-session.md) and [multi-session.md](multi-session.md).
+
 When a playbook or skill lists steps, copy them verbatim into the todo tool before starting. Never retype or reorder them from memory. If a step is omitted or unsupported, record it verbatim in the todo as:
 
 ```text
@@ -22,7 +24,7 @@ Skipped in <harness>: <step>. <reason>.
 
 The ten commands live in `.opencode/commands/`: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`.
 
-`/setup` configures the repo (tracker, triage labels, domain docs) before the pipeline runs. `/pipeline` chooses single-session or multi-session, copies the selected playbook's steps into the todo verbatim, then starts at the earliest unfinished stage.
+`/setup` configures the repo (tracker, triage labels, domain docs) before the pipeline runs. `/pipeline` chooses single-session ([single-session.md](single-session.md)) or multi-session ([multi-session.md](multi-session.md)), copies the selected playbook's steps into the todo verbatim, then starts at the earliest unfinished stage.
 
 ## Stage mapping (old -> new)
 
@@ -130,6 +132,8 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 | Artifact | Path |
 |---|---|
 | Hard rules | `RULES.md` |
+| Single-session playbook | `single-session.md` |
+| Multi-session playbook | `multi-session.md` |
 | Discovery | `memory-bank/plans/<date>-<feature>/discovery.md` |
 | Research note | `memory-bank/plans/<date>-<feature>/research/<topic>-<date>.md` |
 | Spec | `memory-bank/plans/<date>-<feature>/spec.md` |

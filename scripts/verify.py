@@ -701,12 +701,26 @@ def check_payload(c: Checker, install_py: Path) -> None:
         )
         c.check(result.returncode == 0, "install.py --payload succeeds in a spaced path", detail_of(result))
 
-        core_files = ["README.md", "LICENSE", "NOTICE.md", "MANIFEST.md", "PIPELINE.md", "AGENTS.kit.md"]
+        core_files = [
+            "README.md",
+            "LICENSE",
+            "NOTICE.md",
+            "MANIFEST.md",
+            "PIPELINE.md",
+            "AGENTS.kit.md",
+            "single-session.md",
+            "multi-session.md",
+        ]
         if (ROOT / "RULES.md").is_file():
             core_files.append("RULES.kit.md")
         c.check(
             all(nonblank(payload / name) for name in core_files),
-            "payload includes core docs, pipeline and kit bootstrap files",
+            "payload includes core docs, pipeline, playbooks and kit bootstrap files",
+        )
+        c.check(
+            nonblank(payload / "single-session.md")
+            and nonblank(payload / "multi-session.md"),
+            "payload includes single-session.md and multi-session.md playbooks",
         )
 
         template_files = [
@@ -864,6 +878,7 @@ def check_payload(c: Checker, install_py: Path) -> None:
         (payload / "README.md").write_bytes(b"CUSTOM README\n")
         (payload / "LICENSE").write_bytes(b"CUSTOM LICENSE\n")
         (payload / "PIPELINE.md").write_bytes(b"CUSTOM PIPELINE\n")
+        (payload / "single-session.md").write_bytes(b"CUSTOM SINGLE\n")
         bank = payload / "memory-bank"
         bank.mkdir()
         (bank / "projectbrief.md").write_bytes(b"CUSTOM BRIEF\n")
@@ -887,6 +902,7 @@ def check_payload(c: Checker, install_py: Path) -> None:
             and (payload / "README.md").read_text(encoding="utf-8").strip() == "CUSTOM README"
             and (payload / "LICENSE").read_text(encoding="utf-8").strip() == "CUSTOM LICENSE"
             and (payload / "PIPELINE.md").read_text(encoding="utf-8").strip() == "CUSTOM PIPELINE"
+            and (payload / "single-session.md").read_text(encoding="utf-8").strip() == "CUSTOM SINGLE"
             and (bank / "projectbrief.md").read_text(encoding="utf-8").strip() == "CUSTOM BRIEF"
             and (bank / "plans" / "notes.md").read_text(encoding="utf-8").strip() == "CUSTOM NOTE"
             and nonblank(payload / "MANIFEST.md")
@@ -1821,8 +1837,10 @@ def check_context(c: Checker) -> None:
         "RULES" in template
         and "activeContext.md" in template
         and "SESSION.md" in template
-        and "/pipeline" in template,
-        "templates/AGENTS.md covers the RULES pointer, fast path and commands",
+        and "/pipeline" in template
+        and "PIPELINE" in template
+        and "commands" in template.lower(),
+        "templates/AGENTS.md references RULES, PIPELINE, fast path and commands",
     )
     c.check(
         bool(re.search(r"boundar|never|do not|minimal rules", template, re.IGNORECASE))
@@ -1830,7 +1848,23 @@ def check_context(c: Checker) -> None:
         "templates/AGENTS.md covers boundaries and done criteria",
     )
 
+    c.check(
+        nonblank(ROOT / "single-session.md"),
+        "root single-session.md playbook exists and is non-blank",
+    )
+    c.check(
+        nonblank(ROOT / "multi-session.md"),
+        "root multi-session.md playbook exists and is non-blank",
+    )
+    c.check(
+        "single-session.md" in agents and "multi-session.md" in agents,
+        "AGENTS.md references both playbooks",
+    )
     pipeline = read_file(ROOT / "PIPELINE.md")
+    c.check(
+        "single-session.md" in pipeline and "multi-session.md" in pipeline,
+        "PIPELINE.md references both playbooks",
+    )
     c.check("/setup" in pipeline, "PIPELINE.md includes the /setup entry point")
 
 
@@ -2190,6 +2224,10 @@ def check_closure(c: Checker) -> None:
     c.check(
         nonblank(ROOT / "memory-bank" / "logs" / f"{EXPECTED_DATE}.md"),
         f"memory-bank/logs/{EXPECTED_DATE}.md exists and is non-blank",
+    )
+    c.check(
+        nonblank(CURRENT_FEATURE / "rating-2026-12-22.md"),
+        "fresh plain-agent rating-2026-12-22.md exists and is non-blank",
     )
 
 

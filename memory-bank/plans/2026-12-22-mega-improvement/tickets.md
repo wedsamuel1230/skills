@@ -133,13 +133,13 @@ T01-T09 closed at commit `808584204b8bc660d87f5ee1ff654fb31cc8dc02` after fresh-
 ## T10 — Verify and Learn closure
 
 - **Blocked by:** T01-T09
-- **Status:** in_progress (closure artifacts and gates complete; fresh rating and release zip deferred to Learn stage)
+- **Status:** in_progress (closure artifacts and gates complete; Learn stage remains: apply fresh rating to RATING/RATING-EVIDENCE/page and rebuild release zip with `unzip -t` evidence)
 - **Workstream:** verify/learn
 - **Owned files:** `memory-bank/plans/2026-12-22-mega-improvement/verification.md`, `convergence.md`, `features.json`, `RATING.md`, `RATING-EVIDENCE.md`, `memory-bank/activeContext.md`, `memory-bank/SESSION.md`, `memory-bank/logs/2026-12-22.md`, release zip
 - **Acceptance criteria:**
   - [x] Standards review + acceptance audit; convergence says `Status: converged` (fresh-context review of `8085842`: F1-F7 closed; `convergence.md` Status: converged)
   - [x] Flip `features.json` only with recorded evidence (F1-F11 flipped after gates passed; `verify_feature.py` 11/11 PASS)
-  - [ ] Fresh plain-agent rating updated (Learn-stage follow-up; no new score claimed)
-  - [ ] Zip rebuilt in parent dir; `unzip -t` integrity evidence (Learn-stage follow-up; not yet built)
+  - [ ] Final rating applied to `RATING.md`/`RATING-EVIDENCE.md`/page (Learn-stage follow-up: fresh rating file `rating-2026-12-22.md` exists, but RATING update is not done)
+  - [ ] Zip rebuilt in parent dir; `unzip -t` integrity evidence (Learn-stage follow-up; not yet built; closure check verifies rating file existence, not zip integrity)
   - [x] SESSION entry has `Verified` command + result (`memory-bank/SESSION.md` 2026-12-22 entry; `memory-bank/logs/2026-12-22.md` present)
-- **Evidence:** commit `8085842`; closure 10/0; defaults green once features flipped; bank validates 41/0. Learn-stage rating/zip tracked in `activeContext.md`.
+- **Evidence:** commit `8085842`; closure 11/0 (includes fresh rating file existence, not zip integrity); defaults green once features flipped; bank validates 42/0. Learn-stage remaining actions are tracked in `activeContext.md`: apply the fresh rating to RATING/RATING-EVIDENCE/page and rebuild the release zip with `unzip -t` evidence.

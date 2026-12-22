@@ -15,10 +15,11 @@ The point is not to memorise the skills. The point is to see how a small, explic
 | 1 | `README.md` | What is in the repo and how to install it |
 | 2 | `RULES.md` | Always-on hard rules |
 | 3 | `PIPELINE.md` | The seven stages, their artifacts and gates |
-| 4 | `AGENTS.md` | The slim bootstrap an agent reads when it opens the repo |
-| 5 | `MANIFEST.md` | The 17 skills, their stage and upstream source |
-| 6 | `memory-bank/projectbrief.md` | The example project state |
-| 7 | `GLOSSARY.md` | Repo terms |
+| 4 | `single-session.md`, `multi-session.md` | Playbooks: one-context changes vs multi-session/ticket work |
+| 5 | `AGENTS.md` | The slim bootstrap an agent reads when it opens the repo |
+| 6 | `MANIFEST.md` | The 17 skills, their stage and upstream source |
+| 7 | `memory-bank/projectbrief.md` | The example project state |
+| 8 | `GLOSSARY.md` | Repo terms |
 
 Read one skill only when its stage is active. Do not read all 17 at once.
 
@@ -56,7 +57,7 @@ The commands are the same ten in every target. Invocation differs:
 | AntiGravity | `/pipeline` |
 | Codex | `$pipeline` or the `/skills` menu |
 
-To start a new project with the full kit:
+To start a new project with the full kit (the payload includes `single-session.md` and `multi-session.md`):
 
 ```bash
 ./install.sh --target omp --payload /path/to/your/repo
@@ -79,6 +80,8 @@ Run one small feature through all seven stages. Do not skip a gate.
 | 6 Learn | `/learn` | `retro`, `handoff` | `SESSION.md`, lessons |
 
 `/pipeline` routes the current task to the earliest unfinished stage. `/setup` configures the tracker, labels and domain docs.
+
+Use `single-session.md` when the change fits one context window and can close today; use `multi-session.md` when the work spans sessions, tickets or parallel implementers.
 
 `optional/writing-plans/` is not bundled or installed; it requires external `superpowers:*` skills. The kit's `/plan` writes the authoritative plan under `memory-bank/plans/`.
 

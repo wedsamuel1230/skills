@@ -113,7 +113,7 @@
     },
     {
       "id": "F11",
-      "description": "R11 Verify/Learn closure: acceptance audit, convergence, rating, zip integrity",
+      "description": "R11 Verify/Learn closure artifacts: convergence, acceptance audit, SESSION/log, fresh rating file and feature gates",
       "check": [
         "{python}",
         "scripts/verify.py",

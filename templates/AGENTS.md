@@ -10,6 +10,12 @@ Fast path: read `RULES.kit.md` (when present), `memory-bank/activeContext.md` an
 
 If `.opencode/commands/` or `.claude/commands/` exists: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`. Run `/setup` once before the pipeline.
 
+## Route
+
+- One context, closes today: `single-session.md` at repo root (when present).
+- Many tickets or sessions: `multi-session.md` at repo root (when present).
+- Otherwise follow `PIPELINE.md`.
+
 ## Plan templates
 
 Copy `templates/` into `memory-bank/plans/<date>-<feature>/` and fill only the files the work needs. For apps with a runtime surface, generate `verify-<app>` with `python scripts/new_verification_skill.py <app>`.

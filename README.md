@@ -20,6 +20,8 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 | `RULES.md` | Always-on hard rules that survive context resets and subagent spawns |
 | `GLOSSARY.md` | Repo terms used across the pipeline, plans and ADRs |
 | `PIPELINE.md` | Stages 0-6 (Recover, Discover, Define, Plan, Build, Verify, Learn), each with a skill, artifact and gate |
+| `single-session.md` | One-context playbook for a change that can close today without the full spec/ticket chain |
+| `multi-session.md` | Multi-session playbook for work spanning sessions, tickets or parallel implementers |
 | `MANIFEST.md` | The 17 bundled skills, their stage and source, plus optional/not-bundled entries |
 | `RATING.md` | Historical plain-agent rating, with the structured rubric as an appendix |
 | `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
@@ -139,8 +141,9 @@ python install.py --target omp
 Once per target repo:
 
 ```bash
-# 1. One command installs the payload: PIPELINE, RULES/AGENTS templates, scripts,
-#    evals, a bank skeleton, local skills and 10 commands.
+# 1. One command installs the payload: PIPELINE, RULES/AGENTS templates,
+#    single-session.md/multi-session.md playbooks, scripts, evals, a bank
+#    skeleton, local skills and 10 commands.
 ./install.sh --target omp --payload /path/to/repo
 
 # 2. Configure tracker, triage labels and domain docs

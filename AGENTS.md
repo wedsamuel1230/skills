@@ -23,12 +23,12 @@ Read `RULES.md`. Fast path: read `memory-bank/activeContext.md` and `memory-bank
 | Situation | Flow |
 |---|---|
 | Start or resume | `/pipeline` |
-| One context, closes today | `single-session.md` |
-| Many tickets or sessions | `multi-session.md` |
+| One context, closes today | [single-session.md](single-session.md) |
+| Many tickets or sessions | [multi-session.md](multi-session.md) |
 | Too foggy to scope | `grilling` -> `to-spec` -> `/pipeline` |
 | Incoming bug or request | `triage` -> `implement` |
 
-Commands: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`.
+Commands: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`. Playbooks at repo root: `single-session.md` and `multi-session.md`.
 
 ## Boundaries
 
