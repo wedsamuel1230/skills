@@ -63,6 +63,6 @@ This table records the state when the polish pass finished. Later closure and R2
 ## Remaining notes / issues
 
 - `SESSION.md` is 274 lines / 37,177 B with 13 entries (<20), so archiving is not compliant/required by the skill threshold rule; rewriting entries would violate append-only continuity.
-- R2 follow-up corrected current-state docs: external **84.0/100 (B)** on `f95dfe4` is recorded; 2026-12-23 release zip built/verified/recorded as a working-tree build at commit A (R2-05 LF rebuild from committed tree pending kit-closure); new external re-rating deferred. Historical metrics above remain labeled as polish-pass values; current actual counts are listed separately.
+- R2 follow-up corrected current-state docs: external **84.0/100 (B)** on `f95dfe4` is recorded; 2026-12-23 release zip rebuilt from committed tree at commit C `6ab34305...` via `git archive` export (689,077 bytes, 262 entries/files, 19 SKILL.md, sha256 `95037753...`, 0 parity diffs; supersedes working-tree build at commit A); new external re-rating deferred. Historical metrics above remain labeled as polish-pass values; current actual counts are listed separately.
 - At polish pass the external raw rater report and `evidence/bash32-2026-12-23.md` were untracked files from other work; later round-2 commits recorded them under `evidence/`. Raw rater report remains unedited (sha256 `af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`).
 - No git commit or push performed in this remediation.

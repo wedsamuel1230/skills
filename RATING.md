@@ -117,7 +117,7 @@ Resolved since the historical baseline: the `uv`/network bank-validation depende
 | P0 | Extend task-level A/B beyond the ceiling-effect pair (harder tasks or multi-model) and add a second-model full trigger run; current A/B shows 0.0 pp lift on small tasks | Eval realism |
 | P1 | Run live Codex/AntiGravity runtime checks and record trigger/limits | Verification |
 | P1 | Strengthen behavioral evidence where text-presence checks overclaim; keep closure labels and doc claims aligned | Evidence / Honesty |
-| P2 | Done: release zip `D:/Github/skills-2026-12-22.zip` rebuilt and `unzip -t`/`zipfile.testzip` recorded in Learn closure; new 2026-12-23 release zip built from clean working tree at commit A and recorded in `evidence/zip-2026-12-23.md` (R2-05 LF rebuild from committed tree pending kit-closure) | Maintenance |
+| P2 | Done: release zip `D:/Github/skills-2026-12-22.zip` rebuilt and `unzip -t`/`zipfile.testzip` recorded in Learn closure; new 2026-12-23 release zip rebuilt from committed tree at commit C (`6ab34305...`, 689,077 bytes, 262 entries/files, 19 SKILL.md, sha256 `95037753...`, 0 parity diffs vs `git archive` export) and recorded in `evidence/zip-2026-12-23.md` | Maintenance |
 
 [INFERENCE] Closing the P0 items should move the tree toward A; that is a projection, not a measurement. No A or S grade is claimed.
 
