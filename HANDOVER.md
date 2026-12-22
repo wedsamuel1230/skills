@@ -113,7 +113,7 @@ On Windows run the same `python` commands from PowerShell or cmd. `./scripts/ver
 
 The verifier checks the skill count, installer, manifest, memory bank, command targets, source map, templates, supply chain, mechanisms, docs and feature gates. It uses the Python standard library and needs no `uv` or network access.
 
-The evals have a static coverage gate for all 17 skills and deterministic outcome checks. `--live` is an opt-in, paid 3-trial runner and is **parked**; it was not run for this improvement.
+The evals have a static coverage gate for all 17 skills and deterministic outcome checks. `--live` is an opt-in, paid 3-trial runner; the bounded run was executed on 2026-12-23 on one pinned model (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`): 68/68 cases, 204/204 trials, all 17 skills avg 1.00, recorded in `evals/results-live-2026-12-23.md`. Task-level A/B and live Codex/AntiGravity remain parked.
 
 ## 6. How updates work
 
@@ -147,13 +147,14 @@ The 2026-12-22 mega-improvement is built and closed: `install.py` + `.sh`/`.ps1`
 
 Learn closure recorded the fresh plain-agent rating **85/100 (B)** in `RATING.md`, `RATING-EVIDENCE.md` and `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`, and built release zip `D:/Github/skills-2026-12-22.zip` with `unzip -t`/`zipfile.testzip` integrity evidence and sha256 recorded in `memory-bank/SESSION.md` and `verification.md`.
 
-The 2026-12-23 validation plan `memory-bank/plans/2026-12-23-real-project-a-grade/` is active on Ledgerly (`D:/Github/skills-e2e-project-2026-12-23`). See `memory-bank/activeContext.md` for current status; kit fixes from that validation are recorded under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/`.
+The 2026-12-23 validation plan `memory-bank/plans/2026-12-23-real-project-a-grade/` is active on Ledgerly (`D:/Github/skills-e2e-project-2026-12-23`); its bounded live trigger eval was recorded on 2026-12-23 on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`, 3 trials/case): 68/68 cases, 204/204 trials, all 17 skills avg 1.00, exit 0 — `evals/results-live-2026-12-23.md` and `evidence/live/`. See `memory-bank/activeContext.md` for current status; kit fixes from that validation are recorded under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/`.
 
 Parked or pending — not claimed as done:
 
-- Live paid 3-trial eval run (`--live`) and task-level outcome A/B — parked; `omp` 19.8.9 is present on the 2026-12-23 host, but the paid run needs approval and a pinned model.
-- Live Codex/AntiGravity runtime verification — parked (Codex CLI is present; AntiGravity CLI is absent).
+- Task-level outcome A/B — parked; no task-level lift is claimed.
+- Live Codex/AntiGravity runtime verification — parked (Codex CLI is present but temp-home live skill load was unobservable / exec blocked 403; AntiGravity CLI is absent).
 - CI matrix green on a remote and any remote push — parked; requires Wed's confirmation, no push has been performed.
+- Further paid evaluations require separate approval and a pinned model.
 
 ## 9. Where to go next
 

@@ -45,4 +45,4 @@ python scripts/eval_skills.py --static
 python scripts/eval_skills.py --outcome
 ```
 
-The live eval runner (`python scripts/eval_skills.py --live`) is opt-in, paid and parked. On Windows run the same `python` commands; the `.sh` wrappers are optional.
+The live eval runner (`python scripts/eval_skills.py --live`) is opt-in and paid with an explicit model; the bounded 2026-12-23 run is recorded in `evals/results-live-2026-12-23.md` (one pinned model, 68/68 cases, 3/3 trials, all 17 skills avg 1.00; no task-level A/B). Further paid evaluations need approval and a pinned model. On Windows run the same `python` commands; the `.sh` wrappers are optional.

@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -1314,6 +1315,12 @@ def make_bank(root: Path, variant: str = "valid") -> None:
         demo = bank / "plans" / "demo"
         demo.mkdir(parents=True)
         (demo / "discovery.md").write_bytes(b"  \n")
+    elif variant == "plan_header":
+        demo = bank / "plans" / "demo"
+        demo.mkdir(parents=True)
+        (demo / "plan.md").write_bytes(
+            b"# Plan\n\n**Feature:** <name>\n**Date:** YYYY-MM-DD\n"
+        )
     else:
         demo = bank / "plans" / "demo"
         demo.mkdir(parents=True)
@@ -1329,6 +1336,328 @@ def write_feature_fixture(root: Path, name: str, payload: Any) -> Path:
     else:
         path.write_text(json.dumps(payload), encoding="utf-8")
     return feature
+
+
+def fixture_child_env() -> Dict[str, str]:
+    env = dict(os.environ)
+    env["SKILLS_VERIFY_FIXTURE_CHILD"] = "1"
+    return env
+
+
+def copy_kit_tree(dest: Path) -> None:
+    shutil.copytree(
+        ROOT,
+        dest,
+        ignore=shutil.ignore_patterns(
+            ".git", "memory-bank", "__pycache__", "*.pyc", ".agents", "*.zip"
+        ),
+    )
+
+
+def make_eval_fixture(dest: Path, layout: str = "repo") -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    overrides_data, _ = load_json(ROOT / "overrides" / "descriptions.json")
+    overrides = overrides_data if isinstance(overrides_data, dict) else {}
+    if layout == "payload":
+        skills_dir = dest / ".agents" / "skills"
+    else:
+        skills_dir = dest
+        shutil.copytree(ROOT / "overrides", dest / "overrides")
+    for name in SKILL_NAMES:
+        skill_dir = skills_dir / name
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        description = overrides.get(
+            name, "Do not use for unknown work. 廣東話：測試"
+        )
+        scalar = json.dumps(description, ensure_ascii=False)
+        (skill_dir / "SKILL.md").write_text(
+            f"---\nname: {name}\ndescription: {scalar}\n---\n\nBody for {name}.\n",
+            encoding="utf-8",
+        )
+    scripts_dir = dest / "scripts"
+    scripts_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(SCRIPTS / "eval_skills.py", scripts_dir / "eval_skills.py")
+    evals_dir = dest / "evals"
+    evals_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "evals" / "cases.json", evals_dir / "cases.json")
+    shutil.copy2(
+        ROOT / "evals" / "outcome_cases.json", evals_dir / "outcome_cases.json"
+    )
+    commands_dir = dest / ".opencode" / "commands"
+    commands_dir.mkdir(parents=True, exist_ok=True)
+    for command in (ROOT / ".opencode" / "commands").glob("*.md"):
+        shutil.copy2(command, commands_dir / command.name)
+
+
+LIVE_STALE_CLAIM_RE = re.compile(
+    r"(?:\b(?:live|paid)\b[^.;\n]{0,60}?"
+    r"(?:trigger\s+eval(?:uation)?|trigger\s+results?|eval(?:uation)?s?|"
+    r"3-trial\s+(?:run|runner|eval)|--live)|--live\b|"
+    r"\blive\s+trigger\s+results?\b)"
+    r"[^.;\n]{0,100}?\b(?:parked|unrun|not performed|not run|needs approval|"
+    r"requires approval|needs paid approval|requires paid approval)\b"
+    r"|\bstill parked\b[^.;\n]{0,60}?(?:live|paid)[^.;\n]{0,30}?"
+    r"(?:\beval\b|\brun\b|3-trial)",
+    re.IGNORECASE,
+)
+
+
+def live_claim_problems(text: str) -> List[str]:
+    problems: List[str] = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if re.search(r"2026-12-22|historical|earlier revision", line, re.IGNORECASE):
+            continue
+        if LIVE_STALE_CLAIM_RE.search(line):
+            problems.append(f"{line_no}: {line.strip()[:140]}")
+    return problems
+
+
+def live_results_problems(text: str) -> List[str]:
+    problems: List[str] = []
+    if "- Date: 2026-12-23" not in text:
+        problems.append("missing 2026-12-23 date")
+    if "- Trials per case: 3" not in text:
+        problems.append("missing 3 trials per case")
+    if "- Cases: 68" not in text:
+        problems.append("missing 68 cases")
+    if "- Model:" not in text:
+        problems.append("missing model")
+    rows: List[str] = []
+    in_table = False
+    for line in text.splitlines():
+        if line.strip() == "| Case | Skill | Expect | Split | Lang | Pass rate | Choices |":
+            in_table = True
+            continue
+        if not in_table:
+            continue
+        if not line.startswith("|"):
+            break
+        if set(line.replace("|", "").strip()) <= set("-: "):
+            continue
+        rows.append(line)
+    if len(rows) != 68:
+        problems.append(f"expected 68 result rows, found {len(rows)}")
+    for row in rows:
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if len(cells) < 7:
+            problems.append(f"malformed result row: {row[:80]}")
+            continue
+        if cells[5] != "3/3":
+            problems.append(f"case {cells[0]} pass rate {cells[5]} != 3/3")
+        if "?" in cells[6]:
+            problems.append(f"case {cells[0]} has ? choice")
+    return problems
+
+
+LIVE_RUNNER_TEST_SOURCE = r'''
+import datetime as dt
+import importlib.util
+import sys
+import types
+from pathlib import Path
+
+root = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location(
+    "eval_skills_live_test", root / "scripts" / "eval_skills.py"
+)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+out = root / "evals" / f"results-live-{dt.date.today().isoformat()}.md"
+failures = []
+
+
+def reset():
+    if out.exists():
+        out.unlink()
+
+
+def rc_simple(returncode, stdout):
+    return types.SimpleNamespace(returncode=returncode, stdout=stdout, stderr="")
+
+
+def set_runner(handler, which_path="fake-omp"):
+    mod.shutil.which = lambda name: which_path if name == "omp" else None
+    mod.subprocess.run = handler
+
+
+def check(label, condition, detail=""):
+    if not condition:
+        failures.append(f"{label}: {detail}")
+
+
+reset()
+calls = {"n": 0}
+
+
+def pass_run(cmd, **kwargs):
+    calls["n"] += 1
+    return rc_simple(0, "grilling" if calls["n"] <= 3 else "research")
+
+
+set_runner(pass_run)
+rc = mod.live_checks(root, "fake", 3, 2)
+check("pass exit", rc == 0, f"rc={rc}")
+text = out.read_text(encoding="utf-8") if out.exists() else ""
+check("pass errors count", "Errors recorded: 0" in text, text[:200])
+check("pass trials", "| 3/3 |" in text, text[:200])
+
+reset()
+calls["n"] = 0
+
+
+def missing_neg_run(cmd, **kwargs):
+    calls["n"] += 1
+    return rc_simple(0, "grilling" if calls["n"] <= 3 else "???")
+
+
+set_runner(missing_neg_run)
+rc = mod.live_checks(root, "fake", 3, 2)
+check("missing negative fails", rc == 1, f"rc={rc}")
+text = out.read_text(encoding="utf-8") if out.exists() else ""
+check("missing errors recorded", "Errors recorded: 3" in text, text[:300])
+check("missing errored trials", "Errored trials: 3/6" in text, text[:300])
+check("missing negative rate zero", "| 0/3 | ?, ?, ? |" in text, text[:400])
+
+reset()
+
+
+def nonzero_run(cmd, **kwargs):
+    return rc_simple(1, "grilling")
+
+
+set_runner(nonzero_run)
+rc = mod.live_checks(root, "fake", 3, 1)
+check("nonzero exit fails", rc == 1, f"rc={rc}")
+text = out.read_text(encoding="utf-8") if out.exists() else ""
+check("nonzero errors recorded", "Errors recorded: 3" in text, text[:300])
+
+reset()
+
+
+def wrong_run(cmd, **kwargs):
+    return rc_simple(0, "research")
+
+
+set_runner(wrong_run)
+rc = mod.live_checks(root, "fake", 3, 1)
+check("wrong positive fails", rc == 1, f"rc={rc}")
+
+reset()
+mod.shutil.which = lambda name: None
+rc = mod.live_checks(root, "fake", 3, 1)
+check("absent omp exit 3", rc == 3, f"rc={rc}")
+check("absent writes no results", not out.exists(), "file was written")
+
+if failures:
+    print("FAILURES:")
+    for failure in failures:
+        print(failure)
+    raise SystemExit(1)
+print("fake-omp live runner mechanics OK")
+'''
+
+
+def fake_runtime_probe_problems(bash: str) -> List[str]:
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+
+        def write_probe(name: str, files: Dict[str, str]) -> Path:
+            directory = base / name
+            directory.mkdir()
+            for rel, body in files.items():
+                path = directory / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(
+                    "#!/usr/bin/env bash\n" + body + "\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                path.chmod(0o755)
+            return directory
+
+        old = write_probe(
+            "old-python", {"python3": "exit 1", "python": "exit 0"}
+        )
+        store = write_probe(
+            "store-python",
+            {"WindowsApps/python3": "exit 0", "python": "exit 0"},
+        )
+        timeout = write_probe(
+            "timeout-python",
+            {"python3": "exec sleep 5", "python": "exit 0"},
+        )
+        uv = write_probe(
+            "uv-fallback",
+            {
+                "python3": "exit 1",
+                "python": "exit 1",
+                "py": "exit 1",
+                _UV: "exit 0",
+            },
+        )
+        missing = write_probe(
+            "missing-runtime",
+            {
+                "python3": "exit 1",
+                "python": "exit 1",
+                "py": "exit 1",
+                _UV: "exit 1",
+            },
+        )
+
+        def visible(path: Path) -> str:
+            return bash_visible_path(bash, path)
+
+        helper = visible(SCRIPTS / "find_python.sh")
+        script = base / "probe.sh"
+        script.write_text(
+            "#!/usr/bin/env bash\n"
+            f'. "{helper}"\n'
+            "run_probe() {\n"
+            '  local label="$1"\n'
+            '  local path="$2"\n'
+            '  local limit="$3"\n'
+            '  export PATH="$path:/usr/bin:/bin"\n'
+            '  export PYTHON_PROBE_TIMEOUT="$limit"\n'
+            "  PYTHON_CMD=()\n"
+            "  find_python\n"
+            "  local rc=$?\n"
+            '  echo "${label}_RC=$rc"\n'
+            '  echo "${label}_VAL=${PYTHON_CMD[*]}"\n'
+            "}\n"
+            f'run_probe old "{visible(old)}" 5\n'
+            f'run_probe store "{visible(store)}/WindowsApps:{visible(store)}" 5\n'
+            f'run_probe timeout "{visible(timeout)}" 1\n'
+            f'run_probe uv "{visible(uv)}" 5\n'
+            f'run_probe none "{visible(missing)}" 5\n',
+            encoding="utf-8",
+            newline="\n",
+        )
+        result = run([bash, visible(script)], timeout=30)
+        if result.returncode != 0:
+            return [detail_of(result)]
+        values: Dict[str, str] = {}
+        for line in result.stdout.splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                values[key] = value
+        expected = {
+            "old_RC": "0",
+            "old_VAL": "python",
+            "store_RC": "0",
+            "store_VAL": "python",
+            "timeout_RC": "0",
+            "timeout_VAL": "python",
+            "uv_RC": "0",
+            "uv_VAL": f"{_UV} run --no-project python",
+            "none_RC": "1",
+            "none_VAL": "",
+        }
+        problems = []
+        for key, value in expected.items():
+            if values.get(key) != value:
+                problems.append(f"{key}={values.get(key)!r} expected {value!r}")
+        return problems
 
 
 def check_verification(c: Checker) -> None:
@@ -1395,6 +1724,7 @@ def check_verification(c: Checker) -> None:
             ("blank", False),
             ("placeholder", False),
             ("blank_plan", False),
+            ("plan_header", False),
         )
         for variant, should_pass in variants:
             root = base / variant
@@ -1412,9 +1742,28 @@ def check_verification(c: Checker) -> None:
                 name = "validator rejects a blank required file"
             elif variant == "placeholder":
                 name = "validator rejects template placeholders"
+            elif variant == "plan_header":
+                name = "validator rejects a plan template header"
             else:
                 name = "validator rejects a blank plan artifact"
             c.check(ok, name, detail_of(result))
+
+        fix_root = base / "fixable"
+        fix_root.mkdir()
+        result = run([sys.executable, validator, "--fix", fix_root])
+        fixed_files = [
+            fix_root / "memory-bank" / name
+            for name in ("projectbrief.md", "activeContext.md", "SESSION.md", "master-plan.md", "README.md")
+        ]
+        rerun = run([sys.executable, validator, fix_root]) if result.returncode == 0 else None
+        c.check(
+            result.returncode == 0
+            and all(path.is_file() and nonblank(path) for path in fixed_files)
+            and rerun is not None
+            and rerun.returncode == 0,
+            "validator --fix creates a valid bank and rerun passes",
+            detail_of(result),
+        )
 
     result = run([sys.executable, validator, ROOT])
     c.check(result.returncode == 0, "validator accepts the repository memory bank", detail_of(result))
@@ -1711,6 +2060,174 @@ def check_verification(c: Checker) -> None:
             schema_detail,
         )
 
+    evals_data, evals_error = load_json(ROOT / "evals" / "cases.json")
+    evals_skills: Set[str] = set()
+    if isinstance(evals_data, dict) and isinstance(
+        evals_data.get("trigger_cases"), list
+    ):
+        evals_skills = {
+            case.get("skill")
+            for case in evals_data["trigger_cases"]
+            if isinstance(case, dict) and isinstance(case.get("skill"), str)
+        }
+    c.check(
+        evals_skills == set(SKILL_NAMES),
+        "evals/cases.json trigger skill set matches the 17 bundled skills",
+        evals_error or f"found={sorted(evals_skills)}",
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        baseline = base / "static-baseline"
+        make_eval_fixture(baseline, "repo")
+        result = run(
+            [sys.executable, baseline / "scripts" / "eval_skills.py", "--static"],
+            cwd=baseline,
+            timeout=120,
+        )
+        c.check(
+            result.returncode == 0
+            and "66/66 checks passed, 0 failed" in result.stdout,
+            "static eval fixture baseline passes 66/66",
+            detail_of(result),
+        )
+
+        def mutate_static(name: str, mutate: Any) -> subprocess.CompletedProcess:
+            case_dir = base / name
+            shutil.copytree(baseline, case_dir)
+            mutate(case_dir)
+            return run(
+                [sys.executable, case_dir / "scripts" / "eval_skills.py", "--static"],
+                cwd=case_dir,
+                timeout=120,
+            )
+
+        def set_description(skill_dir: Path, description: str) -> None:
+            skill_path = skill_dir / "SKILL.md"
+            scalar = json.dumps(description, ensure_ascii=False)
+            skill_path.write_text(
+                f"---\nname: {skill_dir.name}\ndescription: {scalar}\n---\n\nBody.\n",
+                encoding="utf-8",
+            )
+
+        def drop_coverage(case_dir: Path) -> None:
+            path = case_dir / "evals" / "cases.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["trigger_cases"] = [
+                case
+                for case in data["trigger_cases"]
+                if case.get("skill") != "grilling"
+            ]
+            path.write_text(json.dumps(data), encoding="utf-8")
+
+        def over_budget(case_dir: Path) -> None:
+            desc = (
+                "grilling description " + ("x" * 850)
+                + " Do not use for unknown tasks. 廣東話：測試"
+            )
+            set_description(case_dir / "grilling", desc)
+            overrides_path = case_dir / "overrides" / "descriptions.json"
+            overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
+            overrides["grilling"] = desc
+            overrides_path.write_text(json.dumps(overrides), encoding="utf-8")
+
+        def duplicate_id(case_dir: Path) -> None:
+            path = case_dir / "evals" / "cases.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            copy = dict(data["trigger_cases"][0])
+            copy["prompt"] = str(copy.get("prompt", "")) + " duplicate prompt"
+            data["trigger_cases"].append(copy)
+            path.write_text(json.dumps(data), encoding="utf-8")
+
+        def bad_split(case_dir: Path) -> None:
+            path = case_dir / "evals" / "cases.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for case in data["trigger_cases"]:
+                case["split"] = "train"
+            path.write_text(json.dumps(data), encoding="utf-8")
+
+        def parity_drift(case_dir: Path) -> None:
+            overrides_path = case_dir / "overrides" / "descriptions.json"
+            overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
+            desc = overrides["grilling"] + " extra"
+            set_description(case_dir / "grilling", desc)
+
+        mutations = (
+            (
+                "missing coverage",
+                drop_coverage,
+                "trigger coverage for grilling",
+            ),
+            (
+                "over-budget description",
+                over_budget,
+                "total description chars",
+            ),
+            ("duplicate id", duplicate_id, "duplicate id"),
+            ("bad split ratio", bad_split, "trigger split ratio"),
+            (
+                "parity drift",
+                parity_drift,
+                "differs from overrides/descriptions.json",
+            ),
+        )
+        for label, mutate, expected_text in mutations:
+            result = mutate_static(label.replace(" ", "-"), mutate)
+            c.check(
+                result.returncode != 0 and expected_text in result.stdout,
+                f"static eval rejects mutated fixture: {label}",
+                f"expected={expected_text!r} {detail_of(result)}",
+            )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        (base / "scripts").mkdir()
+        (base / "evals").mkdir()
+        shutil.copy2(SCRIPTS / "eval_skills.py", base / "scripts" / "eval_skills.py")
+        shutil.copy2(
+            ROOT / "evals" / "outcome_cases.json",
+            base / "evals" / "outcome_cases.json",
+        )
+        result = run(
+            [sys.executable, base / "scripts" / "eval_skills.py", "--outcome"],
+            cwd=base,
+            timeout=60,
+        )
+        c.check(
+            result.returncode == 2 and "PENDING" in result.stdout,
+            "outcome eval exits 2 pending when dependencies are missing",
+            detail_of(result),
+        )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        make_eval_fixture(base, "repo")
+        test_script = base / "test_live_runner.py"
+        test_script.write_text(LIVE_RUNNER_TEST_SOURCE, encoding="utf-8")
+        result = run(
+            [sys.executable, str(test_script), str(base)],
+            cwd=base,
+            timeout=120,
+        )
+        c.check(
+            result.returncode == 0,
+            "fake-omp live runner handles choices, errors, thresholds and absent omp exit 3",
+            (result.stdout + result.stderr)[-300:],
+        )
+
+    if bash:
+        probe_problems = fake_runtime_probe_problems(bash)
+        c.check(
+            not probe_problems,
+            "fake runtime probes reject old Python, Store alias and slow probe; use python/uv fallback",
+            f"problems={probe_problems[:6]}",
+        )
+    else:
+        c.bad(
+            "fake runtime probes reject old Python, Store alias and slow probe; use python/uv fallback",
+            "bash not available",
+        )
+
 
 # --------------------------------------------------------------------------
 # ci
@@ -1869,6 +2386,18 @@ def check_supply_chain(c: Checker) -> None:
     for entry in lock_sources:
         if isinstance(entry, dict) and isinstance(entry.get("repo"), str):
             lock_by_repo[entry["repo"]] = entry
+    locked_skill_names: Set[str] = set()
+    for entry in lock_by_repo.values():
+        skills_map = entry.get("skills")
+        if isinstance(skills_map, dict):
+            locked_skill_names.update(
+                name for name in skills_map if isinstance(name, str)
+            )
+    c.check(
+        locked_skill_names == set(SKILL_NAMES),
+        "sources.lock.json skill names match the 17 bundled skills",
+        f"found={sorted(locked_skill_names)}",
+    )
 
     pending_present = (
         isinstance(lock_data, dict)
@@ -1941,6 +2470,87 @@ def check_supply_chain(c: Checker) -> None:
     if sync_py.is_file():
         result = run([sys.executable, sync_py, "--check"], timeout=90)
         c.check(result.returncode == 0, "sync-skills.py --check passes", detail_of(result))
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            baseline = base / "sync-baseline"
+            copy_kit_tree(baseline)
+            result = run(
+                [sys.executable, baseline / "scripts" / "sync-skills.py", "--check"],
+                cwd=baseline,
+                timeout=120,
+            )
+            c.check(
+                result.returncode == 0,
+                "sync check temp fixture baseline passes",
+                detail_of(result),
+            )
+
+            tampered = base / "sync-lock-tamper"
+            shutil.copytree(baseline, tampered)
+            lock_path = tampered / "sources.lock.json"
+            lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
+            first_skills = lock_data["sources"][0]["skills"]
+            first_name = next(iter(first_skills))
+            first_skills[first_name]["body_sha256"] = "0" * 64
+            lock_path.write_text(json.dumps(lock_data), encoding="utf-8")
+            result = run(
+                [sys.executable, tampered / "scripts" / "sync-skills.py", "--check"],
+                cwd=tampered,
+                timeout=120,
+            )
+            c.check(
+                result.returncode != 0
+                and "does not match sources.lock.json" in (result.stdout + result.stderr),
+                "sync-skills.py --check rejects tampered lock body hash",
+                detail_of(result),
+            )
+
+            wrong_name = base / "sync-lock-name-tamper"
+            shutil.copytree(baseline, wrong_name)
+            lock_path = wrong_name / "sources.lock.json"
+            lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
+            first_skills = lock_data["sources"][0]["skills"]
+            first_name = next(iter(first_skills))
+            first_skills["bogus-skill"] = first_skills.pop(first_name)
+            lock_path.write_text(json.dumps(lock_data), encoding="utf-8")
+            if not os.environ.get("SKILLS_VERIFY_FIXTURE_CHILD"):
+                result = run(
+                    [
+                        sys.executable,
+                        wrong_name / "scripts" / "verify.py",
+                        "--check",
+                        "supply-chain",
+                    ],
+                    cwd=wrong_name,
+                    timeout=120,
+                    env=fixture_child_env(),
+                )
+                c.check(
+                    result.returncode != 0
+                    and "sources.lock.json skill names match the 17 bundled skills"
+                    in result.stdout,
+                    "supply-chain check rejects wrong skill name in sources.lock.json",
+                    detail_of(result),
+                )
+
+            override_tamper = base / "sync-override-tamper"
+            shutil.copytree(baseline, override_tamper)
+            overrides_path = override_tamper / "overrides" / "descriptions.json"
+            overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
+            first_override = next(iter(overrides))
+            overrides[first_override] = overrides[first_override] + " extra"
+            overrides_path.write_text(json.dumps(overrides), encoding="utf-8")
+            result = run(
+                [sys.executable, override_tamper / "scripts" / "sync-skills.py", "--check"],
+                cwd=override_tamper,
+                timeout=120,
+            )
+            c.check(
+                result.returncode != 0
+                and "differs from overrides/descriptions.json" in (result.stdout + result.stderr),
+                "sync-skills.py --check rejects mismatched description override",
+                detail_of(result),
+            )
     else:
         c.bad("sync-skills.py --check passes", "missing script")
 
@@ -2068,6 +2678,20 @@ def manifest_skill_rows(text: str) -> int:
     return count
 
 
+def manifest_skill_names(text: str) -> List[str]:
+    names: List[str] = []
+    for line in text.splitlines():
+        if line.startswith("Old stage names"):
+            break
+        if not line.startswith("| `"):
+            continue
+        first_cell = line.strip().strip("|").split("|")[0]
+        match = re.search(r"`([^`]+)`", first_cell)
+        if match:
+            names.append(match.group(1))
+    return names
+
+
 def check_bundle(c: Checker) -> None:
     names = bundled_skills()
     c.check(
@@ -2087,11 +2711,52 @@ def check_bundle(c: Checker) -> None:
 
     manifest = read_file(ROOT / "MANIFEST.md")
     rows = manifest_skill_rows(manifest)
+    manifest_names = manifest_skill_names(manifest)
     c.check(
         rows == 17 and rows == len(names),
         "MANIFEST.md lists 17 skill rows",
         f"rows={rows} bundled={len(names)}",
     )
+    c.check(
+        sorted(manifest_names) == sorted(SKILL_NAMES),
+        "MANIFEST.md skill names match the 17 bundled skills",
+        f"found={manifest_names}",
+    )
+    if not os.environ.get("SKILLS_VERIFY_FIXTURE_CHILD"):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            baseline = base / "bundle-baseline"
+            copy_kit_tree(baseline)
+            result = run(
+                [sys.executable, baseline / "scripts" / "verify.py", "--check", "bundle"],
+                cwd=baseline,
+                timeout=120,
+                env=fixture_child_env(),
+            )
+            c.check(
+                result.returncode == 0,
+                "bundle check temp fixture baseline passes",
+                detail_of(result),
+            )
+            mutated = base / "bundle-mutated"
+            shutil.copytree(baseline, mutated)
+            manifest_path = mutated / "MANIFEST.md"
+            manifest_text = read_file(manifest_path).replace(
+                "| `grilling`", "| `bogus-skill`", 1
+            )
+            manifest_path.write_text(manifest_text, encoding="utf-8")
+            result = run(
+                [sys.executable, mutated / "scripts" / "verify.py", "--check", "bundle"],
+                cwd=mutated,
+                timeout=120,
+                env=fixture_child_env(),
+            )
+            c.check(
+                result.returncode != 0
+                and "MANIFEST.md skill names match the 17 bundled skills" in result.stdout,
+                "bundle check rejects renamed MANIFEST skill in temp copy",
+                detail_of(result),
+            )
     c.check(
         bool(re.search(r"17\s+(?:bundled\s+)?skills", manifest)),
         "MANIFEST.md names the 17-skill count",
@@ -2607,8 +3272,9 @@ def check_docs(c: Checker) -> None:
     stale_rating_hits: List[str] = []
     if rating_report.is_file():
         stale_pattern = re.compile(
-            r"\brating\b[^.\n]{0,100}\b(?:pending|not yet|no new score)\b|"
-            r"\b(?:pending|no new score)\b[^.\n]{0,100}\brating\b",
+            r"\brating\b[^.;\n]{0,80}\b(?:is\s+)?(?:still\s+)?pending\b|"
+            r"\b(?:fresh\s+plain-agent|plain-agent)\s+rating\b[^.;\n]{0,60}\bpending\b|"
+            r"\bno new score\b",
             re.IGNORECASE,
         )
         for rel in (
@@ -2692,6 +3358,48 @@ def check_docs(c: Checker) -> None:
         "evals/README.md outcome case IDs match evals/outcome_cases.json",
         f"json={outcome_ids} readme={listed_outcome_ids} error={outcome_error}",
     )
+
+    live_results_path = ROOT / "evals" / "results-live-2026-12-23.md"
+    if live_results_path.is_file():
+        live_text = read_file(live_results_path)
+        c.check(
+            nonblank(live_results_path),
+            "evals/results-live-2026-12-23.md exists and is non-blank",
+        )
+        live_result_problems = live_results_problems(live_text)
+        c.check(
+            not live_result_problems,
+            "evals/results-live-2026-12-23.md records model/date and 68 cases at 3/3",
+            f"problems={live_result_problems[:6]}",
+        )
+        stale_live_hits: List[str] = []
+        live_claim_files = (
+            "README.md",
+            "HANDOVER.md",
+            "RATING.md",
+            "RATING-EVIDENCE.md",
+            "evals/README.md",
+            "memory-bank/projectbrief.md",
+            "memory-bank/master-plan.md",
+            "memory-bank/techContext.md",
+            "memory-bank/activeContext.md",
+            "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        )
+        for rel in live_claim_files:
+            for problem in live_claim_problems(read_file(ROOT / rel)):
+                stale_live_hits.append(f"{rel}:{problem}")
+        c.check(
+            not stale_live_hits,
+            "live trigger eval claims match recorded results-live-2026-12-23.md",
+            f"stale={stale_live_hits[:10]}",
+        )
+        negative_probe = (
+            "The live paid 3-trial eval is parked and was not performed."
+        )
+        c.check(
+            bool(live_claim_problems(negative_probe)),
+            "stale-claim fixture flags parked/not-performed live eval text",
+        )
 
 
 # --------------------------------------------------------------------------

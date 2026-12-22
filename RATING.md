@@ -6,7 +6,7 @@
 **Current headline:** **85 / 100 (B — high B, borderline A)**, confidence medium-high, from the fresh plain-agent re-rating of the 2026-12-22 tree.
 **Historical headline:** **76 / 100 (B)** from agent G on the 2026-11-30 baseline tree. Historical scores were 68, 70, 71, 72, 73, 75 and 76; agent F's criteria table is **PlainRateF = 75**, not the 76 headline.
 
-The recorded fresh rating is in `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`. This is a **B**, not an A or S claim: remote CI, live model evals and task-level outcome lift remain unmeasured.
+The recorded fresh rating is in `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`. This is a **B**, not an A or S claim: remote CI and task-level outcome lift remain unmeasured; the bounded live trigger eval was recorded later on 2026-12-23 (single model, see `evals/results-live-2026-12-23.md`).
 
 ## Latest criteria (fresh plain-agent rating, 2026-12-22 tree)
 
@@ -37,7 +37,7 @@ What the fresh rater ran on the shipped tree: `python scripts/verify.py` **255 p
 | E | consumer path | 72 | Payload bank broken; blank artifacts passed |
 | F | behavioural evidence | 75 | F6/F12 were tautological; self-rating stale |
 | G | payload safety | 76 | Payload clobbered existing files; clone lost plans; evals routing-only |
-| H (fresh re-rating) | 2026-12-22 mega-improvement (`25a8f63`) | **85** | Playbooks and closure evidence fixed; remote CI, live eval/outcome A/B, and live Codex/AntiGravity remain parked; many checks are text-presence |
+| H (fresh re-rating) | 2026-12-22 mega-improvement (`25a8f63`) | **85** | Playbooks and closure evidence fixed; remote CI, task-level A/B, and live Codex/AntiGravity remain parked; live trigger eval later recorded 2026-12-23; many checks are text-presence |
 
 Historical scores A-G came from the 2026-11-30 baseline; the historical spread among those seven scores is 8 points (76 - 68). The current headline is agent H's **85**.
 
@@ -74,7 +74,7 @@ This table is agent F's 2026-11-30 baseline breakdown. Its scores sum to **75** 
 - Stdlib `scripts/verify.py` single sensor, fail-closed `scripts/verify_feature.py`, and `scripts/validate_memory_bank.py` (no `uv` or network).
 - Pinned `sources.json` SHAs and `sources.lock.json` hashes; reviewed sync PR workflow; per-skill `LICENSE` files and `agents/openai.yaml` for all 17; deterministic description overrides in `overrides/descriptions.json`.
 - `writing-plans` moved to `optional/writing-plans/` and removed from the default 17-skill bundle.
-- Evals cover all 17 skills with positive, near-miss negative and Cantonese/mixed train/held-out cases; deterministic outcome checks added; live 3-trial run stays parked.
+- Evals cover all 17 skills with positive, near-miss negative and Cantonese/mixed train/held-out cases; deterministic outcome checks added; live 3-trial trigger eval later recorded 2026-12-23 on one pinned model (`evals/results-live-2026-12-23.md`).
 - `RULES.md`, slim `AGENTS.md`, `GLOSSARY.md`, ADRs 0004-0008, the `verify-<app>` generator/template, Learn ladder and prune/staleness rules.
 - Root `single-session.md`/`multi-session.md` playbooks shipped in root and payload; fresh-context review closed F1-F7.
 
@@ -83,7 +83,7 @@ The fresh rating raised Workflow from 13 to 14 and Documentation honesty from 8 
 ## Remaining gaps to A
 
 1. **Remote CI not executed.** The ubuntu/macos/windows matrix is statically checked but has not run on a real remote; execution happened on one Windows host, and stock macOS Bash 3.2 is unverified at runtime.
-2. **Live eval and outcome A/B parked.** The paid 3-trial trigger eval was not run on the rating host (`omp` was absent there; the 2026-12-23 host has `omp` 19.8.9, but a paid run still needs approval and a pinned model), and no task-level A/B measures whether a skill improves an outcome.
+2. **Task-level outcome A/B parked; live trigger eval recorded.** The bounded paid 3-trial trigger eval was run on 2026-12-23 on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`): exit 0, 68/68 cases, 204/204 trials, all 17 skills avg 1.00 (`evals/results-live-2026-12-23.md`). It is a single-model synthetic-menu result, and no task-level A/B measures whether a skill improves an outcome.
 3. **Live Codex/AntiGravity parked.** Their runtime behavior and trigger/description handling remain unverified; Codex description omission is acknowledged.
 4. **Checks are largely text-presence.** Many `verify.py` checks assert phrases/conventions rather than behavior; playbook adherence and skill efficacy are unmeasured.
 
@@ -94,7 +94,7 @@ Resolved since the historical baseline: the `uv`/network bank-validation depende
 | Priority | Action | Dimension |
 |---|---|---|
 | P0 | Run the CI matrix green on a real remote (ubuntu/macos/windows) with recorded run IDs and a Bash 3.2 check | Verification / Evidence |
-| P0 | Run the live trigger eval and add a small task-level A/B outcome eval with pinned model/date/trials | Eval realism |
+| P0 | Add a small task-level A/B outcome eval with pinned model/date/trials (the bounded live trigger eval was run 2026-12-23, single model; see `evals/results-live-2026-12-23.md`) | Eval realism |
 | P1 | Run live Codex/AntiGravity runtime checks and record trigger/limits | Verification |
 | P1 | Strengthen behavioral evidence where text-presence checks overclaim; keep closure labels and doc claims aligned | Evidence / Honesty |
 | P2 | Done: release zip `D:/Github/skills-2026-12-22.zip` rebuilt and `unzip -t`/`zipfile.testzip` recorded in Learn closure | Maintenance |

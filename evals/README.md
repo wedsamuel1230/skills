@@ -6,8 +6,9 @@ The eval suite has three layers: a deterministic static gate, deterministic kit-
 
 - `cases.json` (schema v2): `routing_cases` cover all 10 pipeline commands; `trigger_cases` cover all 17 bundled skills with English positives, adjacent near-miss negatives, Cantonese/mixed-language prompts, explicit `expect: "trigger" | "not_trigger"` and `split: "train" | "held-out"`.
 - `outcome_cases.json`: deterministic kit-gate cases run in temporary directories with `sys.executable`.
-- `results-2026-12-22.md`: what was actually run on 2026-12-22. Live runs are recorded as parked/unrun.
-- `eval-behaviour.sh`: compatibility wrapper for the old behaviour eval; delegates to `scripts/eval-skills.sh --live` (using `MODEL` or the default model) and exits non-zero with a parked message when `omp` is absent. It never silently skips.
+- `results-2026-12-22.md`: what was actually run on 2026-12-22; live runs were parked/unrun for that earlier revision.
+- `results-live-2026-12-23.md`: recorded live trigger eval for 2026-12-23 (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`, 3 trials/case, 68/68 cases, all 17 skills avg 1.00, single model; no task-level A/B).
+- `eval-behaviour.sh`: compatibility wrapper for the old behaviour eval; delegates to `scripts/eval-skills.sh --live` (using `MODEL` or the default model). It exits 3 with a parked message when `omp` is absent and never silently skips.
 
 ## Commands
 
@@ -26,7 +27,7 @@ Exit codes for `eval_skills.py`:
 - `0`: selected checks passed.
 - `1`: one or more checks failed.
 - `2`: `--outcome` dependencies are missing (reported `PENDING`, never faked as pass).
-- `3`: `--live` is parked because `omp` is not available on `PATH`.
+- `3`: `omp` is absent from `PATH` when running `--live`; no harness call is made.
 
 ## Static gate (`--static`)
 
@@ -65,7 +66,9 @@ Opt-in only. Requires `omp` on `PATH` and an explicit `--model <model>`. It runs
 - positive case passes when the model chooses its target skill;
 - near-miss negative passes when the model does not choose that target skill (it may choose an adjacent skill or `none`).
 
-It writes per-case choices and per-skill average pass rates to `evals/results-live-<YYYY-MM-DD>.md` and exits non-zero if any case's pass rate is below 0.5. This is an opt-in harness check, not part of CI.
+Any missing/unparseable choice (`?`) or non-zero harness exit is a failed trial for both positive and negative cases. It writes per-case choices, error counts and per-skill average pass rates to `evals/results-live-<YYYY-MM-DD>.md` and exits non-zero if any case's pass rate is below 0.5. This is an opt-in harness check, not part of CI.
+
+The recorded 2026-12-23 run (`results-live-2026-12-23.md`) passed 68/68 cases at 3/3 trials on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); it is one model on a synthetic menu and does not measure task-level A/B lift.
 
 ## Train/held-out rule
 
@@ -77,9 +80,9 @@ It writes per-case choices and per-skill average pass rates to `evals/results-li
 
 ## What is NOT proven
 
-- **No paid live model run was performed for this revision.** Live trigger results are parked and unrun in `results-2026-12-22.md`; static and outcome results are recorded there.
+- **The recorded live trigger eval is single-model and synthetic-menu.** `results-live-2026-12-23.md` records 68/68 cases at 3/3 on `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); task-level A/B lift, multi-model robustness, live Codex/AntiGravity behavior and remote CI remain unmeasured/parked.
 - Static checks do not call a model, so they cannot prove that an agent will choose a skill or command. They are a schema/coverage/parity contract.
 - **Codex omits skill descriptions by default** in the initial model-visible list (names and locations only; see the 2026-12-22 primary-sources research finding 7-8). Descriptions and Cantonese phrases do not guarantee Codex auto-trigger; explicit `$skill-name` invocation and self-describing skill names matter there.
-- **Cantonese/mixed-language trigger rates are unverified/parked** (research finding 6). The held-out Cantonese/mixed prompts exist to measure this later on real harnesses/models.
+- Cantonese/mixed-language rates were 1.00 in the single-model recorded run; cross-harness and multi-model rates remain unmeasured/parked.
 - Outcome cases verify repo kit-gate behavior, not skill lift or model outcomes; they do not run `install.py`, CI, or network calls.
-- Actual harness behavior on Codex, Claude Code, Antigravity and omp installations is not claimed until tested on target machines/models.
+- Actual harness behavior on Codex, Claude Code, Antigravity and omp installations is not claimed beyond the recorded `omp/19.8.9` run until tested on target machines/models.

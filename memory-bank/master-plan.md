@@ -13,7 +13,7 @@
 ## Upcoming Work (parked only)
 
 - [ ] Remote CI matrix run on ubuntu/macos/windows and any private remote/push require Wed's confirmation (static checks only so far).
-- [ ] Live paid 3-trial trigger eval and task-level outcome A/B (parked, owner Wed; `omp` absent locally).
+- [ ] Task-level outcome A/B on Ledgerly copies (parked, owner Wed; live trigger eval recorded 2026-12-23; no lift claim).
 - [ ] Live Codex/AntiGravity runtime verification (parked).
 
 ## Completed
@@ -27,6 +27,7 @@
 - [x] Trigger/outcome evals for all 17 skills and verification-skill generator.
 - [x] ADRs 0004-0008 and aligned release docs.
 - [x] Fresh plain-agent rating 85/100 (B) recorded and applied; release zip `D:/Github/skills-2026-12-22.zip` built and integrity-verified.
+- [x] Bounded live trigger eval recorded 2026-12-23 on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`, 3 trials): 68/68 cases, 204/204 trials, all 17 skills avg 1.00 (`evals/results-live-2026-12-23.md`; single model, synthetic menu, no task-level A/B claim).
 
 ---
 *Last Updated: 2026-12-23*

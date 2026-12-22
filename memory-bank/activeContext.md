@@ -15,8 +15,9 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 - [x] T01-T05 and T07 Ledgerly validation, kit fixes, runtime matrix and evidence pack complete.
 - [x] Fake-`omp` live-runner mechanics and Codex/AntiGravity checks recorded (Codex limits noted; AntiGravity CLI absent).
 - [x] Full 68×3 live trigger eval completed on `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`): exit 0, 68/68 cases, 204/204 trials, 17 skills avg 1.00, 686.89s; results in `evals/results-live-2026-12-23.md` and `evidence/live/`.
-- [ ] T08 fresh kit review of the frozen integration SHA, then external fresh-context AI rating with raw report under `evidence/rater/`; no Grade A or new score claimed yet.
+- [ ] T08 fresh kit review of `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` recorded findings F-01..F-07 in `evidence/kit-review-fresh.md` (untracked; do not edit/delete); kit fixes applied on top and awaiting re-review, then external fresh-context AI rating with raw report under `evidence/rater/`; no Grade A or new score claimed yet.
 - [ ] T08 rebuilt release zip including new plan/evidence/fixes with integrity + sha256 (deferred until after fresh review/external rating; existing `D:/Github/skills-2026-12-22.zip` unchanged).
+- [ ] Live eval status: bounded 2026-12-23 trigger eval recorded (68/68 cases, 204/204 trials, single model `opencode-go/deepseek-v4.1-flash`); task-level A/B and live Codex/AntiGravity runtime remain parked; further paid evaluations need approval and a pinned model.
 - [ ] Remote CI matrix run (ubuntu/macos/windows) and any private remote/push — parked; requires Wed's confirmation, no push performed.
 - [ ] Task-level outcome A/B on Ledgerly copies — parked (no lift claim); harness-level Ledgerly skill-session test deferred.
 - [ ] Live Codex/AntiGravity runtime verification — parked (Codex CLI present but temp-home skill load not observable and `exec` blocked 403; AntiGravity CLI absent).
@@ -25,7 +26,7 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 
 ## Recovery Instructions
 
-Read `PIPELINE.md`, then the active `memory-bank/plans/2026-12-23-real-project-a-grade/` plan, tickets, verification, risks and evidence (start with `evidence/e2e/ledgerly-summary.md`), plus the prior `memory-bank/plans/2026-12-22-mega-improvement/` spec, tickets and verification, `RATING.md` and `memory-bank/SESSION.md`. Run `python scripts/verify.py` to confirm the current baseline. Ledgerly is managed by its own tickets and is not edited from this repo. The next action is a fresh-context kit review of the frozen integration SHA, then the external fresh rating and release zip; do not push a remote or claim Grade A / a new score without recorded output. Do not recreate the memory bank or re-copy the skills.
+Read `PIPELINE.md`, then the active `memory-bank/plans/2026-12-23-real-project-a-grade/` plan, tickets, verification, risks and evidence (start with `evidence/kit-review-fresh.md` and `evidence/e2e/ledgerly-summary.md`), plus the prior `memory-bank/plans/2026-12-22-mega-improvement/` spec, tickets and verification, `RATING.md` and `memory-bank/SESSION.md`. Run `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` to confirm the current baseline. Ledgerly is managed by its own tickets and is not edited from this repo. The fresh kit review at `e23a5f1` found F-01..F-07; fixes are applied on top pending re-review, then the external fresh rating and release zip; do not push a remote or claim Grade A / a new score without recorded output. Do not recreate the memory bank or re-copy the skills.
 
 ---
 *Last Updated: 2026-12-23*

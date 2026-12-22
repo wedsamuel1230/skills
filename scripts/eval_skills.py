@@ -875,7 +875,10 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
             f"Skills:\n{menu}\n\n"
             f"Request: {case['prompt']}"
         )
+        expected_trigger = case["expect"] == "trigger"
         for _ in range(trials):
+            choice = None
+            returncode = 0
             try:
                 proc = subprocess.run(
                     [omp, "--model", model, "-p", prompt],
@@ -883,15 +886,21 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
                     text=True,
                     timeout=120,
                 )
-                choice = parse_choice((proc.stdout or "") + "\n" + (proc.stderr or ""), names)
-                if proc.returncode != 0 and choice is None:
-                    errors.append(f"exit {proc.returncode}")
+                returncode = proc.returncode
+                choice = parse_choice(
+                    (proc.stdout or "") + "\n" + (proc.stderr or ""), names
+                )
+                if returncode != 0:
+                    errors.append(f"exit {returncode}")
+                if choice is None:
+                    errors.append("unparseable/missing choice")
             except Exception as exc:  # noqa: BLE001
-                choice = None
+                returncode = -1
                 errors.append(str(exc))
             choices.append(choice or "?")
-            expected_trigger = case["expect"] == "trigger"
-            if expected_trigger:
+            if returncode != 0 or choice is None:
+                ok = False
+            elif expected_trigger:
                 ok = choice == case["skill"]
             else:
                 ok = choice != case["skill"]
@@ -912,6 +921,13 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
 
     today = dt.date.today().isoformat()
     out_path = root / "evals" / f"results-live-{today}.md"
+    total_errors = sum(len(result["errors"]) for result in results)
+    errored_trials = sum(
+        1
+        for result in results
+        for choice in result["choices"]
+        if choice == "?"
+    )
     lines = [
         "# Live trigger eval",
         "",
@@ -920,6 +936,8 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
         f"- Harness: `omp` at `{omp}`",
         f"- Trials per case: {trials}",
         f"- Cases: {len(cases)}",
+        f"- Errors recorded: {total_errors}",
+        f"- Errored trials: {errored_trials}/{len(results) * trials}",
         "",
         "| Case | Skill | Expect | Split | Lang | Pass rate | Choices |",
         "|---|---|---|---|---|---:|---|",
@@ -942,7 +960,7 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
     failed_cases = [r for r in results if r["rate"] < 0.5]
     print(
         f"live: {len(results) - len(failed_cases)}/{len(results)} cases at >=0.5 pass rate "
-        f"({trials} trials/case); wrote {out_path.relative_to(root).as_posix()}"
+        f"({trials} trials/case, {total_errors} errors); wrote {out_path.relative_to(root).as_posix()}"
     )
     for result in failed_cases:
         case = result["case"]

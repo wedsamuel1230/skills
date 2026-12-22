@@ -207,10 +207,10 @@ On Windows run the same `python` commands from PowerShell or cmd. If you only ha
 ```bash
 python scripts/eval_skills.py --static     # schema, coverage and description budget gate
 python scripts/eval_skills.py --outcome    # deterministic kit-gate outcome checks
-python scripts/eval_skills.py --live       # opt-in, paid, 3-trial runner (NOT run here)
+python scripts/eval_skills.py --live       # opt-in, paid, 3-trial runner
 ```
 
-The live paid run is **parked** and was not performed in this increment. The fresh plain-agent rating (85/100, B) is recorded in `RATING.md`, along with the historical ratings; no live eval score is claimed. See `RATING-EVIDENCE.md` for the evidence pack.
+The bounded live trigger eval was run on 2026-12-23 on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`, 3 trials/case): exit 0, **68/68** cases, **204/204** trials, all 17 skills average **1.00**. Results and limits are in `evals/results-live-2026-12-23.md` and `RATING-EVIDENCE.md`; it is a single-model synthetic-menu result, not task-level A/B lift. Task-level A/B, live Codex/AntiGravity runtime checks, and remote CI remain parked. The fresh plain-agent rating (85/100, B) is recorded in `RATING.md`; no Grade A or new score is claimed.
 
 ## Optional: writing-plans
 

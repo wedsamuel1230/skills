@@ -1,0 +1,93 @@
+# Fresh-context kit review — 2026-12-23 validation
+
+- **Exact SHA reviewed:** `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` (current `HEAD`; matches the assigned SHA; `git status --porcelain` empty before this file was written)
+- **Review date:** 2026-12-23
+- **Reviewer:** fresh-context Verify reviewer; did not write the kit changes or the Ledgerly project
+- **Scope:** read-only review; temp directories only; no real-home writes, no network/push, no paid model calls, no Ledgerly or kit file edited except this review file (uncommitted)
+- **Prior commit compared:** `1b9afa186e7f7ee910e0f83092091c328252da6a`
+
+## Commands run and observed outputs
+
+All commands were run from `D:/Github/skills` unless stated; Python commands used `PYTHONDONTWRITEBYTECODE=1` where applicable.
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `git rev-parse HEAD` | `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` | 0 |
+| `git status --porcelain` (before review file) | empty | 0 |
+| `git diff --stat 1b9afa1..HEAD` | 50 files, +5098 / -49; no root skill folder bodies changed | 0 |
+| `python scripts/verify.py` | **287 passed, 0 failed** (categories: installer 51, verification 38, ci 14, supply-chain 18, bundle 21, context 14, mechanisms 41, docs 63, closure 14; plus static/outcome evals and F1-F11 feature gates) | 0 |
+| `python scripts/verify_feature.py 2026-12-22-mega-improvement` | `F1`-`F11` all **PASS** (`feature: 2026-12-22-mega-improvement`) | 0 |
+| `python scripts/eval_skills.py --static` | **66/66 checks passed, 0 failed** | 0 |
+| `python scripts/eval_skills.py --outcome` | **7 passed, 0 failed, 0 pending** | 0 |
+| `python scripts/sync-skills.py --check` | `OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); lockfile bodies and descriptions match` | 0 |
+| `python scripts/validate_memory_bank.py .` | **79 passed, 0 failed** (matches SESSION final entry; kit-fixes' 48/0 predates the 31-file e2e pack) | 0 |
+| `sha256sum evals/results-live-2026-12-23.md` and evidence copy | both `6db28b4a6bf4d31deaf4c98e9639dda155fec334280cb13c68a4a30be5e13bdb`; byte-identical; 100 lines / 8899 bytes | 0 |
+| Independent parse of live results vs `evals/cases.json` | 68 result rows, 68 unique cases, 0 missing/extra/duplicate, every case metadata matches, each 3 trials = 204/204, all 68 rows `3/3`, no `?` choices, 17 per-skill rows all `1.00`; header date `2026-12-23`, model `opencode-go/deepseek-v4.1-flash`, trials 3 | 0 |
+| Live re-run | **not run** (per instruction; paused/paid call not made) | n/a |
+| Temp-home installer smoke (`omp`, `claude`, `codex`, `antigravity`, `project`, `all`; `--home` in spaced temp path) | omp 17 skills + 10 commands; claude 17 + 10; codex 27 dirs (17 skills + 10 wrappers); antigravity 27 dirs; project 27 dirs + raw commands; all omp 17 / claude 17 | 0 |
+| Primary path: `cd <temp payload> && python install.py --target project --payload <temp payload> --home <temp>` | `.agents/skills` = **17** bundled skills, wrapper dirs among 10 command names = **0**; `.opencode/commands` = 10; `.agents/commands` = 10; payload static **48/48**; after `new_verification_skill.py ledgerly` (18 dirs) static still **48/48**; outcome **7/0/0**; payload bank **8/0** | 0 |
+| Old-tree red reproduction: `git archive 1b9afa1` + current `scripts/verify.py` | `--check docs`: **59 passed, 4 failed** (stale rating/zip/activeContext/outcome IDs, exactly as claimed); `--check installer`: **44 passed, 7 failed** (3 original + 4 added `verify-*` checks; see F-05) | 1 |
+| Verify-* exclusion red/green in temp payload | old `eval_skills.py` + `verify-ledgerly`: **47/50, 3 failed**; current: **48/48** | 1 / 0 |
+| Mutation sensitivity in temp copies (current tree) | stale rating phrase → docs fail; broken `single-session.md` relative link → `broken=['single-session.md: definitely-missing.md']`; outcome ID mutation → docs fail; pending verification row + weak `**Verified:** verify` SESSION entry → closure **11 passed, 3 failed**; missing script ref + deleted generator → mechanisms **33 passed, 8 failed** | non-zero |
+| Inventory parity mutation (temp copy) | Renamed `grilling` to `bogus-skill` in MANIFEST table; `--check bundle` still **21 passed, 0 failed** (see F-03) | 0 |
+| Links scan of all kit Markdown (root, templates, docs, memory-bank) | 39 relative Markdown links checked, **0 broken** | 0 |
+| Hygiene | `git ls-files` has no pycache/`.pyc`; no `__pycache__` on disk; `git status --porcelain --ignored` empty before this file | 0 |
+| Ledgerly read-only (`D:/Github/skills-e2e-project-2026-12-23`) | HEAD `43c208c8f0e1a600855480df851127c756bf5d07` (matches claim), clean status, no pycache; `scripts/check.py` → **60 tests OK**, exit 0; feature gates → **10 PASS**; payload static **48/48**; outcome **7/0/0**; bank **31/0** | 0 |
+| Ledgerly evidence pack comparison | 24/24 `ledgerly-plans` files and 3/3 `ledgerly-docs` files byte-identical to the live Ledgerly tree; `ledgerly-skill/SKILL.md` byte-identical to `.agents/skills/verify-ledgerly/SKILL.md`; pack covers the full 24-file plan directory | 0 |
+
+## Two-axis review
+
+### Axis 1 — Standards (`RULES.md`, `PIPELINE.md`, plan rules)
+
+- **Copy-only install and no upstream edits:** diff contains no changes under the 17 root skill folders; installer changes only route commands/skills. Temp-home and payload runs wrote only temp paths.
+- **Fail-closed gates and red-before-green:** Feature gates, verify categories, evals and bank validator all fail closed on mutations I tested; link resolver, stale-rating detector, outcome-ID parity, closure table/`Verified` parser, command/skill reference resolver, renderer execution and payload wrapper checks are real (not tautological). Installer/payload fix is real and covered by a regression check that fails on the old tree.
+- **Fresh-context review:** Ledgerly has a credible separate fresh-context review (`review-fresh.md`: blocked at `960cb5a`, remediation `0595a50`, re-review at `17f6308` verdict `ready for kit closure`, N1 fixed at `49435a0`), and the final Ledgerly state reproduces (60 tests, 10 gates, 48/48, 7/7, 31/0). This kit review is itself fresh-context.
+- **Parked items:** A/B, harness-level Ledgerly session, Codex temp-home live load, AntiGravity runtime, Bash 3.2/Docker/macOS, remote CI/push, human manual UI checks, and external rating/release-zip rebuild are explicitly parked with no false "run" claim.
+- **Violations found:** root/current docs still claim the live trigger eval is parked/unrun and that a paid run still needs approval/pinned model, contradicting the recorded live run (F-01); T07 marks acceptance criteria complete for negative/mutation tests and fake runtime probes that were not delivered, and `verification.md` cites evidence that does not contain them (F-02). Both conflict with "never say done without naming the check and its result" and the plan's honesty requirements.
+
+### Axis 2 — Spec / plan-evidence traceability
+
+- **Plan T01-T05/T07:** acceptance criteria are largely met with strong behavioral evidence; the installer/payload defect and generated `verify-*` defect were fixed and independently reproduced red→green. Exceptions: T07's claimed negative-test suite and full inventory parity are overstated (F-02, F-03), and the docs-honesty fix was incomplete for live-eval status (F-01).
+- **T06:** live trigger eval is recorded and internally consistent (68/68 cases, 204/204 trials, sha256 matches, no `?` choices, typical model choices rather than the fake-runner pattern). Codex limits (403/auth, OS-profile skill root), AntiGravity absence, and A/B parking are honestly recorded. Caveat: single model; no raw stdout transcript beyond the runner's results artifact and summary; not independently re-run here (paid).
+- **T08:** external rating, rebuilt release zip, and remote CI are correctly left unchecked/parked; no Grade A or new score is claimed. `RATING.md` remains a historical 85/B at `25a8f63`, but was edited in this commit with a now-false live-eval reason (F-01).
+- **Ledgerly E2E evidence pack:** not stale — exact copies of the final `43c208c` tree, including the final fresh-review append and generated skill; counts and gates reproduce.
+- **`verification.md` R1-R17:** mostly matches evidence, except the unsupported fake-runtime-probe row (F-02) and the claim that the integration SHA is recorded in `SESSION.md` (F-06).
+
+## Findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| F-01 | **High** | `README.md:210,213`; `HANDOVER.md:116,154`; `RATING.md:9,40,77,86,97`; `RATING-EVIDENCE.md:20,32,37`; `evals/README.md:9,80`; `memory-bank/projectbrief.md:33,38`; `memory-bank/master-plan.md:16`; `memory-bank/techContext.md:48`; `plan.md:131` | Docs at HEAD still say the live 3-trial trigger eval was **not performed / remains parked** and "a paid run still needs approval and a pinned model", contradicting `evals/results-live-2026-12-23.md` (added in the same commit), `evidence/live/`, `plan.md` §15, `tickets.md` T06, `risks.md` R16, `verification.md` R14, `activeContext.md`, `SESSION.md` and the log. `RATING.md:86` was edited in this commit to assert a current false reason; `evals/README.md` omits the 2026-12-23 results file from its Files list and states "No paid live model run was performed". `RATING.md:9` also says live model evals remain unmeasured. No fresh-score overclaim exists (85/B is explicitly historical at `25a8f63`), but these are direct false/stale claims about a P0 evidence item. | Update the docs to state the recorded 2026-12-23 single-model live trigger eval (68/68 cases, 204/204 trials, sha256, limits) and keep only the genuinely unrun items parked (task-level A/B, harness-level Ledgerly session, Codex/AntiGravity, remote CI/push, Bash 3.2/macOS). Add `results-live-2026-12-23.md` to `evals/README.md`; keep RATING's 85/B tied to `25a8f63` and note why no score changed. Remove `plan.md:131`/`:359` current-sounding parking statements or clearly mark them historical. |
+| F-02 | **High** | `memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md:149`; `verification.md:55`; `plan.md:174,316,335`; `evals/outcome_cases.json` | T07 is checked complete for "static eval missing coverage/over-budget/duplicate/split/parity; sync tamper; fake runtime probe (old Python, Store path, timeout); fake-`omp` live runner (3 trials, results, threshold, absent exit 3); missing outcome dependency exit 2". `evals/outcome_cases.json` is unchanged since `54d2de1` and still has only the 7 earlier cases (3 `verify_feature`, 4 generator); there are no automated tests/fixtures for static-eval mutations, sync tamper, fake runtime probes, fake-omp mechanics, or missing outcome dependency exit 2 in the repo. `verification.md:55` says "fake old Python/Store/timeout/uv fallback cases pass" citing `kit-fixes-2026-12-23.md` and `runtime-2026-12-23.md`, but neither file records such probes (runtime §6 records manual fake-omp pass/fail/absent probes only; those are real manual evidence). This is a checked acceptance criterion and a "verified" evidence row not supported by the cited artifacts. | Either implement the missing automated tests (outcome cases or `verify.py` fixtures) and record red/green, or correct `tickets.md:149` and `verification.md:55` to claim only the manual fake-omp probes and the mutation checks actually recorded, and explicitly mark the unimplemented checks as not run/parked. Do not cite evidence files for probes they do not contain. |
+| F-03 | **Medium** | `scripts/verify.py:2061-2095`; `tickets.md:148` | The ticket claims "17-skill inventory parity across install/MANIFEST/overrides/sources.lock/sources/evals", but `manifest_skill_rows()` only counts `| \`...` rows; it never compares MANIFEST skill names to `SKILL_NAMES`. In a temp copy I renamed `grilling` to `bogus-skill` in MANIFEST and `verify.py --check bundle` still passed 21/0. `sources.lock.json` is also only checked for coverage of `sources.json`, not exact skill-set equality. | Extract MANIFEST table names (first backtick cell) and assert set equality with `SKILL_NAMES`; compare lock skill names and evals coverage to the same set; add a mutation test. |
+| F-04 | **Medium** | `scripts/verify.py:2607-2634` | The new stale-claim check is too narrow to guard the honesty rule it advertises: it only flags `rating ... pending/not yet/no new score` in five files and HANDOVER zip-parked text. It passed at HEAD while F-01's live-eval contradictions were present, and it does not scan `evals/README.md`, `RATING-EVIDENCE.md` live claims, or memory-bank state docs. The activeContext check is keyword-presence only. | Generalize status-claim checks: when `evals/results-live-2026-12-23.md` exists, fail "live ... parked/unrun/not performed/needs approval" claims in README/HANDOVER/RATING/RATING-EVIDENCE/evals README/current-state bank docs; add a negative fixture to prove it fails on the current stale text. |
+| F-05 | **Low** | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/kit-fixes-2026-12-23.md:28,83` | The red-before evidence says old tree `1b9afa1` + new `verify.py` gives installer **44 passed, 3 failed**. With the final `verify.py`, the same old tree gives **44 passed, 7 failed** (the four `verify-*` generator checks also fail against the old `eval_skills.py`, as the follow-up section's 49/2 shows). The staging is understandable but the statement is not reproducible as written for the final script. | Label the 44/3 as an intermediate `verify.py` run and record the final old-tree reproduction (44/7), or re-run/record the combined red state clearly. |
+| F-06 | **Low** | `memory-bank/plans/2026-12-23-real-project-a-grade/verification.md:6` | Says the integration commit SHA is "recorded in `SESSION.md` and final report", but `SESSION.md` does not contain `e23a5f1` (a commit cannot contain its own SHA); only `git log` holds it. | Phrase it as "recorded in the final review/report", or add the SHA in a follow-up closure commit. |
+| F-07 | **Low** (pre-existing) | `scripts/eval_skills.py:824-837,888-897` | Live runner negative cases pass when `choice` is `None`/`?` (harness error/timeout) because `ok = choice != case["skill"]`; `errors` are collected but never affect pass/fail or the results file. The recorded run had no `?` choices and summary says no errors, so recorded results are unaffected, but mechanics can overstate negative-case pass rates on failures. | Treat missing/unparseable choice as failure for all cases (or require no errors for pass) and surface error counts in the results file. |
+
+## Acceptance status
+
+| Area | Status | Basis |
+|---|---|---|
+| Kit verification sensor / feature gates / evals / sync / bank validator | **PASS** | Commands above, exit 0; category counts match |
+| Installer targets + primary `--target project --payload` path | **PASS** | Temp-home smoke; 17 skills, 10+10 commands, 0 wrapper pollution; payload static 48/48 before/after `verify-ledgerly` |
+| Red/green reality of new behavioral checks | **PASS with notes** | Independently reproduced docs/link/closure/mechanisms/payload mutations; F-05 evidence staging imprecision |
+| Live trigger eval recorded artifact | **PASS (inspected)** | sha256 matches both copies; 68 cases × 3 = 204/204; metadata/rates internally consistent; not re-run |
+| Ledgerly final tree + evidence pack | **PASS** | HEAD `43c208c`, clean, 60 tests, 10 gates, 48/48, 7/7, 31/0; 24 plan + 3 docs + skill copies byte-identical |
+| Docs/evidence honesty | **FAIL** | F-01 stale/false live-eval claims; F-02 unsupported T07/verification claims; F-03 incomplete inventory parity; F-04 narrow check |
+| T08 external rating / rebuilt release zip / remote CI | **Deferred / parked** | Correctly unchecked; no claim made; existing 2026-12-22 zip unchanged |
+
+## Parked items (as of HEAD)
+
+- Remote CI matrix run and any remote push — parked pending Wed's confirmation; no push/run IDs claimed.
+- Task-level outcome A/B on Ledgerly copies — parked; no lift claim.
+- Harness-level fresh `omp` session on installed Ledgerly skills — parked/deferred; no claim from the trigger-eval synthetic menu.
+- Codex temp-home live skill load (auth 403; Windows resolves OS-profile skill root) and AntiGravity CLI runtime (absent; installer layout only) — parked.
+- Real Bash 3.2 / Docker Linux container / macOS runtime — parked; WSL Ubuntu 24.04 Bash 5.2, PowerShell 5.1/pwsh 7/Git Bash were actually run.
+- Human manual Ledgerly UI visual/mobile and spreadsheet-open checks — explicitly `Manual: not performed (parked; no human operator)`; scripted Chrome evidence is separate.
+- Rebuilt final release zip, external fresh-context rating, final RATING/CHANGELOG update — deferred to T08; existing `D:/Github/skills-2026-12-22.zip` untouched.
+- **Not parked (stale):** the live 3-trial trigger eval is recorded as completed on 2026-12-23; docs listing it as parked are F-01.
+
+## Verdict
+
+**blocked** for external rating until F-01–F-04 are fixed (F-05–F-07 should also be corrected or explicitly acknowledged). No functional, installer, payload, gate, or Ledgerly regression defect was found: the kit gates pass, the installer/payload path is correct, the red/green checks are real, the recorded live trigger eval is internally consistent, and the Ledgerly evidence pack matches the final tree. The blockers are documentation/evidence-integrity defects: false "live eval parked/unrun" claims at HEAD and checked acceptance/verification claims for tests and probes not present or not supported by the cited evidence. Fix these in a follow-up commit, re-run `scripts/verify.py`, `scripts/validate_memory_bank.py .`, evals and feature gates, then re-freeze for the fresh external rating.
