@@ -313,3 +313,20 @@
 - [DEC] Current recorded rating remains external 84.0/B at `f95dfe4`; fresh kit re-review at final HEAD F then new external fresh-context rating; no Grade A/new score claim; no push.
 
 **Status:** ✅ Commit E (this commit; SHA in report/git log) is frozen source; next step build zip from E, record checksum in commit F, fresh re-review at F then new external rating; no push.
+
+---
+
+## 2026-12-23 - Final release zip checksum record (commit F)
+
+**Actions:**
+- Built `D:/Github/skills-2026-12-23.zip` from frozen source commit E `c97f5e50df60ccfb6b782e940ed492eb03c6a584` via `git archive --format=tar` export (262 files, no `.git`/caches/zips): 693,546 bytes; 262 entries/files; 19 `SKILL.md`; sha256 `311242d4a85ad04a6e7b272fa3c154d6fa21533a82c2a84d593d5da58fc97ab5`; `unzip -t` no errors; `zipfile.testzip()` None; 0 parity diffs vs E export; only `install.ps1` CRLF per `.gitattributes`; old 2026-12-22 zip untouched.
+- Wrote `evidence/zip-checksum-2026-12-23.md` (archive cannot contain its own checksum); updated `verification.md` R15/zip row/section/checklist and `activeContext.md` to record source commit E and final archive metadata; updated quoted current metrics in `kit-polish-2026-12-23.md`, `RATING.md`, `RATING-EVIDENCE.md`, `verification.md` to final HEAD F values (historical polish-pass values remain separately labeled); committed as commit F (`docs: record final release zip checksum`).
+- Zip not rebuilt after commit F; final HEAD F is frozen; no push; raw report/review append preserved.
+
+**Verified:** `unzip -t D:/Github/skills-2026-12-23.zip` -> No errors detected in compressed data (exit 0); `zipfile.testzip()` -> None; 262 entries/files; 693546 bytes; SKILL.md 19; parity diffs 0; sha256 `311242d4a85ad04a6e7b272fa3c154d6fa21533a82c2a84d593d5da58fc97ab5`; `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> 315 passed, 0 failed (exit 0); `verify_feature.py 2026-12-22-mega-improvement` -> 11 PASS (exit 0); `eval_skills.py --static` -> 66/66; `--outcome` -> 7 passed, 0 failed, 0 pending; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> 90 passed, 0 failed; `bash -n` wrappers -> OK; `python -m py_compile` -> OK; caches removed; clean status.
+
+**Decisions:**
+- [DEC] Two-commit freeze complete: frozen source E `c97f5e50...`, archive built from E, metadata/checksum recorded in commit F outside the archive; no rebuild after F.
+- [DEC] Current recorded rating remains external 84.0/B at `f95dfe4`; fresh kit re-review at final HEAD F then new external fresh-context rating; no Grade A/new score claim; no push.
+
+**Status:** ✅ Commit E `c97f5e50df60ccfb6b782e940ed492eb03c6a584`; commit F `docs: record final release zip checksum` is final HEAD (SHA in report/git log); zip `D:/Github/skills-2026-12-23.zip` sha256 `311242d4a85ad04a6e7b272fa3c154d6fa21533a82c2a84d593d5da58fc97ab5`; next step fresh kit re-review at F then new external rating; no push.
