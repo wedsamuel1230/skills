@@ -3,8 +3,8 @@
 **Feature:** 2026-12-23-real-project-a-grade
 **Date:** 2026-12-23
 **Project:** Ledgerly `D:/Github/skills-e2e-project-2026-12-23` (baseline `4174309a1d48c7e3e4c5d21d19b2f9775945ff9f`, 39 tests; final `43c208c8f0e1a600855480df851127c756bf5d07`, 60 tests)
-**Kit reviewed commit:** integration commit `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` (`feat: validate kit on real Ledgerly project and close E2E evidence`), reviewed by fresh kit review in `evidence/kit-review-fresh.md`; follow-up fixes for F-01..F-07 are uncommitted on top pending re-review. The integration SHA is recorded in `git log` and the final review/report; a commit cannot contain its own SHA, so SESSION records it only in the follow-up closure commit.
-**Status:** verified for T01-T05 and T07; T06 live-run status recorded below; T08 fresh kit review at `e23a5f1` recorded F-01..F-07 with follow-up fixes applied on top pending re-review; external rating and release zip deferred; remote CI/push parked
+**Kit reviewed commit:** integration commit `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` (`feat: validate kit on real Ledgerly project and close E2E evidence`), reviewed by fresh kit review in `evidence/kit-review-fresh.md` (verdict `blocked`, F-01..F-07); follow-up fixes are committed at `f57e8d5fee77099c9ccc52448760c86a2c819718` (`fix: address fresh kit review findings`), pending fresh re-review. Both SHAs are recorded in `git log`; `memory-bank/SESSION.md` records `e23a5f1` and `f57e8d5` in the follow-up remediation entry.
+**Status:** verified for T01-T05 and T07; T06 live-run status recorded below; T08 fresh kit review at `e23a5f1` recorded F-01..F-07 with fixes committed at `f57e8d5` pending re-review; external rating and release zip deferred; remote CI/push parked
 
 "Done" is checkable here: every requirement maps to a ticket, a check and recorded evidence. Scripted/command evidence is separated from `Manual:` labelled checks. Parked/deferred items are explicit and never presented as verified.
 
@@ -71,11 +71,11 @@
 ## Fresh-context review
 
 - **Ledgerly fresh reviewer:** separate fresh-context Verify reviewer, no authoring context; reviewed exact SHA `960cb5acd6d2fecaafae210ee27aba305a3cb7eb`; report `evidence/e2e/ledgerly-plans/review-fresh.md` verdict `blocked` (F1 High; F2-F4 Medium; F5-F7 Low); remediation fix `0595a50a62f5c1f956768d395839244cc26e0b24`; fresh re-review at exact SHA `17f63080cf5c95095d804899edc101161dc7ee25` verdict `ready for kit closure` with all F1-F7 resolved; one new Low docs nit N1 fixed in closure `49435a08cd0cc875f741ed818a690d83932fb5a1`; procedural notes recorded in `review-fresh.md`. Findings and resolutions are also summarized in `evidence/e2e/ledgerly-summary.md`.
-- **Kit fresh review:** fresh-context reviewer reviewed exact commit `e23a5f1a633fc2e6ae31fc731932cd0fd3765143`; report `evidence/kit-review-fresh.md` (untracked; do not edit/delete) verdict `blocked` with F-01/F-02 High, F-03/F-04 Medium and F-05/F-06/F-07 Low. Fixes are applied on top and recorded in `evidence/kit-fixes-2026-12-23.md`; re-review of the follow-up commit is pending (no external rating yet).
+- **Kit fresh review:** fresh-context reviewer reviewed exact commit `e23a5f1a633fc2e6ae31fc731932cd0fd3765143`; report `evidence/kit-review-fresh.md` (preserved unedited) verdict `blocked` with F-01/F-02 High, F-03/F-04 Medium and F-05/F-06/F-07 Low. Fixes are committed at `f57e8d5fee77099c9ccc52448760c86a2c819718` (`fix: address fresh kit review findings`) and recorded in `evidence/kit-fixes-2026-12-23.md`; fresh re-review of `f57e8d5` is the next step (no external rating yet).
 - **Exact commit SHA (Ledgerly):** `43c208c8f0e1a600855480df851127c756bf5d07` (clean tree).
-- **Kit integration SHA:** `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` is recorded in `git log` and the final review/report; this file was committed inside that same commit, so `memory-bank/SESSION.md` can record it only in the follow-up closure commit (a commit cannot contain its own hash in the tree).
+- **Kit integration and fix SHAs:** `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` (reviewed integration commit) and `f57e8d5fee77099c9ccc52448760c86a2c819718` (F-01..F-07 fixes) are recorded in `git log` and in `memory-bank/SESSION.md`'s 2026-12-23 remediation entry; a commit cannot contain its own SHA in the tree at commit time.
 
-Self-review is not sole evidence: Ledgerly has a separate fresh-context reviewer; the kit fresh review at `e23a5f1` found F-01..F-07 and follow-up fixes await re-review (no external rating yet).
+Self-review is not sole evidence: Ledgerly has a separate fresh-context reviewer; the kit fresh review at `e23a5f1` found F-01..F-07 (fixed at `f57e8d5`) and fresh re-review plus external rating remain pending (no Grade A or score claim yet).
 
 ## Kit runtime and fixes evidence
 

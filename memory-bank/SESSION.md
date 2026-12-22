@@ -146,3 +146,34 @@
 - [LESSON] `--target project --payload` must not mix command wrappers into `.agents/skills`; generated `verify-*` skills need payload-layout exclusion from bundled-skill counts.
 
 **Status:** ✅ Integration committed locally as `feat: validate kit on real Ledgerly project and close E2E evidence` (commit SHA recorded in git log; no push); T01-T05/T07 complete, T06 evidence recorded with A/B parked, T08 fresh kit review + external rating + release zip deferred, remote CI parked.
+
+---
+
+## 2026-12-23 — Fresh kit review remediation (F-01..F-07)
+
+**Objective:** Address the fresh-context kit review of integration commit `e23a5f1a633fc2e6ae31fc731932cd0fd3765143` (`evidence/kit-review-fresh.md`, verdict `blocked`, F-01..F-07), commit the fixes and the unedited review report, and record the remediation in the plan/bank without claiming re-review, external rating or a rebuilt release zip.
+
+**Review:** `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/kit-review-fresh.md` — fresh-context Verify reviewer, exact SHA `e23a5f1a633fc2e6ae31fc731932cd0fd3765143`, preserved unedited (re-review is to be appended later by the reviewer, not by this worker). Findings: F-01 High (stale live-eval parked/unrun claims in docs), F-02 High (T07 claimed tests/probes/fixtures not present; verification cited them), F-03 Medium (MANIFEST/lock/evals inventory parity incomplete), F-04 Medium (stale-claim check too narrow for live-eval claims), F-05 Low (old-tree installer red count corrected to 44/7 with final script; 44/3 was intermediate), F-06 Low (verification SHA wording), F-07 Low (live runner treated missing/unparseable choice as pass for negative cases; errors not surfaced).
+
+**Fixes (committed as FIX_SHA `f57e8d5fee77099c9ccc52448760c86a2c819718`, `fix: address fresh kit review findings`; no push, no Ledgerly edits):**
+- **F-01:** Corrected live-eval status across `README.md`, `HANDOVER.md`, `RATING.md` (historical 85/B and rated commit unchanged), `RATING-EVIDENCE.md`, `evals/README.md`, `memory-bank/projectbrief.md`, `memory-bank/master-plan.md`, `memory-bank/techContext.md`, `plan.md`; recorded the completed 2026-12-23 bounded live trigger eval and listed only task-level A/B, live Codex/AntiGravity, remote CI/push and further paid approvals as parked. `evals/README.md` lists `results-live-2026-12-23.md` and limits.
+- **F-02:** Added automated fixtures in `scripts/verify.py --check verification` for static-eval mutations (missing coverage, over-budget description, duplicate id, bad split, parity drift), missing outcome dependency exit 2, fake-`omp` live runner (choices/errors/thresholds/absent exit 3), fake runtime probes (old Python, Store path, timeout, uv fallback, no runtime), validator `plan_header`/`--fix`; `--check supply-chain` adds sync tamper fixtures; `tickets.md` T07 and `verification.md` edge rows now cite delivered checks.
+- **F-03:** `scripts/verify.py` enforces MANIFEST first-backtick skill-name set equality with `SKILL_NAMES`, `sources.lock.json` skill-name equality, and evals `cases.json` trigger-skill set equality; mutation fixtures rename MANIFEST/lock entries and fail closed.
+- **F-04:** Generalized `live_claim_problems()` scans README/HANDOVER/RATING/RATING-EVIDENCE/evals README/bank/plan docs for stale live/paid-eval parked/not-performed/needs-approval claims when `results-live-2026-12-23.md` exists; negative fixture and old-docs red reproduction recorded; `live_results_problems()` validates the results artifact (date/model/trials/cases/68 rows/3-3/no `?`).
+- **F-05:** `evidence/kit-fixes-2026-12-23.md` labels 44/3 as an intermediate run and records final old-tree `1b9afa1` + final `verify.py` as installer **44 passed, 7 failed** (3 original + 4 verify-* checks); docs old-tree remains 59/4.
+- **F-06:** `verification.md` records reviewed SHA `e23a5f1...` and fix SHA `f57e8d5...`, with a commit-cannot-contain-its-own-SHA note; this SESSION entry records both SHAs.
+- **F-07:** `scripts/eval_skills.py` fails any trial with non-zero `omp` exit or missing/unparseable choice (`?`) for positive and negative cases, records `- Errors recorded: N` and `- Errored trials: N/M` in the results file, and prints error counts; recorded `evals/results-live-2026-12-23.md` was not modified (no errors/`?`).
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **311 passed, 0 failed** (exit 0; categories installer 51, verification 50, ci 14, supply-chain 23, bundle 24, context 14, mechanisms 41, docs 67, closure 14; evals + F1-F11 gates); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS** (F1-F11, exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> **66/66 checks passed, 0 failed** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --outcome` -> **7 passed, 0 failed, 0 pending** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/sync-skills.py --check` -> `OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); lockfile bodies and descriptions match` (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/validate_memory_bank.py .` -> **80 passed, 0 failed** (exit 0); `bash -n install.sh scripts/find_python.sh scripts/verify.sh scripts/verify-feature.sh scripts/eval-skills.sh evals/eval-behaviour.sh` -> OK; `python -m py_compile install.py scripts/verify.py scripts/eval_skills.py scripts/verify_feature.py scripts/validate_memory_bank.py scripts/sync-skills.py scripts/new_verification_skill.py` -> OK; caches removed; Ledgerly untouched at `43c208c8f0e1a600855480df851127c756bf5d07`.
+
+**Decisions:**
+- [DEC] Preserve `evidence/kit-review-fresh.md` unedited; the fresh reviewer, not this worker, appends any re-review verdict.
+- [DEC] Commit fixes separately from the integration (`FIX_SHA f57e8d5...`) and then record the remediation in a docs follow-up commit, so the reviewed SHA, fix SHA and evidence are traceable.
+- [DEC] Keep external fresh rating, score/Grade A update, rebuilt release zip, task-level A/B, live Codex/AntiGravity, real Bash 3.2/Docker/macOS and remote CI/push parked/deferred; no push.
+
+**Lessons:**
+- [LESSON] After adding a live results artifact, update every current-state doc that still calls the run parked; add a machine check that fails on stale claims.
+- [LESSON] Ticket checkboxes must match delivered automated tests/fixtures; verify `verification.md` citations resolve to real checks.
+- [LESSON] A live runner must treat missing/unparseable model choices and non-zero exits as trial failures for positive and negative cases and surface error counts.
+
+**Status:** ✅ Remediation committed locally as `f57e8d5fee77099c9ccc52448760c86a2c819718` (`fix: address fresh kit review findings`; FIX_SHA) plus this docs commit; fresh re-review of `f57e8d5` and external rating next; release zip/rating unchanged; no push.
