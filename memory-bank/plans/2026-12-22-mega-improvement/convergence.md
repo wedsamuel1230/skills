@@ -26,7 +26,7 @@
 | R8 | RULES.md, slim AGENTS.md/template, targets, `/setup` | `RULES.md`, `AGENTS.md`, `templates/AGENTS.md`, `PIPELINE.md`, commands | T08 | `verify.py --check context` 10/0 |
 | R9 | Verify generator, Learn ladder, playbook-to-todo, fresh-context review | `templates/verify-app.md`, `scripts/new_verification_skill.py`, commands/pipeline docs | T08 | `verify.py --check mechanisms` 25/0; `--outcome` 7/0/0 |
 | R10 | Docs/release aligned, dates, counts, rating, CHANGELOG/plugin 0.3.0 | README, MANIFEST, NOTICE, RATING, HANDOVER, payload README, ADR index, page, CHANGELOG, plugin | T09 | `verify.py --check docs` 58/0 |
-| R11 | Verify/Learn closure, rating, zip integrity | `verification.md`, `convergence.md`, `features.json`, SESSION/logs, activeContext | T10 | closure 10/0; `verify_feature.py` 11/11 PASS; bank validates 41/0. Fresh rating and rebuilt zip + `unzip -t` are Learn-stage follow-ups, not claimed here |
+| R11 | Verify/Learn closure, rating, zip integrity | `verification.md`, `convergence.md`, `features.json`, `rating-2026-12-22.md`, SESSION/logs, activeContext, `RATING.md`, release zip | T10 | closure 11/0; `verify_feature.py` 11/11 PASS; bank validates 42/0; fresh rating 85/100 (B) applied; release zip `D:/Github/skills-2026-12-22.zip` built with `unzip -t`/`zipfile.testzip` OK and sha256 in SESSION/verification. Learn complete; remote CI/push and live evals parked |
 
 ## Gaps found in fresh-context review and resolution
 
@@ -40,7 +40,8 @@
 | F6 | P2 | `new_verification_skill.py` emitted malformed YAML for quoted/newline app names | **closed**: JSON-quoted YAML description, control-char rejection; outcome 7/0/0 |
 | F7 | P1 | Payload omitted shared `scripts/find_python.sh`, breaking payload wrappers | **closed**: added to `PAYLOAD_SCRIPTS`; verify checks helper presence and executes payload wrappers; installer 42/0 |
 
-No open defects remain at commit `808584204b8bc660d87f5ee1ff654fb31cc8dc02`.
+No open defects remain at commit `808584204b8bc660d87f5ee1ff654fb31cc8dc02`;
+the fresh re-rating at `25a8f632ac3a956fc700ca063d3651b5c371be40` found both remaining findings fixed and scored the tree **85/100 (B)**.
 
 ## Edge cases
 
@@ -51,11 +52,17 @@ All spec edge cases are covered by recorded evidence in `verification.md`: paths
 - Remote CI matrix run on ubuntu/macos/windows and any remote push/PR confirmation — static checks only; requires Wed's confirmation.
 - Live paid 3-trial trigger eval (`--live`) — parked; `omp` absent locally.
 - Live Codex/AntiGravity runtime verification — parked.
-- Fresh plain-agent rating and rebuilt release zip + `unzip -t` — Learn-stage follow-ups tracked in `activeContext.md`; no new score or zip is claimed by this closure.
+- Fresh plain-agent rating 85/100 (B) was recorded in `rating-2026-12-22.md`, applied to `RATING.md`/`RATING-EVIDENCE.md`/README/page, and the rebuilt release zip `D:/Github/skills-2026-12-22.zip` passed `unzip -t` and `zipfile.testzip` (sha256 in SESSION/verification) — Learn complete.
+
+## Learn result
+
+- Fresh plain-agent re-rating: **85/100, grade B (high B, borderline A)** at `25a8f632ac3a956fc700ca063d3651b5c371be40`, recorded in `rating-2026-12-22.md` and applied to `RATING.md`, `RATING-EVIDENCE.md`, `README.md` and `pages/skills-pipeline.html`.
+- Release zip: `D:/Github/skills-2026-12-22.zip`, built from the repo root excluding `.git`, caches and stray zips; `unzip -t` -> No errors detected; Python `zipfile.testzip()` -> None; sha256 recorded in `memory-bank/SESSION.md` and `verification.md`.
+- Full verification/evals/bank green; T10 closed. Remote CI/push and live paid/Codex/AntiGravity evals remain parked.
 
 ## Result
 
-- [x] No gaps remain in code or documentation; every R1-R11 requirement has a ticket, a check and recorded evidence (with Learn-stage follow-ups explicitly deferred and parked items marked parked).
+- [x] No gaps remain in code or documentation; every R1-R11 requirement has a ticket, a check and recorded evidence; Learn rating/zip complete; parked items remain marked parked.
 - [x] Any new gap is appended to `tickets.md`, not deleted or waived (none open; F1-F7 closed).
 - [x] Every feature gate in `features.json` flipped only after its check passed.
 - [x] Full suite ran after the last edit.

@@ -23,7 +23,7 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 | `single-session.md` | One-context playbook for a change that can close today without the full spec/ticket chain |
 | `multi-session.md` | Multi-session playbook for work spanning sessions, tickets or parallel implementers |
 | `MANIFEST.md` | The 17 bundled skills, their stage and source, plus optional/not-bundled entries |
-| `RATING.md` | Historical plain-agent rating, with the structured rubric as an appendix |
+| `RATING.md` | Fresh plain-agent rating (85/100, B) on the 2026-12-22 tree, with historical ratings and the structured rubric as an appendix |
 | `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
 | `HANDOVER.md` | Start-here guide for a new agent or human |
 | `install.py` | Cross-platform installer (Python >= 3.9 standard library, copy-only) |
@@ -206,7 +206,7 @@ python scripts/eval_skills.py --outcome    # deterministic kit-gate outcome chec
 python scripts/eval_skills.py --live       # opt-in, paid, 3-trial runner (NOT run here)
 ```
 
-The live paid run is **parked** and was not performed in this increment. No new live rating or score is claimed; the fresh plain-agent rating is pending. See `RATING.md` and `RATING-EVIDENCE.md` for the historical evidence.
+The live paid run is **parked** and was not performed in this increment. The fresh plain-agent rating (85/100, B) is recorded in `RATING.md`, along with the historical ratings; no live eval score is claimed. See `RATING-EVIDENCE.md` for the evidence pack.
 
 ## Optional: writing-plans
 

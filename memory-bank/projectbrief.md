@@ -28,19 +28,19 @@ Optional context: `systemPatterns.md` and `techContext.md`. Read them when chang
 - [x] `PIPELINE.md`, `RULES.md`, slim `AGENTS.md` and both playbooks describe the full flow, including `/setup`, playbook-to-todo, fresh-context review against an exact commit, and the Learn ladder.
 - [x] Spec, tickets, plan, principles, risks, verification, discovery, research and TDD card live under `memory-bank/plans/2026-12-22-mega-improvement/`; older plan artifacts remain untouched.
 - [x] Memory bank validates and has a SESSION entry with `Verified` evidence.
-- [x] `RATING.md` carries the historical plain-agent rating (headline 76 from agent G; criteria table PlainRateF 75) with the structured pass as an appendix and the evidence pack.
+- [x] `RATING.md` carries the fresh plain-agent rating **85/100 (B)** at `25a8f632ac3a956fc700ca063d3651b5c371be40` with historical ratings and the structured pass as an appendix, plus the evidence pack.
 - [x] Provenance: full SHAs in `sources.json`, tree/body hashes in `sources.lock.json`, description overrides applied by sync, per-skill `LICENSE` files, `agents/openai.yaml` for all 17, reviewed sync PR workflow.
 - [x] Evals cover all 17 skills with positive, near-miss negative and Cantonese/mixed train/held-out cases; `--static` and `--outcome` run locally; `--live` is opt-in and parked.
 - [x] Mechanisms shipped: `RULES.md`, `GLOSSARY.md`, ADRs 0004-0008, `templates/verify-app.md` + `scripts/new_verification_skill.py`, Learn ladder and prune/staleness rules.
 - [x] Docs, `MANIFEST.md`, `NOTICE.md`, `HANDOVER.md`, payload README and the explainer page aligned to 2026-12-22 / 17 skills.
-- [ ] Fresh plain-agent rating after the 2026-12-22 mega-improvement (pending T10; no new score claimed).
-- [ ] Rebuilt release zip with `unzip -t` integrity evidence (pending T10 closure).
+- [x] Fresh plain-agent rating after the 2026-12-22 mega-improvement recorded: **85/100 (B)** in `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`, applied to `RATING.md`, `RATING-EVIDENCE.md`, `README.md` and the explainer page.
+- [x] Rebuilt release zip `D:/Github/skills-2026-12-22.zip` with `unzip -t` and Python `zipfile.testzip` integrity evidence (recorded in `memory-bank/SESSION.md`, `memory-bank/plans/2026-12-22-mega-improvement/verification.md`; sha256 in SESSION/verification).
 - [ ] Live paid 3-trial eval run and live Codex/AntiGravity runtime checks (parked, owner Wed).
-- [ ] Private remote/push only after Wed's confirmation (not performed).
+- [ ] Remote CI matrix run and private remote/push only after Wed's confirmation (parked; not performed).
 
 ---
 ## Lessons Learned
 <!-- Append lessons here with format: [P0][LESSON] Description -->
 
 ---
-*Created: 2026-11-30 | Last Updated: 2026-12-22*
+*Created: 2026-11-30 | Last Updated: 2026-12-23*

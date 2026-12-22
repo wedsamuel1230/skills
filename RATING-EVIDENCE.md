@@ -1,6 +1,6 @@
 # Rating evidence pack
 
-Date: 2026-11-30 (historical baseline); updated 2026-12-22
+Date: 2026-11-30 (historical baseline); updated 2026-12-23
 Target: the installed engineering skill set plus its operating pipeline.
 Context: solo developer, omp harness, local git repo, long-term project work.
 Two contexts are rated separately: single-session work and multi-session work.
@@ -9,9 +9,19 @@ No scores appear in this file. Score from the artifacts below.
 
 External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is not bundled. They explain the harness, not the kit; every other source is in this repo.
 
+## 2026-12-22/23 fresh rating evidence
+
+The fresh plain-agent re-rating is recorded at `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md` (rated commit `25a8f632ac3a956fc700ca063d3651b5c371be40`; 2026-12-22 tree, review 2026-12-23). Supporting closure artifacts: `review.md` (fresh-context review F1-F7 closed), `convergence.md` (`Status: converged`), `verification.md` (R1-R11 traceability), and `evals/results-2026-12-22.md` (static 66/66; outcome 7/0/0; live run parked).
+
+The fresh rater re-ran on the shipped tree: `python scripts/verify.py` **255 passed, 0 failed**; `python scripts/verify.py --check closure` **11 passed, 0 failed**; `python scripts/verify_feature.py 2026-12-22-mega-improvement` **11/11 PASS**; `python scripts/eval_skills.py --static` **66/66**; `python scripts/eval_skills.py --outcome` **7 passed, 0 failed, 0 pending**; `python scripts/sync-skills.py --check` OK (17 bundled skills, 17 description overrides, 0 pending pins); `python scripts/validate_memory_bank.py .` **42 passed, 0 failed**. `RATING.md` carries the fresh rating headline and the matching criteria table; scoring lives there and in `rating-2026-12-22.md`, not in this pack.
+
+**Learn release completed:** release zip `D:/Github/skills-2026-12-22.zip` (429181 bytes, 273 entries / 212 files) built with `unzip -t` ("No errors detected in compressed data") and Python `zipfile.testzip` (`None`) integrity evidence; sha256 `5f2650b32e163c023ef97fb77478c67359901fcbcf95f292af26dd96c23bea3b` recorded in `memory-bank/SESSION.md` and `memory-bank/plans/2026-12-22-mega-improvement/verification.md`.
+
+**Still parked / not claimed:** live paid 3-trial trigger eval, live Codex/AntiGravity runtime checks, remote CI matrix run.
+
 ## 2026-12-22 mega-improvement artifacts
 
-The following artifacts were added or changed by the 2026-12-22 mega-improvement. They are listed for a pending fresh plain-agent rating; **no fresh rating or live eval score exists yet**.
+The following artifacts were added or changed by the 2026-12-22 mega-improvement and are covered by the fresh rating above.
 
 | Area | Artifacts / checks | What is claimed |
 |---|---|---|
@@ -24,7 +34,7 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 | Decisions | ADRs 0004-0008 in `docs/adr/` | Cross-platform distribution, supply-chain pinning, trigger evals/overrides, verification generator/Learn ladder, dropping `writing-plans` from default |
 | Removal | `optional/writing-plans/`; 17 bundled skills | No hard `superpowers:*` dependency in the default bundle |
 
-**Pending, not claimed:** fresh plain-agent rating (T10), live paid 3-trial eval run, live Codex/AntiGravity runtime checks, CI matrix green on a remote, rebuilt release zip.
+**Still parked, not claimed:** live paid 3-trial eval run, live Codex/AntiGravity runtime checks, CI matrix green on a remote. Release zip `D:/Github/skills-2026-12-22.zip` is built and integrity-verified (evidence in `memory-bank/SESSION.md` and `verification.md`).
 
 ## Sources
 
@@ -98,8 +108,7 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 - No measured token count for the always-on catalog in this session.
 - No independent acceptance run per ticket in the current `implement` skill.
 - No automatic link from SESSION entries to commit SHAs.
-- No fresh plain-agent rating after the 2026-12-22 mega-improvement yet.
-- No live 3-trial eval run or live Codex/AntiGravity verification yet.
+- Fresh plain-agent rating is recorded in `rating-2026-12-22.md` and `RATING.md`; no live 3-trial eval run or live Codex/AntiGravity verification yet.
 
 ## Revision after the independent pass
 

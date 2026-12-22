@@ -6,22 +6,21 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 
 ## Current Task
 
-2026-12-22 mega-improvement T01-T09 are complete at commit `8085842`; fresh-context review F1-F7 are closed. T10 closure docs, verification/convergence evidence, `features.json` F1-F11 flips and SESSION/log updates are committed. `python scripts/verify.py` runs green (249 passed, 0 failed), `verify_feature.py` 11/11 PASS, evals static 66/66 and outcome 7/0/0, sync check OK, bank validates 41/0.
+2026-12-22 mega-improvement **T01-T10 are complete**. T10 closed at `25a8f632ac3a956fc700ca063d3651b5c371be40` plus the final Learn commit: fresh plain-agent rating **85/100 (B)** recorded and applied (`rating-2026-12-22.md`, `RATING.md`, `RATING-EVIDENCE.md`, `README.md`, explainer page), and release zip `D:/Github/skills-2026-12-22.zip` built and integrity-verified (`unzip -t` OK, `zipfile.testzip` OK; sha256 recorded in `memory-bank/SESSION.md` and `verification.md`). `python scripts/verify.py` is green, `verify_feature.py` 11/11 PASS, evals static 66/66 and outcome 7/0/0, sync check OK, bank validates 42/0.
 
-## Pending
+## Pending (parked only)
 
-- [x] Fresh-context review of F1-F7 and verdict at `8085842`.
-- [x] Rewrite `verification.md` R1-R11/edge cases and write `convergence.md` with `Status: converged`.
-- [x] Flip `features.json` F1-F11 after passing checks; run full verify and feature gates green.
-- [x] Update `tickets.md`, `SESSION.md`, `memory-bank/logs/2026-12-22.md` and this file.
-- [ ] Next (Learn stage): collect a fresh plain-agent rating of the 2026-12-22 tree and update `RATING.md`/page only if a new score is earned.
-- [ ] Next (Learn stage): rebuild the release zip in the parent directory and record `unzip -t` integrity evidence.
-- [ ] Live paid 3-trial trigger eval (`--live`) and live Codex/AntiGravity runtime checks remain parked (owner Wed).
-- [ ] Remote CI matrix run and any private remote/push require Wed's confirmation; static CI checks only so far.
+- [x] T01-T09 build and fresh-context review (F1-F7 closed at `8085842`).
+- [x] T10 closure artifacts (convergence, verification, features F1-F11, SESSION/logs).
+- [x] Fresh plain-agent rating 85/100 (B) applied to RATING/evidence/README/page.
+- [x] Release zip `D:/Github/skills-2026-12-22.zip` built with integrity + sha256 evidence.
+- [ ] Remote CI matrix run (ubuntu/macos/windows) and any private remote/push — parked; requires Wed's confirmation, no push performed.
+- [ ] Live paid 3-trial trigger eval (`--live`) and task-level outcome A/B — parked (`omp` absent locally).
+- [ ] Live Codex/AntiGravity runtime verification — parked.
 
 ## Recovery Instructions
 
-Read `PIPELINE.md`, then `memory-bank/plans/2026-12-22-mega-improvement/spec.md`, `tickets.md` and `verification.md`. Run `python scripts/verify.py` to confirm the green baseline (249 passed, 0 failed). Continue with the first unchecked Pending item above: fresh plain-agent rating and rebuilt release zip + `unzip -t`. Do not recreate the memory bank or re-copy the skills; do not push a remote without Wed's confirmation.
+Read `PIPELINE.md`, then `memory-bank/plans/2026-12-22-mega-improvement/spec.md`, `tickets.md` and `verification.md`, plus `RATING.md` and `memory-bank/SESSION.md`. Run `python scripts/verify.py` to confirm the green baseline. All T01-T10 work is complete; only the parked items above remain. Do not recreate the memory bank or re-copy the skills; do not push a remote or run paid live evals without Wed's confirmation.
 
 ---
-*Last Updated: 2026-12-22*
+*Last Updated: 2026-12-23*

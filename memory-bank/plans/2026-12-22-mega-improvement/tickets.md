@@ -2,11 +2,11 @@
 
 **Feature:** 2026-12-22 mega-improvement
 **Date:** 2026-12-22
-**Status:** in_progress (T01-T09 done; T10 closure docs done, Learn-stage rating/zip deferred)
+**Status:** done (T01-T10 complete; fresh plain-agent rating 85/100 B recorded and release zip built; remote push and live evals parked)
 
 ## Frontier
 
-T01-T09 closed at commit `808584204b8bc660d87f5ee1ff654fb31cc8dc02` after fresh-context review F1-F7 closed. T10 closure artifacts and feature-gate evidence are recorded; the remaining Learn-stage items are a fresh plain-agent rating and a rebuilt release zip with `unzip -t` evidence.
+T01-T09 closed at commit `808584204b8bc660d87f5ee1ff654fb31cc8dc02` after fresh-context review F1-F7 closed. T10 closed at `25a8f632ac3a956fc700ca063d3651b5c371be40` plus the final Learn commit: fresh plain-agent rating 85/100 B recorded, RATING/RATING-EVIDENCE/page updated, and release zip `D:/Github/skills-2026-12-22.zip` built with integrity evidence. Remote push, remote CI matrix run and live model evals remain parked.
 
 ## T07 — Move writing-plans out of default bundle
 
@@ -133,13 +133,13 @@ T01-T09 closed at commit `808584204b8bc660d87f5ee1ff654fb31cc8dc02` after fresh-
 ## T10 — Verify and Learn closure
 
 - **Blocked by:** T01-T09
-- **Status:** in_progress (closure artifacts and gates complete; Learn stage remains: apply fresh rating to RATING/RATING-EVIDENCE/page and rebuild release zip with `unzip -t` evidence)
+- **Status:** done (closure artifacts, gates, fresh rating 85/100 B, RATING update and release zip all complete; remote push and live evals parked)
 - **Workstream:** verify/learn
-- **Owned files:** `memory-bank/plans/2026-12-22-mega-improvement/verification.md`, `convergence.md`, `features.json`, `RATING.md`, `RATING-EVIDENCE.md`, `memory-bank/activeContext.md`, `memory-bank/SESSION.md`, `memory-bank/logs/2026-12-22.md`, release zip
+- **Owned files:** `memory-bank/plans/2026-12-22-mega-improvement/verification.md`, `convergence.md`, `features.json`, `RATING.md`, `RATING-EVIDENCE.md`, `memory-bank/activeContext.md`, `memory-bank/SESSION.md`, `memory-bank/logs/2026-12-22.md`, `memory-bank/logs/2026-12-23.md`, release zip
 - **Acceptance criteria:**
-  - [x] Standards review + acceptance audit; convergence says `Status: converged` (fresh-context review of `8085842`: F1-F7 closed; `convergence.md` Status: converged)
-  - [x] Flip `features.json` only with recorded evidence (F1-F11 flipped after gates passed; `verify_feature.py` 11/11 PASS)
-  - [ ] Final rating applied to `RATING.md`/`RATING-EVIDENCE.md`/page (Learn-stage follow-up: fresh rating file `rating-2026-12-22.md` exists, but RATING update is not done)
-  - [ ] Zip rebuilt in parent dir; `unzip -t` integrity evidence (Learn-stage follow-up; not yet built; closure check verifies rating file existence, not zip integrity)
-  - [x] SESSION entry has `Verified` command + result (`memory-bank/SESSION.md` 2026-12-22 entry; `memory-bank/logs/2026-12-22.md` present)
-- **Evidence:** commit `8085842`; closure 11/0 (includes fresh rating file existence, not zip integrity); defaults green once features flipped; bank validates 42/0. Learn-stage remaining actions are tracked in `activeContext.md`: apply the fresh rating to RATING/RATING-EVIDENCE/page and rebuild the release zip with `unzip -t` evidence.
+  - [x] Standards review + acceptance audit; convergence says `Status: converged` (fresh-context review of `8085842`: F1-F7 closed; fresh re-rating at `25a8f63`: 85/100 B; `convergence.md` Status: converged)
+  - [x] Flip `features.json` only with recorded evidence (F1-F11 true; `verify_feature.py` 11/11 PASS)
+  - [x] Fresh plain-agent rating recorded and applied (report `rating-2026-12-22.md` = 85/100 B at `25a8f63`; `RATING.md`, `RATING-EVIDENCE.md`, `README.md` and the explainer page updated)
+  - [x] Zip rebuilt in parent dir with integrity evidence (`D:/Github/skills-2026-12-22.zip`; `unzip -t` OK, `zipfile.testzip` OK; sha256 recorded in SESSION/verification)
+  - [x] SESSION entry has `Verified` command + result (`memory-bank/SESSION.md` 2026-12-22 closure entry and 2026-12-23 Learn/release entry; `memory-bank/logs/2026-12-22.md` and `2026-12-23.md` present)
+- **Evidence:** commits `8085842`, `25a8f632ac3a956fc700ca063d3651b5c371be40`, and final Learn commit; closure 11/0; full `python scripts/verify.py` green; `verify_feature.py` 11/11 PASS; static 66/66; outcome 7/0/0; sync check OK; bank validates 42/0; zip integrity OK. Remote CI/push and live evals remain parked.
