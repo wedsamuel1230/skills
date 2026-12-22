@@ -334,3 +334,56 @@ All commands were run from `D:/Github/skills` unless stated; Python commands use
 **ready for new external rating** — no open blockers at `3f7a399edf1d4004f9c3937d547c1f3ca545a5c4`. Full sensor **315/0**, feature gates **11/11**, static **66/66**, outcome **7/0/0**, sync **OK**, bank **90/0**; R2-06/R2-07/R2-08 are resolved and independently verified; current metrics and historical polish values are coherently separated; archive `D:/Github/skills-2026-12-23.zip` is a truthful 693,546-byte / sha `311242d4...` / 262-file commit-E export with matching checksum/integrity record in post-build commit F (archive's own evidence no longer claims the superseded build or pending LF rebuild); old 2026-12-22 zip unchanged; Ledgerly `43c208c` tree and evidence pack remain clean and byte-identical.
 
 All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/AntiGravity, manual human UI checks, further paid evaluations and new external re-rating) remain explicitly parked; the recorded rating remains **84.0/100 (B)** on `f95dfe4` (prior 85/B historical), with no Grade A or new score claimed. Commit this appended final review (only file changed) before freezing the snapshot for the new external rating. No live/paid calls, external rating, or production/docs/Ledgerly edits were performed here.
+
+## Final re-review after round-3 auditability/honesty fixes
+
+- **Exact HEAD:** `571f56998e03f4fba9d693359db2c0e93331d403` (`feat: preserve live evidence and finalize round-3 honesty fixes`, commit H); working tree clean; no `__pycache__`/`*.pyc`.
+- **Scope:** read-only review plus this append. No paid/live model calls, no push, no repo/doc/skill/Ledgerly edits, no zip rebuild.
+- **Round-3 target:** external-rater-2 findings (stale current-state docs, A/B auditability, docs detector, 86.5/B recording, final-source-commit zip + external sidecar, pointer lag), `verify.py` **319/0**, 194 preserved A/B/harness artifact files, Ledgerly pack parity.
+
+### Commands and observed results
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `git rev-parse HEAD`; `git status --porcelain --ignored` | `571f56998e03f4fba9d693359db2c0e93331d403`; clean; no caches | 0 |
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` | **319 passed, 0 failed** (includes F1-F11 feature gates) | 0 |
+| `python scripts/verify_feature.py 2026-12-22-mega-improvement` | **11/11 PASS** | 0 |
+| `python scripts/eval_skills.py --static` | **66/66** passed, 0 failed | 0 |
+| `python scripts/eval_skills.py --outcome` | **7 passed, 0 failed, 0 pending** | 0 |
+| `python scripts/sync-skills.py --check` | OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s) | 0 |
+| `python scripts/validate_memory_bank.py .` | **94 passed, 0 failed** | 0 |
+| Temp-home installer `--target all --home <tmp>` | exit 0; omp `.omp/agent/skills` 17 + commands 10, claude 17 + commands 10, codex/AntiGravity 27 dirs each; stderr notes project target | 0 |
+| Temp `--target project` (no payload) | exit 0; 17 bundled + 10 command-skill wrappers = 27 dirs; 10 raw `.agents/commands`; stderr cwd note | 0 |
+| Temp `--target project --payload <tmp>` | exit 0; `.agents/skills` exactly 17 bundled (0 wrappers); 10 `.opencode/commands` + 10 `.agents/commands`; payload `--static` **48/48**, `--outcome` **7/0/0**, bank **8/0** | 0 |
+| Payload + generated `verify-ledgerly` (`new_verification_skill.py ledgerly`) | created `.agents/skills/verify-ledgerly/SKILL.md`; payload `--static` stays **48/48**; `--outcome` 7/0/0 | 0 |
+| Preserved artifacts (`evidence/live/artifacts/`) | **194 files** incl `MANIFEST.md`; manifest 193/193 entries match byte size + sha256; 16 `.gz` decompress OK; no unlisted/missing files; secret scan clean (only filename mentions of `agent.db`/`config.yml` in manifest/runner, no credential content) | 0 |
+| Raw A/B spot-check | all 12 runs `exit_code`/`grade_hidden.rc` = `0`; 0 `skill://` references in any of the 12 run streams; harness session A 0, B 30 `skill://` references / 109 `grilling` | 0 |
+| Rater hashes | rerating raw sha256 matches metadata **`ec9f0974cb18e2f6ee06e99d8b4638268f2a3d4ee08cc1ce5b4936da952e9688`**; prior raw **`af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`**; prompt present; 86.5 arithmetic correct | 0 |
+| Detector probes | all 6 new stale A/B/rating/zip/Bash-3.2 negative probes flag `True`; all 4 allowed probes flag `False`; new checks are real (315 -> 319 checks) | 0 |
+| Ledgerly final tree/pack | HEAD `43c208c8f0e1a600855480df851127c756bf5d07`, clean/no caches; pack 24/24 plan files byte-identical, 3/3 doc subset byte-identical, generated skill `34cb555b...` identical to `.agents/skills/verify-ledgerly/SKILL.md`; 31/0 bank / 60 tests recorded | 0 |
+| Zip/sidecar state | stale in-repo `evidence/zip-checksum-2026-12-23.md` absent; `D:/Github/skills-2026-12-23.zip.sha256` absent (pending I); on-disk zip is earlier E build (`693546` bytes) and docs correctly mark it historical/superseded; no old hash/size claimed current | 0 |
+
+### External-rater-2 finding status
+
+| Finding | Status at HEAD H | Evidence |
+|---|---|---|
+| Stale current claims in `README.payload.md`, page, projectbrief, master-plan, evidence summaries | **Partially resolved** | Payload/page rating sections/projectbrief/master-plan/summaries updated; but R3-01 stale A/B `summary-only` and "remediation in progress" wording remains in current page/projectbrief/activeContext |
+| A/B evidence summary-only / hidden tests + raw outputs missing | **Resolved** | 194 artifacts incl hidden test code, runner, diffs, per-run outputs and lossless gzip JSONL; 193 manifest hashes all match; no secrets; harness sessions preserved |
+| Docs detector misses stale claims | **Partially resolved** | New `stale_current_claim_problems` + 6 negative + 4 allowed probes are real and catch old examples, total 319/0; but misses R3-01 and has segment-skip weakness (R3-03) |
+| Current 86.5/B rating at `4253dd7` not recorded | **Resolved** | Raw report/prompt/metadata recorded; sha matches; prior 84.0/B and 85/B explicitly historical; arithmetic 86.5; no Grade A claim |
+| Zip architecture from E -> final source I + external sidecar | **Resolved as pending design** | Docs consistently state pending review I/final build, stale in-repo checksum removed, old E numbers not current; actual final build/sidecar not yet created (expected) but see R3-02 pending-I wording |
+| activeContext/SESSION pointer lag | **Resolved** | activeContext/SESSION/log/master-plan point to commit H and next I; commit H is current; caveat R3-01 line 14 |
+| Verify gates / counts | **Resolved** | 319/0, feature 11/11, static 66/66, outcome 7/0/0, sync OK, bank 94/0, installer/payload smoke OK |
+| Ledgerly final tree and evidence pack parity | **Resolved** | Clean `43c208c`, clean caches; pack 24/24 + 3/3 + generated skill identical |
+
+### New findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| R3-01 | **Medium (blocker)** | `pages/skills-pipeline.html:1199` and hidden textarea `:1448`; `memory-bank/projectbrief.md:38`; `memory-bank/activeContext.md:14`; similar residual in `evidence/e2e/ledgerly-summary.md:96` | Current-state docs still say A/B is "summary-only" and (page) "stale current-state docs 正由 round-3 remediation 修正" (being remediated), contradicting the 194 preserved artifacts and commit H integrated fixes; same page line 1195 says artifacts are preserved. This is the exact external-rater-2 stale-current-claims class, so that finding is not fully closed. | Reword current-state lines to "A/B artifacts preserved under `evidence/live/artifacts/`; limits recorded" and "stale current-state docs fixed in commit H"; update the historical summary note similarly if kept as subsequent-result text. |
+| R3-02 | **Medium (blocker for final archive truthfulness)** | `RATING.md:11,126`; `RATING-EVIDENCE.md:20`; `memory-bank/activeContext.md:15`; `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md:6`; `.../verification.md:7,104,119`; `memory-bank/projectbrief.md:41`; `memory-bank/master-plan.md:22`; `.../plan.md`, `.../risks.md`, `pages/skills-pipeline.html:1195,1444` | If commit I is only this review append (per scope), the final zip built from I will embed docs saying "final build is pending fresh final review at H and review append commit I" / "final zip build is pending review append I". Inside an archive exported from I, its own review append is present, so the archive self-describes as pending its own prerequisite; once built, "will be built" is also stale. This repeats the R2-07 self-description class. | Before exporting final zip from I, update these pending-I/pending-review statements (include the wording update in commit I or reword at H now) to say the archive is built from the frozen final commit with an external sidecar; do not claim old E hash/size. |
+| R3-03 | **Low** | `scripts/verify.py:1480-1515` (`CURRENT_HISTORICAL_RE`, `stale_current_claim_problems`) | Detector skips an entire segment if any historical token (including generic `2026-12-22`, `prior`, `old`) appears anywhere in it, and its regex set does not check A/B `summary-only` vs preserved artifacts or "remediation in progress"/pending-review-I wording; hence R3-01 passed docs 69/0. | Tighten historical scope to the claim itself or nearby, add patterns for A/B auditability state and pending-final-review/remediation wording, and add the R3-01/R3-02 strings as negative probes. |
+
+### Round-3 verdict
+
+**blocked** for commit I + final zip + new external rating until R3-01 and R3-02 are fixed (both are small documentation wording fixes; R3-03 is recommended so the detector catches them). After those fixes, the remaining round-3 work is independently verified: full gate **319/0**, feature 11/11, static 66/66, outcome 7/0/0, sync OK, bank 94/0; 194 artifact files manifest/hash-verified with no secrets; 86.5/B raw report/prompt/metadata hash-consistent with historical 84.0/B and 85/B; Ledgerly `43c208c` clean and pack byte-identical; old E zip is not claimed current; final sidecar/zip legitimately pending I. No P0 integrity defect, no fabricated evidence, no parked item claimed verified, and no paid/live calls were made here. Only this appended review section changed; no commit performed.

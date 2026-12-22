@@ -35,10 +35,10 @@ Optional context: `systemPatterns.md` and `techContext.md`. Read them when chang
 - [x] Docs, `MANIFEST.md`, `NOTICE.md`, `HANDOVER.md`, payload README and the explainer page aligned to 2026-12-22 / 17 skills.
 - [x] Historical fresh plain-agent rating after the 2026-12-22 mega-improvement recorded: **85/100 (B)** in `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`; superseded by the external fresh-context re-rating **86.5/100 (B)** at `4253dd7` (84.0/100 B at `f95dfe4` historical).
 - [x] Rebuilt release zip `D:/Github/skills-2026-12-22.zip` with `unzip -t` and Python `zipfile.testzip` integrity evidence (recorded in `memory-bank/SESSION.md`, `memory-bank/plans/2026-12-22-mega-improvement/verification.md`; sha256 in SESSION/verification).
-- [x] Task-level outcome A/B on Ledgerly copies recorded: 12 runs (2 tasks × 2 arms × 3 trials), 6/6 vs 6/6, **0.0 pp lift** ceiling, no skill reads in kit runs, summary-only artifacts and limits recorded (`evidence/live/ab-2026-12-23.md`).
+- [x] Task-level outcome A/B on Ledgerly copies recorded: 12 runs (2 tasks × 2 arms × 3 trials), 6/6 vs 6/6, **0.0 pp lift** ceiling, no skill reads in kit runs; hidden test code and raw per-run outputs are preserved under `evidence/live/artifacts/` (194 files, `MANIFEST.md` with sha256, secret scan clean; limits recorded) (`evidence/live/ab-2026-12-23.md`).
 - [ ] Live Codex/AntiGravity runtime checks (parked, owner Wed; Codex/AntiGravity live runtime unverified).
 - [x] Round-2 evidence recorded: real GNU Bash 3.2.57 Linux proof, harness-level `skill://grilling` session, second-model subset, kit polish.
-- [ ] Round-3 final release zip build from the frozen final commit after fresh final kit re-review at H and review append I, with external sidecar checksum `D:/Github/skills-2026-12-23.zip.sha256` (outside archive), is pending; no old archive hash/size claimed current.
+- [x] Final review append is committed in this frozen tree; the final release archive `D:/Github/skills-2026-12-23.zip` is built from this frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256` (outside archive; SHA-256/size/entries/integrity/parity); no old archive hash/size claimed current. Next step is a new external fresh-context rating.
 - [ ] Remote CI matrix run and private remote/push only after Wed's confirmation (parked; not performed).
 
 ---

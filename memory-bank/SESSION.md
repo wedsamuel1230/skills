@@ -350,3 +350,24 @@
 - [DEC] Round-3 fixes and A/B audit artifacts integrated in commit H; final release zip must be built from the frozen final commit after fresh final review at H and review append I, with metadata in external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; no in-repo checksum file relied on (stale file deleted). No push/Ledgerly edits.
 
 **Status:** ✅ Round-3 fixes and A/B audit artifacts integrated as commit H (this commit; SHA in report/git log); next step fresh final kit re-review at H, append review as I, build final release zip from I committed tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`, freeze at I, then further external fresh-context rating; no push.
+
+---
+
+## 2026-12-23 — Final review append and frozen-tree archive wording
+
+**Objective:** Incorporate the appended final re-review R3-01..R3-03 wording fixes so the current tree truthfully reflects the committed final review append and final release archive architecture, without altering raw reports, review appends, live-ab artifacts, or Ledgerly.
+
+**Actions:**
+- Read the appended final re-review at H `571f569` in `evidence/kit-review-fresh.md`; left the appended review and raw reports unedited.
+- R3-01: replaced residual A/B `summary-only` and “round-3 remediation being corrected/in progress” wording in `pages/skills-pipeline.html` (rendered + hidden source), `memory-bank/projectbrief.md`, `memory-bank/activeContext.md`, `RATING.md`, `RATING-EVIDENCE.md`, `README.md`, `README.payload.md`, `HANDOVER.md`, `plan.md`, `tickets.md`, `risks.md`, `verification.md`, `evidence/live/summary.md`, `evidence/e2e/ledgerly-summary.md` with current preserved-artifact status under `evidence/live/artifacts/` (194 files, `MANIFEST.md` with sha256, secret scan clean; limits recorded) and corrected stale docs in this tree.
+- R3-02: removed self-refuting future/pending references (`pending I`, `review append I`, `fresh final review at H`, `final zip pending`, `sidecar absent`, etc.) from current docs/plan/evidence; current wording states the final review append is committed in this frozen tree, the final release archive is built from this frozen commit tree, SHA-256/size/entries/integrity/parity are in external sidecar `D:/Github/skills-2026-12-23.zip.sha256` outside the archive, and the next step is a new external fresh-context rating.
+- R3-03: extended `scripts/verify.py` stale-claim detection for `summary-only`, round-3 remediation-in-progress/being-fixed, and pending final-review/commit-I/final-zip wording; tightened historical scope; expanded current-state scan to plan/tickets/risks/verification and current evidence docs; added 10 R3 negative probes and 5 allowed current/historical probes.
+- Updated `evidence/zip-2026-12-23.md`, `evidence/rater/metadata-2026-12-23-rerating.md`, `evidence/kit-polish-2026-12-23.md`, verification rows/sections, this SESSION entry and `memory-bank/logs/2026-12-23.md`; no stale in-repo checksum file relied on.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **321 passed, 0 failed** (exit 0); `verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS** (exit 0); `eval_skills.py --static` -> **66/66**; `--outcome` -> **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> **94 passed, 0 failed**; `bash -n` wrappers -> OK; `python -m py_compile` changed scripts -> OK; caches removed.
+
+**Decisions:**
+- [DEC] Current recorded rating remains external **86.5/100 (B)** at `4253dd7`; prior 84.0/B (`f95dfe4`) and 85/B (`25a8f63`) historical; no Grade A/new score claim.
+- [DEC] Final review append is committed in this frozen tree; final release archive is built from this frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next step is a new external fresh-context rating. No in-repo checksum file relied on.
+
+**Status:** ✅ Final review append and R3-01..R3-03 wording fixes are in this frozen tree; final release archive built from this frozen commit tree with external sidecar metadata; next step is a new external fresh-context rating; no push or Ledgerly edits.

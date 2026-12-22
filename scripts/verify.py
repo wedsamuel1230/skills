@@ -1478,8 +1478,8 @@ def live_claim_problems(text: str) -> List[str]:
 
 
 CURRENT_HISTORICAL_RE = re.compile(
-    r"\b(?:historical|history|previously|earlier|prior|superseded|old|formerly)\b"
-    r"|\b(?:at|in)\s+(?:this|that)\s+snapshot\b|2026-12-22",
+    r"\b(?:historical|history|previously|earlier|formerly|superseded)\b"
+    r"|\b(?:at|in)\s+(?:this|that|the)\s+(?:snapshot|time)\b",
     re.IGNORECASE,
 )
 CURRENT_STALE_CLAIM_RE = re.compile(
@@ -1495,8 +1495,30 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0)?)\b",
     re.IGNORECASE,
 )
+CURRENT_SELF_REFUTING_RE = re.compile(
+    r"\bsummary[- ]only\b"
+    r"|\b(?:round-3|remediation|stale\s+current-state\s+docs|current-state\s+docs)\b"
+    r"[^\n]{0,120}\b(?:in\s+progress|ongoing|being\s+(?:fixed|corrected|completed|remediated))\b"
+    r"|\b(?:in\s+progress|ongoing|being\s+(?:fixed|corrected|completed|remediated))\b"
+    r"[^\n]{0,120}\b(?:round-3|remediation|stale\s+current-state\s+docs)\b"
+    r"|\bround-3\b[^\n]{0,120}(?:修正|進行中|修正中)"
+    r"|\b(?:pending|awaiting|after|before)\b[^\n]{0,120}"
+    r"\b(?:fresh\s+final|new\s+final|final)\s+(?:kit\s+)?(?:re-?review|review)\b"
+    r"|\b(?:fresh\s+final|new\s+final)\s+(?:kit\s+)?(?:re-?review|review)\b"
+    r"|\b(?:pending|awaiting|after|before)\b[^\n]{0,120}\b(?:review\s+append|commit\s+I)\b"
+    r"|\b(?:review\s+append|commit)\s+I\b|\bpending\s+I\b"
+    r"|\b(?:after|before)\s+commit\s+H\b|\bcommit\s+H\s+re-?review\b"
+    r"|\b(?:pending|awaiting|will\s+be\s+built|not\s+yet\s+built|not\s+built)\b"
+    r"[^\n]{0,120}\b(?:final\s+)?(?:release\s+)?zip\b"
+    r"|\b(?:final\s+)?(?:release\s+)?zip\b[^\n]{0,120}"
+    r"\b(?:pending|awaiting|will\s+be\s+built|not\s+yet\s+built|not\s+built)\b"
+    r"|\bsidecar\b[^\n]{0,60}\babsent\b"
+    r"|\b(?:final\s+review\s+append|review\s+append)\b[^\n]{0,60}"
+    r"\b(?:is\s+)?(?:pending|not\s+committed)\b",
+    re.IGNORECASE,
+)
 CURRENT_ALLOWED_SCOPE_RE = re.compile(
-    r"\b(?:multi-model|further|future|additional|beyond|round-3|kit-closure|sidecar|final\s+commit)\b",
+    r"\b(?:multi-model|further|future|additional|beyond)\b",
     re.IGNORECASE,
 )
 
@@ -1509,6 +1531,9 @@ def stale_current_claim_problems(text: str) -> List[str]:
             if not segment.strip():
                 continue
             if CURRENT_HISTORICAL_RE.search(segment):
+                continue
+            if CURRENT_SELF_REFUTING_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_ALLOWED_SCOPE_RE.search(segment):
                 continue
@@ -3558,6 +3583,14 @@ def check_docs(c: Checker) -> None:
         "memory-bank/master-plan.md",
         "memory-bank/techContext.md",
         "memory-bank/activeContext.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-rerating.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/summary.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/e2e/ledgerly-summary.md",
     )
     current_stale_hits: List[str] = []
     for rel in current_state_docs:
@@ -3607,6 +3640,35 @@ def check_docs(c: Checker) -> None:
         not any(bool(stale_current_claim_problems(probe)) for probe in allowed_current_probes),
         "allowed historical, new-rating and round-3/sidecar wording is not flagged",
         f"allowed={[bool(stale_current_claim_problems(probe)) for probe in allowed_current_probes]}",
+    )
+    r3_negative_probes = (
+        "A/B 為 summary-only／0.0 pp lift ceiling，stale current-state docs 正由 round-3 remediation 修正。",
+        "**Round-3 remediation is in progress** after the 86.5/B report.",
+        "A/B/harness artifacts remain summary-only at the current state.",
+        "The final build is pending fresh final review at H and review append commit I.",
+        "The final release zip will be built after fresh final review at H and review append I.",
+        "Fresh final re-review is pending; sidecar absent.",
+        "Final review append is pending after commit H.",
+        "The final zip is pending review append I.",
+        "Pending I: build the final archive.",
+        "Commit H re-review completed.",
+    )
+    r3_allowed_probes = (
+        "A/B/harness raw artifacts are preserved under evidence/live/artifacts/ (194 files, manifest/sha256, secret scan; limits recorded).",
+        "Stale current-state docs were corrected in the current tree; the final review append is committed.",
+        "The final release archive is built from this frozen commit tree; checksum/size/integrity/parity are in external sidecar D:/Github/skills-2026-12-23.zip.sha256; next step is a new external fresh-context rating.",
+        "Historical record: round-3 remediation was in progress and A/B artifacts were summary-only at that earlier snapshot.",
+        "Round-3 fixes are integrated and stale current-state docs are corrected in this frozen tree.",
+    )
+    c.check(
+        all(bool(stale_current_claim_problems(probe)) for probe in r3_negative_probes),
+        "stale-claim fixtures flag summary-only and pending final-review/commit-I wording",
+        f"probes={[bool(stale_current_claim_problems(probe)) for probe in r3_negative_probes]}",
+    )
+    c.check(
+        not any(bool(stale_current_claim_problems(probe)) for probe in r3_allowed_probes),
+        "current preserved-artifacts/frozen-archive wording is not flagged",
+        f"allowed={[bool(stale_current_claim_problems(probe)) for probe in r3_allowed_probes]}",
     )
     negative_probes = (
         "The live paid 3-trial eval is parked and was not performed.",

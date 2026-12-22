@@ -28,7 +28,7 @@ This table records the state when the polish pass finished. Later closure and R2
 | `scripts/verify.py` | 3,702 lines / 137,007 B (includes R2 eval-reference check) |
 | `install.py` | 600 lines / 21,803 B |
 
-## Current actual metrics (at round-3 integration commit H, 2026-12-23)
+## Historical metrics at round-3 integration commit H (pre-final-review, 2026-12-23)
 
 | File | Current actual |
 |---|---|
@@ -38,6 +38,18 @@ This table records the state when the polish pass finished. Later closure and R2
 | `memory-bank/SESSION.md` | 352 lines / 50,022 B; **17 entries** (<20 threshold; no archive) |
 | `memory-bank/archive/sessions-2026.md` | absent (threshold not reached) |
 | `scripts/verify.py` | 3,816 lines / 142,554 B (includes R2 eval-reference and R3 stale-current/snapshot checks) |
+| `install.py` | 600 lines / 21,803 B |
+
+## Final frozen-tree metrics (after final review append/R3 wording fixes, 2026-12-23)
+
+| File | Final actual |
+|---|---|
+| `memory-bank/activeContext.md` | 32 lines / 4,025 B |
+| `HANDOVER.md` | 127 lines / 9,733 B |
+| `README.md` | 244 lines / 15,636 B |
+| `README.payload.md` | 62 lines / 5,114 B |
+| `memory-bank/SESSION.md` | 373 lines / 53,449 B; **18 entries** (<20 threshold; no archive) |
+| `scripts/verify.py` | 3,878 lines / 146,750 B (adds R3 summary-only/pending-final-review checks and probes) |
 | `install.py` | 600 lines / 21,803 B |
 
 ## Changes
@@ -50,7 +62,7 @@ This table records the state when the polish pass finished. Later closure and R2
 
 ## Memory-bank archive rule check
 
-`memory-bank-management` says archive only when `SESSION.md` has `>20` entries (`archive_sessions.py --threshold 20 --keep 10`). At polish pass the bank had 11 entries; final HEAD F had 16; after round-3 it has **17 entries** (still below 20), so archiving is not compliant/required and `memory-bank/archive/sessions-2026.md` was not created. `SESSION.md` entries are append-only.
+`memory-bank-management` says archive only when `SESSION.md` has `>20` entries (`archive_sessions.py --threshold 20 --keep 10`). At polish pass the bank had 11 entries; final HEAD F had 16; after the final review-append entry it has **18 entries** (still below 20), so archiving is not compliant/required and `memory-bank/archive/sessions-2026.md` was not created. `SESSION.md` entries are append-only.
 
 ## Checks run at polish pass (historical)
 
@@ -84,7 +96,7 @@ This table records the state when the polish pass finished. Later closure and R2
 
 ## Remaining notes / issues
 
-- `SESSION.md` is 352 lines / 50,022 B with 17 entries at commit H (<20), so archiving is not compliant/required by the skill threshold rule; rewriting entries would violate append-only continuity.
-- Round-3 follow-up: current external fresh-context re-rating **86.5/100 (B)** at `4253dd7` recorded (historical 84.0/B at `f95dfe4`, 85/B at `25a8f63`); stale current-state docs/snapshots fixed and current-state stale-claim checks added; A/B audit artifacts preserved under `evidence/live/artifacts/`. Round-3 fixes integrated in commit H; final release zip pending fresh final review at H and review append I, to be built from I committed tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; no old archive hash/size claimed current; no in-repo checksum file relied on (stale file retired); a further external fresh-context rating is pending.
+- `SESSION.md` is 373 lines / 53,449 B with 18 entries in the final frozen tree (<20), so archiving is not compliant/required by the skill threshold rule; rewriting entries would violate append-only continuity.
+- Final round-3 state: current external fresh-context re-rating **86.5/100 (B)** at `4253dd7` recorded (historical 84.0/B at `f95dfe4`, 85/B at `25a8f63`); stale current-state docs/snapshots corrected and current-state stale-claim checks extended; A/B/harness raw artifacts preserved under `evidence/live/artifacts/` (194 files, manifest/sha256, secret scan clean; limits recorded); final review append committed in this frozen tree; final release archive built from this frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256` (outside archive; no old archive hash/size claimed current; no in-repo checksum relied on). Next step is a new external fresh-context rating.
 - Raw rater reports remain unedited: `evidence/rater/raw-report-2026-12-23.md` (sha256 `af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`, historical) and `evidence/rater/raw-report-2026-12-23-rerating.md` (sha256 `ec9f0974cb18e2f6ee06e99d8b4638268f2a3d4ee08cc1ce5b4936da952e9688`, current).
 - No git commit or push performed in this remediation.
