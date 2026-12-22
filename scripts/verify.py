@@ -724,7 +724,12 @@ def check_payload(c: Checker, install_py: Path) -> None:
             "payload includes all templates and 10 commands",
         )
 
-        required_scripts = ("verify_feature.py", "verify-feature.sh", "validate_memory_bank.py")
+        required_scripts = (
+            "verify_feature.py",
+            "verify-feature.sh",
+            "find_python.sh",
+            "validate_memory_bank.py",
+        )
         optional_scripts = ("eval_skills.py", "eval-skills.sh", "new_verification_skill.py")
         scripts_ok = all((payload / "scripts" / name).is_file() for name in required_scripts)
         for name in optional_scripts:
@@ -736,9 +741,29 @@ def check_payload(c: Checker, install_py: Path) -> None:
             "missing from payload scripts",
         )
         c.check(
+            nonblank(payload / "scripts" / "find_python.sh"),
+            "payload includes the shared scripts/find_python.sh helper",
+        )
+        wrapper_sources = ["verify-feature.sh", "eval-skills.sh"]
+        if (ROOT / "evals" / "eval-behaviour.sh").is_file():
+            wrapper_sources.append("eval-behaviour.sh")
+        missing_wrappers = [
+            name for name in wrapper_sources if not nonblank(payload / "scripts" / name)
+        ]
+        c.check(
+            not missing_wrappers,
+            "payload includes verify-feature.sh, eval-skills.sh and eval-behaviour.sh wrappers",
+            ", ".join(missing_wrappers),
+        )
+        c.check(
             (payload / "scripts" / "eval_skills.py").is_file()
             and (payload / "scripts" / "eval-skills.sh").is_file(),
             "payload includes eval_skills.py and eval-skills.sh",
+        )
+        payload_readme = read_file(payload / "README.md")
+        c.check(
+            "verify-feature.sh" in payload_readme and "eval-skills.sh" in payload_readme,
+            "payload README documents the wrapper scripts",
         )
 
         eval_files = [path.name for path in (ROOT / "evals").iterdir() if path.is_file()]
@@ -793,6 +818,43 @@ def check_payload(c: Checker, install_py: Path) -> None:
             c.check(result.returncode == 0, "payload eval_skills.py --static passes", detail_of(result))
         else:
             c.bad("payload eval_skills.py --static passes", "eval_skills.py missing from payload")
+
+        bash = shutil.which("bash")
+        if bash:
+            wrapper_runner = payload / "scripts" / "verify-feature.sh"
+            if wrapper_runner.is_file():
+                result = run(
+                    [bash, "scripts/verify-feature.sh", "memory-bank/plans/demo"],
+                    cwd=payload,
+                    timeout=120,
+                )
+                c.check(
+                    result.returncode == 0,
+                    "payload verify-feature.sh wrapper runs the sample gate in the consumer dir",
+                    detail_of(result),
+                )
+            else:
+                c.bad(
+                    "payload verify-feature.sh wrapper runs the sample gate in the consumer dir",
+                    "verify-feature.sh missing",
+                )
+            eval_wrapper = payload / "scripts" / "eval-skills.sh"
+            if eval_wrapper.is_file():
+                result = run(
+                    [bash, "scripts/eval-skills.sh", "--static"],
+                    cwd=payload,
+                    timeout=180,
+                )
+                c.check(
+                    result.returncode == 0,
+                    "payload eval-skills.sh --static wrapper runs in the consumer dir",
+                    detail_of(result),
+                )
+            else:
+                c.bad(
+                    "payload eval-skills.sh --static wrapper runs in the consumer dir",
+                    "eval-skills.sh missing",
+                )
 
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)

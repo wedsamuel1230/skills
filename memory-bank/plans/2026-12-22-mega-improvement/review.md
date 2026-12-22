@@ -134,3 +134,64 @@ Standards findings:
 ## Final verdict
 
 **blocked** — fix F1–F6 (at minimum F1/F2 P1 defects before claiming cross-platform/no-clobber correctness), then complete the T10 closure artifacts (convergence, verification evidence, SESSION/logs, activeContext, fresh rating, release zip + `unzip -t`) and rerun the gates.
+
+## Re-review after fixes
+
+**Re-reviewed commit:** `54d2de159b827f96804e5b838ed46602cf5e3736` (parent `4ba6979b2356168f28edeb144f0bfadad831767a`)
+**Date:** 2026-12-23
+**Scope:** F1–F6 resolution plus regression checks. No code edited by reviewer.
+
+### Commands run and outputs
+
+| Command | Result |
+|---|---|
+| `python scripts/verify.py --check installer` | **37 passed, 0 failed** (exit 0; includes new `--commands` no-clobber/force checks) |
+| `python scripts/verify.py --check verification` | **38 passed, 0 failed** (exit 0; includes shared helper and Bash-4 syntax checks) |
+| `python scripts/verify.py --check ci` | **14 passed, 0 failed** (exit 0) |
+| `python scripts/verify.py --check supply-chain` | **18 passed, 0 failed** (exit 0) |
+| `python scripts/verify.py --check bundle` | **21 passed, 0 failed** (exit 0) |
+| `python scripts/verify.py --check context` | **10 passed, 0 failed** (exit 0) |
+| `python scripts/verify.py --check mechanisms` | **25 passed, 0 failed** (exit 0) |
+| `python scripts/verify.py --check docs` | **58 passed, 0 failed** (exit 0) |
+| `python scripts/verify.py --check closure` | **3 passed, 7 failed** (exit 1; expected pre-T10 closure state) |
+| `python scripts/verify.py` (default) | **226 passed, 18 failed** (exit 1; 7 closure + 11 pending feature gates, expected pre-T10) |
+| `python scripts/eval_skills.py --static` | **66/66 checks passed, 0 failed** (exit 0) |
+| `python scripts/eval_skills.py --outcome` | **7 passed, 0 failed, 0 pending** (exit 0) |
+| `python scripts/sync-skills.py --check` | exit 0: `OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); lockfile bodies and descriptions match` |
+| `python scripts/validate_memory_bank.py .` | **40 passed, 0 failed** (exit 0; includes `review.md`) |
+| `python scripts/verify_feature.py 2026-12-22-mega-improvement` | 11 pending, fail-closed, exit 1 (T10 expected) |
+| `bash -n` on `install.sh`, `scripts/find_python.sh`, `scripts/verify.sh`, `scripts/verify-feature.sh`, `scripts/eval-skills.sh`, `evals/eval-behaviour.sh` | all **OK** |
+| `python -m py_compile` on `install.py`, `scripts/verify.py`, `scripts/verify_feature.py`, `scripts/validate_memory_bank.py`, `scripts/eval_skills.py`, `scripts/sync-skills.py`, `scripts/new_verification_skill.py` | **OK** (exit 0) |
+| Bash-4 case-modification scan (`${x,,}`, `mapfile`, `readarray`, `declare -A`, `local -A`) over wrappers/helper | **none found** |
+| Helper introspection: source `scripts/find_python.sh`; `find_python` | succeeded, `PYTHON_CMD=(python3)`, exit 0 |
+
+### Quick per-finding tests
+
+- **F1:** explicit `install.py --commands ...` test: without `--force` return 0, existing `pipeline.md` preserved, `skip existing` count 1; with `--force` return 0, file replaced with repository command content. Full no-clobber/force regression pair is now in `verify.py` (installer 37/0).
+- **F2:** wrapper smoke: `bash install.sh --target omp --dry-run` exit 0; `bash scripts/verify.sh --check docs` exit 0 (`58 passed`); `bash scripts/verify-feature.sh 2026-12-22-mega-improvement` exit 1 (`F1 pending` fail-closed); `bash scripts/eval-skills.sh --static` exit 0 (`66/66`). No Bash 4-only expansions remain; actual Bash 3.2 runtime was not available on this host, so this is syntax/inspection verified plus bash -n.
+- **F3:** shared `scripts/find_python.sh` is sourced by `install.sh`, `scripts/verify.sh`, `scripts/verify-feature.sh` and `scripts/eval-skills.sh`; it contains WindowsApps Store-alias skip, `PYLAUNCHER_ALLOW_INSTALL=0`, `PIP_NO_INPUT=1`, bounded timeout loop (`kill`/`wait`/`sleep`), and `uv run --no-project python` fallback. Verification checks pass (38/0).
+- **F4:** `memory-bank/projectbrief.md` and `master-plan.md` now reflect 17 bundled skills, Windows/macOS/Linux, stdlib Python >=3.9, copy-only/no `uv` requirement, and current T10 pending state; stale `18 skills` / bash-only / `uv` dependency statements are gone.
+- **F5:** `RATING.md:21` now reads `The spread is 8 points (76 - 68).`; arithmetic matches 68–76.
+- **F6:** direct generator test: `demo "quoted` exits 0; description is a JSON double-quoted scalar (escaped quote, decodes to value containing `demo "quoted`). `A\nB` exits 2 with control-character error and creates no `SKILL.md` in a fresh temp root. `--outcome` now has 7 cases including `new-verification-skill-quoted-app` and `new-verification-skill-newline-app` (7/0/0); results file updated to 7.
+
+### Per-finding status
+
+| ID | Status | Evidence |
+|---|---|---|
+| F1 | **closed** | `install.py` now uses `copy_command_file` for `--commands`; preserves existing files without `--force` and replaces with `--force`; installer checks pass 37/0. |
+| F2 | **closed** | Bash-4 `${path,,}` removed; wrappers source Bash-3.2-safe `scripts/find_python.sh`; bash -n and wrapper smoke pass. Actual Bash 3.2 not installed locally, but no Bash-4-only constructs remain in wrappers/helper. |
+| F3 | **closed** | Shared helper implements Store skip, env guards, timeout, and `uv` fallback; all four wrappers source it; verification 38/0. |
+| F4 | **closed** | `projectbrief.md` / `master-plan.md` refreshed to current 17-skill stdlib cross-platform state and T10 pending list. |
+| F5 | **closed** | `RATING.md` spread corrected to `8 points (76 - 68)`. |
+| F6 | **closed** | Generator JSON-encodes YAML description and rejects control/newline app names; outcome coverage expanded to 7 cases and passes 7/0/0; direct tests confirm. |
+
+### New finding from regression testing
+
+**F7 (P1) — Payload omits shared `scripts/find_python.sh`, breaking payload compatibility wrappers.**
+- **Files/lines:** `install.py:47-54` (`PAYLOAD_SCRIPTS` excludes `find_python.sh`), `scripts/verify-feature.sh:6-8` and `scripts/eval-skills.sh:5-6` (source `find_python.sh`), `scripts/verify.py:727-735` (payload check does not require the helper or execute payload wrappers).
+- **Reproduction:** fresh `install.py --target omp --payload <temp>/consumer payload --home <temp>/home` exits 0, copies `eval-skills.sh`, `verify-feature.sh`, etc., but no `scripts/find_python.sh` (`finder present? False`). Running payload `scripts/verify-feature.sh 2026-12-22-mega-improvement` exits 1 with `error: missing .../scripts/find_python.sh`; payload `scripts/eval-skills.sh` exits 127 with `line 6: .../scripts/find_python.sh: No such file or directory`. `evals/eval-behaviour.sh` also delegates to `eval-skills.sh` and is affected.
+- **Fix:** add `"find_python.sh"` to `PAYLOAD_SCRIPTS`, require it in `verify.py` payload checks, and execute at least one payload wrapper in the payload-consumer regression test (or copy helper from a shared list).
+
+### Updated verdict
+
+**blocked** — F1–F6 are closed and verified, but new regression **F7 (P1)** breaks shipped payload wrapper scripts; fix F7 and add payload-wrapper regression coverage before claiming closure. T10 closure artifacts (convergence, verification evidence, SESSION/logs, activeContext, fresh rating, release zip + `unzip -t`, remote CI/push confirmation) remain expected pending work.

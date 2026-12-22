@@ -47,6 +47,7 @@ TARGET_CHOICES: Tuple[str, ...] = TARGETS + ("all",)
 PAYLOAD_SCRIPTS: Tuple[str, ...] = (
     "verify_feature.py",
     "verify-feature.sh",
+    "find_python.sh",
     "validate_memory_bank.py",
     "eval_skills.py",
     "eval-skills.sh",
