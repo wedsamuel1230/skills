@@ -163,6 +163,7 @@ TEMPLATE_HEADER_RE = re.compile(
     r"^\*\*Feature:\*\*\s*<(?:name|feature)>|^\*\*Date:\*\*\s*YYYY-MM-DD",
     re.MULTILINE,
 )
+BASH4_CASEMOD_RE = re.compile(r"\$\{[^}]*[,^][,^]?\}")
 LADDER_RE = re.compile(
     r"architecture\s*(?:->|\u2192|to|,)\s*types\s*(?:->|\u2192|to|,)\s*"
     r"lint\s*(?:->|\u2192|to|,)\s*test\s*(?:->|\u2192|to|,)\s*docs",
@@ -425,13 +426,27 @@ def check_installer(c: Checker) -> None:
     )
 
     sh_text = read_file(install_sh)
-    sh_ok = all(
-        token in sh_text.lower()
-        for token in ("install.py", "pylauncher_allow_install=0", "version_info", "windowsapps")
-    ) and all(token in sh_text for token in ("python3", "python", "py", _UV)) and "exec" in sh_text
+    helper_text = read_file(SCRIPTS / "find_python.sh")
+    probe_text = sh_text + helper_text
+    sh_ok = (
+        "find_python.sh" in sh_text
+        and "find_python" in sh_text
+        and "install.py" in sh_text
+        and "exec" in sh_text
+        and all(
+            token in probe_text.lower()
+            for token in (
+                "pylauncher_allow_install=0",
+                "pip_no_input=1",
+                "version_info",
+                "windowsapps",
+            )
+        )
+        and all(token in helper_text for token in ("python3", "python", "py", _UV))
+    )
     c.check(
         sh_ok,
-        "install.sh probes runtime by execution, skips Store aliases and delegates to install.py",
+        "install.sh sources the shared runtime probe, skips Store aliases and delegates to install.py",
     )
 
     ps_text = read_file(install_ps1)
@@ -552,6 +567,47 @@ def check_installer(c: Checker) -> None:
         c.check(
             md_count(extra) == 10,
             "installer --commands copies 10 commands to a spaced directory",
+            detail_of(result),
+        )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        cmd_dir = base / "existing commands"
+        cmd_dir.mkdir()
+        sentinel = cmd_dir / "pipeline.md"
+        sentinel.write_bytes(b"CUSTOM COMMAND\n")
+        home = base / "home"
+        result = run(
+            [sys.executable, install_py, "--target", "omp", "--home", home, "--commands", cmd_dir]
+        )
+        preserved = (
+            result.returncode == 0
+            and sentinel.read_text(encoding="utf-8").strip() == "CUSTOM COMMAND"
+            and "skip existing" in result.stdout
+        )
+        c.check(
+            preserved,
+            "install.py --commands preserves existing files without --force",
+            detail_of(result),
+        )
+        result = run(
+            [
+                sys.executable,
+                install_py,
+                "--target",
+                "omp",
+                "--home",
+                home,
+                "--commands",
+                cmd_dir,
+                "--force",
+            ]
+        )
+        source_cmd = read_file(ROOT / ".opencode" / "commands" / "pipeline.md")
+        c.check(
+            result.returncode == 0
+            and sentinel.read_text(encoding="utf-8") == source_cmd,
+            "install.py --commands --force replaces existing files",
             detail_of(result),
         )
 
@@ -1062,10 +1118,79 @@ def check_verification(c: Checker) -> None:
     bash = shutil.which("bash")
     verify_sh = SCRIPTS / "verify.sh"
     verify_feature_sh = SCRIPTS / "verify-feature.sh"
+    helper_sh = SCRIPTS / "find_python.sh"
+    helper_text = read_file(helper_sh)
     c.check(nonblank(verify_sh) and "verify.py" in read_file(verify_sh), "scripts/verify.sh exists and delegates to verify.py")
     c.check(
         nonblank(verify_feature_sh) and "verify_feature.py" in read_file(verify_feature_sh),
         "scripts/verify-feature.sh exists and delegates to verify_feature.py",
+    )
+
+    c.check(nonblank(helper_sh), "scripts/find_python.sh exists and is non-blank")
+    helper_tokens = (
+        "find_python",
+        "PYLAUNCHER_ALLOW_INSTALL=0",
+        "PIP_NO_INPUT=1",
+        "version_info",
+        "windowsapps",
+        "tr '[:upper:]' '[:lower:]'",
+        "kill",
+        "sleep",
+        "wait",
+        _UV + " run --no-project python",
+    )
+    order_tokens = (
+        "_probe_python_candidate python3",
+        "_probe_python_candidate python",
+        "_probe_python_candidate py -3",
+        "_probe_python_candidate " + _UV + " run --no-project python",
+    )
+    positions = [helper_text.find(token) for token in order_tokens]
+    helper_ok = (
+        all(token in helper_text for token in helper_tokens)
+        and all(position >= 0 for position in positions)
+        and positions == sorted(positions)
+    )
+    c.check(
+        helper_ok,
+        "shared Python probe executes version checks with Store skip, env guards, bounded timeout and uv fallback",
+        f"missing={[token for token in helper_tokens if token not in helper_text]} positions={positions}",
+    )
+
+    install_sh_text = read_file(ROOT / "install.sh")
+    verify_sh_text = read_file(verify_sh)
+    verify_feature_sh_text = read_file(verify_feature_sh)
+    sourcing_ok = (
+        "find_python.sh" in install_sh_text
+        and "find_python" in install_sh_text
+        and "print_python_guidance" in install_sh_text
+        and "find_python.sh" in verify_sh_text
+        and "find_python" in verify_sh_text
+        and 'dirname "$0"' in verify_sh_text
+        and "print_python_guidance" in verify_sh_text
+        and "find_python.sh" in verify_feature_sh_text
+        and "find_python" in verify_feature_sh_text
+        and 'dirname "$0"' in verify_feature_sh_text
+        and "print_python_guidance" in verify_feature_sh_text
+    )
+    c.check(
+        sourcing_ok,
+        "install.sh and wrappers source the shared find_python.sh helper",
+    )
+
+    casemod_files = (
+        "install.sh",
+        "scripts/verify.sh",
+        "scripts/verify-feature.sh",
+        "scripts/find_python.sh",
+    )
+    casemod_bad = [
+        rel for rel in casemod_files if BASH4_CASEMOD_RE.search(read_file(ROOT / rel))
+    ]
+    c.check(
+        not casemod_bad,
+        "Bash wrappers avoid Bash 4-only case-modification expansions",
+        ", ".join(casemod_bad),
     )
     if bash:
         result = run([bash, "-n", "scripts/verify.sh"])

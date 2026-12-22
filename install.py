@@ -227,6 +227,20 @@ def render_command_skill(cmd: Path, out: Path, force: bool, home: Path) -> None:
     print(f"  installed command skill {name}")
 
 
+def copy_command_file(src: Path, dst: Path, force: bool) -> bool:
+    """Copy one command file; preserve an existing destination unless force."""
+    if dst.exists() or dst.is_symlink():
+        if not force:
+            print(f"  skip existing {dst}")
+            return False
+        if dst.is_dir() and not dst.is_symlink():
+            raise InstallError(f"refusing to replace directory: {dst}")
+        dst.unlink()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+    return True
+
+
 def install_commands(
     target: str,
     dest: Optional[str],
@@ -240,18 +254,8 @@ def install_commands(
 
     if target in ("omp", "claude"):
         for cmd in command_files():
-            dst = out / cmd.name
-            if dst.exists() or dst.is_symlink():
-                if not force:
-                    print(f"  skip existing {dst}")
-                    continue
-                if dst.is_dir() and not dst.is_symlink():
-                    safe_remove(dst, out, home_base(home))
-                else:
-                    dst.unlink()
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(cmd, dst)
-            print(f"  installed command {cmd.name}")
+            if copy_command_file(cmd, out / cmd.name, force):
+                print(f"  installed command {cmd.name}")
     elif target in ("codex", "antigravity", "project"):
         for cmd in command_files():
             render_command_skill(cmd, out, force, home_base(home))
@@ -262,17 +266,8 @@ def install_commands(
         raw = skills_root(target, dest, cwd, home).parent / "commands"
         raw.mkdir(parents=True, exist_ok=True)
         for cmd in command_files():
-            dst = raw / cmd.name
-            if dst.exists() or dst.is_symlink():
-                if not force:
-                    print(f"  skip existing {dst}")
-                    continue
-                if dst.is_dir() and not dst.is_symlink():
-                    safe_remove(dst, raw, home_base(home))
-                else:
-                    dst.unlink()
-            shutil.copy2(cmd, dst)
-            print(f"  installed command {cmd.name}")
+            if copy_command_file(cmd, raw / cmd.name, force):
+                print(f"  installed command {cmd.name}")
 
 
 def install_target(
@@ -548,7 +543,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             else:
                 cmd_dir.mkdir(parents=True, exist_ok=True)
                 for cmd in command_files():
-                    shutil.copy2(cmd, cmd_dir / cmd.name)
+                    if copy_command_file(cmd, cmd_dir / cmd.name, bool(args.force)):
+                        print(f"  installed command {cmd.name}")
                 print(f"  installed commands in {cmd_dir}")
 
         if args.payload:

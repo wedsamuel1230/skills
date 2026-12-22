@@ -42,6 +42,24 @@
       "fixture": "generate_verification_skill_missing_app",
       "requires": ["scripts/new_verification_skill.py"],
       "expected": {"exit": "nonzero"}
+    },
+    {
+      "id": "new-verification-skill-quoted-app",
+      "description": "new_verification_skill.py accepts an app name with an embedded double quote, generates the quoted SKILL.md, and emits a valid JSON/YAML double-quoted description scalar containing the exact app name.",
+      "fixture": "generate_verification_skill_quoted_app",
+      "requires": ["scripts/new_verification_skill.py", "templates/verify-app.md"],
+      "expected": {
+        "exit": "zero",
+        "artifact": ".agents/skills/verify-demo-quoted/SKILL.md",
+        "description_contains": "demo \"quoted"
+      }
+    },
+    {
+      "id": "new-verification-skill-newline-app",
+      "description": "new_verification_skill.py rejects an app name containing a newline with a non-zero exit and creates no SKILL.md output file.",
+      "fixture": "generate_verification_skill_newline_app",
+      "requires": ["scripts/new_verification_skill.py"],
+      "expected": {"exit": "nonzero", "no_skill_files": true}
     }
   ]
 }

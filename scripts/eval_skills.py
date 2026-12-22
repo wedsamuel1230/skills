@@ -37,6 +37,8 @@ SUPPORTED_FIXTURES = {
     "verify_feature_missing_gate",
     "generate_verification_skill",
     "generate_verification_skill_missing_app",
+    "generate_verification_skill_quoted_app",
+    "generate_verification_skill_newline_app",
 }
 BOUNDARY_RE = re.compile(r"\bdo not use for\b", re.IGNORECASE)
 CANTONESE_RE = re.compile(r"(\u5ee3\u6771\u8a71|Cantonese)\s*[:\uff1a]")
@@ -464,8 +466,20 @@ def static_checks(root: Path = ROOT) -> int:
                 expected = case.get("expected")
                 if not isinstance(expected, dict):
                     problems.append(f"{label}: missing expected object")
-                elif expected.get("exit") not in {"zero", "nonzero"}:
-                    problems.append(f"{label}: expected.exit must be zero or nonzero")
+                else:
+                    if expected.get("exit") not in {"zero", "nonzero"}:
+                        problems.append(f"{label}: expected.exit must be zero or nonzero")
+                    for text_key in ("artifact", "description_contains"):
+                        if text_key in expected and not isinstance(expected[text_key], str):
+                            problems.append(f"{label}: expected.{text_key} must be a string")
+                    for list_key in ("sections", "patterns"):
+                        if list_key in expected and (
+                            not isinstance(expected[list_key], list)
+                            or not all(isinstance(v, str) and v for v in expected[list_key])
+                        ):
+                            problems.append(f"{label}: expected.{list_key} must be a list of strings")
+                    if "no_skill_files" in expected and not isinstance(expected["no_skill_files"], bool):
+                        problems.append(f"{label}: expected.no_skill_files must be a boolean")
                 requires = case.get("requires", [])
                 if requires is not None and (
                     not isinstance(requires, list)
@@ -662,6 +676,82 @@ def execute_outcome_case(case: dict, root: Path, tmp_root: Path) -> tuple[str, l
             problems.append("expected non-zero exit for missing app name, got 0")
         if expected["exit"] == "zero" and proc.returncode != 0:
             problems.append(f"expected exit 0, got {proc.returncode}")
+        if problems:
+            tail = output_tail(proc)
+            if tail:
+                problems.append(f"output: {tail}")
+            return "fail", problems
+        return "pass", []
+
+    if fixture == "generate_verification_skill_quoted_app":
+        copy_scripts(sandbox, root)
+        script = sandbox / "scripts" / "new_verification_skill.py"
+        app = 'demo "quoted'
+        try:
+            proc = run_command([sys.executable, str(script), app], sandbox)
+        except Exception as exc:  # noqa: BLE001
+            return "fail", [f"runner error: {exc}"]
+        problems = []
+        if expected["exit"] == "zero" and proc.returncode != 0:
+            problems.append(f"expected exit 0, got {proc.returncode}")
+        if expected["exit"] == "nonzero" and proc.returncode == 0:
+            problems.append("expected non-zero exit, got 0")
+        if expected["exit"] == "zero":
+            artifact_name = expected.get(
+                "artifact", ".agents/skills/verify-demo-quoted/SKILL.md"
+            )
+            artifact = find_artifact(sandbox, artifact_name)
+            if artifact is None:
+                problems.append(f"missing artifact {artifact_name}")
+            else:
+                try:
+                    desc_lines = [
+                        line
+                        for line in frontmatter_lines(artifact)
+                        if line.startswith("description:")
+                    ]
+                    if not desc_lines:
+                        raise ValueError("missing description line")
+                    raw = desc_lines[0][len("description:"):].strip()
+                    if not re.fullmatch(r'"(?:[^"\\]|\\.)*"', raw):
+                        raise ValueError(
+                            "description is not a single double-quoted YAML scalar"
+                        )
+                    decoded = json.loads(raw)
+                    needle = expected.get("description_contains", app)
+                    if not isinstance(decoded, str) or needle not in decoded:
+                        raise ValueError(
+                            f"description does not contain {needle!r}"
+                        )
+                except Exception as exc:  # noqa: BLE001
+                    problems.append(f"invalid generated description: {exc}")
+        if problems:
+            tail = output_tail(proc)
+            if tail:
+                problems.append(f"output: {tail}")
+            return "fail", problems
+        return "pass", []
+
+    if fixture == "generate_verification_skill_newline_app":
+        copy_scripts(sandbox, root)
+        script = sandbox / "scripts" / "new_verification_skill.py"
+        app = "A\nB"
+        try:
+            proc = run_command([sys.executable, str(script), app], sandbox, timeout=30)
+        except Exception as exc:  # noqa: BLE001
+            return "fail", [f"runner error: {exc}"]
+        problems = []
+        if expected["exit"] == "nonzero" and proc.returncode == 0:
+            problems.append("expected non-zero exit for newline app name, got 0")
+        if expected["exit"] == "zero" and proc.returncode != 0:
+            problems.append(f"expected exit 0, got {proc.returncode}")
+        if expected.get("no_skill_files"):
+            created = sorted(
+                path.relative_to(sandbox).as_posix()
+                for path in sandbox.rglob("SKILL.md")
+            )
+            if created:
+                problems.append(f"unexpected SKILL.md created: {', '.join(created)}")
         if problems:
             tail = output_tail(proc)
             if tail:

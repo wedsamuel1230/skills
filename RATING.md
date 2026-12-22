@@ -18,7 +18,7 @@
 | F | behavioural evidence | 75 | F6/F12 were tautological; self-rating stale |
 | G | payload safety | 76 | Payload clobbered existing files; clone lost plans; evals routing-only |
 
-The spread is 7 points. The latest plain-agent score, **76 from agent G**, is the headline; earlier scores show which fix moved it.
+The spread is 8 points (76 - 68). The latest plain-agent score, **76 from agent G**, is the headline; earlier scores show which fix moved it.
 
 ## Latest criteria (PlainRateF = 75, agent F)
 

@@ -2,15 +2,16 @@
 
 ## Goal
 
-Ship a portable `skills` repo that lets another AI install the core engineering skill set and run one fixed pipeline: recover -> discover -> define -> plan -> build -> verify -> learn.
+Ship a portable `skills` repo that lets another AI install the core engineering skill set (17 bundled skills as of 2026-12-22) and run one fixed pipeline: recover -> discover -> define -> plan -> build -> verify -> learn.
 
 ## Constraints
 
-- Platform: omp, Claude Code, and project-local agents.
-- Languages: Markdown docs plus one bash install script.
-- Dependencies: `uv` for memory-bank scripts; no runtime service.
-- Repo is local first. A private remote needs a second confirmation.
-- Skill folders are snapshots. Do not edit upstream sources in place.
+- Platform: Windows, macOS and Linux; targets omp, Claude Code, Codex, AntiGravity and project-local agents.
+- Languages: Markdown docs plus Python >= 3.9 standard library (`install.py` and scripts); `install.sh` and `install.ps1` are thin wrappers.
+- Dependencies: no `uv`, network or `/tmp` requirement for local checks; no runtime service. Distribution is copy-only (no `npx`, no `skills.sh`, no auto-running skill scripts).
+- Repo is local first. A private remote needs a second confirmation; no push has been performed.
+- Skill bodies are upstream snapshots pinned in `sources.json`/`sources.lock.json`. Local frontmatter descriptions live in `overrides/descriptions.json`; do not edit skill bodies in place.
+- `writing-plans` is optional at `optional/writing-plans/`, not bundled or counted in the 17.
 
 ## Stakeholders
 
@@ -21,18 +22,25 @@ Optional context: `systemPatterns.md` and `techContext.md`. Read them when chang
 
 ## Definition of Done
 
-- [x] 18 core and dependency skill folders are present, each with `SKILL.md`.
-- [x] `install.sh` works for omp, Claude Code and project-local targets, including `--payload`.
-- [x] `PIPELINE.md` and both playbooks describe the full flow.
-- [x] Spec, tickets, plan and TDD card live under `memory-bank/plans/2026-11-30-skill-pipeline/`.
+- [x] 17 bundled skill folders are present, each with `SKILL.md` (16 from `mattpocock/skills` at the pinned SHA + `memory-bank-management` from `wedsamuel1230/hook`); `optional/writing-plans/` is outside the bundle.
+- [x] `install.py` works for omp, Claude Code, Codex, AntiGravity, project and all targets, including `--payload`, with `install.sh` and `install.ps1` wrappers and flags `--target`, `--dest`, `--commands`, `--payload`, `--dry-run`, `--force`, `--home`.
+- [x] `verify.py` is the single stdlib sensor; `verify_feature.py` fails closed; `validate_memory_bank.py` validates without `uv` or network.
+- [x] `PIPELINE.md`, `RULES.md`, slim `AGENTS.md` and both playbooks describe the full flow, including `/setup`, playbook-to-todo, fresh-context review against an exact commit, and the Learn ladder.
+- [x] Spec, tickets, plan, principles, risks, verification, discovery, research and TDD card live under `memory-bank/plans/2026-12-22-mega-improvement/`; older plan artifacts remain untouched.
 - [x] Memory bank validates and has a SESSION entry with `Verified` evidence.
-- [x] `RATING.md` carries the plain-agent rating with the structured pass as an appendix.
-- [x] Zip passes `unzip -t` and is handed to Wed.
-- [x] Review found no remaining blocker after the fixes.
+- [x] `RATING.md` carries the historical plain-agent rating (headline 76 from agent G; criteria table PlainRateF 75) with the structured pass as an appendix and the evidence pack.
+- [x] Provenance: full SHAs in `sources.json`, tree/body hashes in `sources.lock.json`, description overrides applied by sync, per-skill `LICENSE` files, `agents/openai.yaml` for all 17, reviewed sync PR workflow.
+- [x] Evals cover all 17 skills with positive, near-miss negative and Cantonese/mixed train/held-out cases; `--static` and `--outcome` run locally; `--live` is opt-in and parked.
+- [x] Mechanisms shipped: `RULES.md`, `GLOSSARY.md`, ADRs 0004-0008, `templates/verify-app.md` + `scripts/new_verification_skill.py`, Learn ladder and prune/staleness rules.
+- [x] Docs, `MANIFEST.md`, `NOTICE.md`, `HANDOVER.md`, payload README and the explainer page aligned to 2026-12-22 / 17 skills.
+- [ ] Fresh plain-agent rating after the 2026-12-22 mega-improvement (pending T10; no new score claimed).
+- [ ] Rebuilt release zip with `unzip -t` integrity evidence (pending T10 closure).
+- [ ] Live paid 3-trial eval run and live Codex/AntiGravity runtime checks (parked, owner Wed).
+- [ ] Private remote/push only after Wed's confirmation (not performed).
 
 ---
 ## Lessons Learned
 <!-- Append lessons here with format: [P0][LESSON] Description -->
 
 ---
-*Created: 2026-11-30 | Last Updated: 2026-11-30*
+*Created: 2026-11-30 | Last Updated: 2026-12-22*
