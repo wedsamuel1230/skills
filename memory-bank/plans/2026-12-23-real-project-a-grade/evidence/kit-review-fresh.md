@@ -153,3 +153,44 @@ All commands were run from `D:/Github/skills` unless stated; Python commands use
 ### Updated verdict
 
 **blocked** for external rating pending F-01/F-04 closure. F-02, F-03, F-05, F-06 and F-07 are resolved and independently verified; the code, installer/payload, verification sensor, fixtures, fake-runner mechanics, live results artifact and Ledgerly E2E pack all pass and show no regression. The remaining blockers are narrow documentation/verification gaps: stale live-eval claims in `README.payload.md` and `pages/skills-pipeline.html` (N-01) and the live-claim check that omits/misses them (N-02). Fix those (and the Low stale status/next-step lines N-03), re-run `scripts/verify.py` and related gates, and the tree should be ready for the fresh external rating; I did not run live/paid calls or the external rating.
+
+## Final re-review after N-01 remediation
+
+- **Re-reviewed exact HEAD:** `cd008aa9b3b0027fefd870d317e8a3f88b96a045` (`docs: record kit review N-01 remediation`), including fix commit `6a8064acf8cd785625d042db8362c7fbc7a8c2f2` (`fix: clear remaining live-eval doc claims`) and docs follow-up `cd008aa`. Prior appended re-review was preserved verbatim (`sha256 b7c1c14a99ec80d154581040678e4d6df7c89bf41fb8ea98fe526d5fb8be23c0` before this append).
+- **Date:** 2026-12-23. **Reviewer:** same fresh-context reviewer; read-only except this appended section; no commit/push, no paid calls, no production/docs/Ledgerly edits.
+- **Cleanliness:** `git status --porcelain --ignored` empty and no `__pycache__`/`.pyc` on disk before this append. Ledgerly HEAD `43c208c8f0e1a600855480df851127c756bf5d07`, clean, no caches; `evidence/e2e/` untouched by `f686e4b..HEAD`.
+
+### Commands run and outputs
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `git rev-parse HEAD` / `git status --porcelain --ignored` | `cd008aa9b3b0027fefd870d317e8a3f88b96a045`; clean; diff `f686e4b..HEAD` = 13 files (fix `6a8064a` + docs `cd008aa`) | 0 |
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` | **312 passed, 0 failed** (docs +1 new payload/page check; evals + F1-F11 gates) | 0 |
+| `python scripts/verify_feature.py 2026-12-22-mega-improvement` | `F1`-`F11` **PASS** | 0 |
+| `python scripts/eval_skills.py --static` | **66/66** | 0 |
+| `python scripts/eval_skills.py --outcome` | **7 passed, 0 failed, 0 pending** | 0 |
+| `python scripts/sync-skills.py --check` | **OK** 17 bundled skills, 2 sources, 17 overrides, 0 pending pins | 0 |
+| `python scripts/validate_memory_bank.py .` | **80 passed, 0 failed** | 0 |
+| Old re-review tree `f686e4b` + current `scripts/verify.py`, `--check docs` | **67 passed, 1 failed** — `payload README and explainer page live trigger eval claims ...` lists `README.payload.md:59,62` and `pages/skills-pipeline.html:1050,1185,1189,...`; red-before reproduced | 1 |
+| Current docs live-claim scan (15 current root/page/bank/plan docs via `live_claim_problems`) | **0 stale hits**; `README.payload.md:59` now "opt-in paid 3-trial runner; bounded 2026-12-23 run recorded"; `:62` records completed 68/68, 204/204, 17 skills 1.00 and leaves only A/B, Codex/AntiGravity, remote CI/push, external rating/zip parked; page rendered lines 1050/1185/1189/1432/1436 and hidden textarea line 1352 all record the completed run and no longer say "仍 parked" for it | 0 |
+| Current-state stale wording grep (`no commit yet`, `kit fresh review is next`, `parked by default`, `not performed in this increment`, live eval `仍 parked`) across root/page/evals/README.payload/bank/current-plan docs | **no hits**; plan §13 now notes trigger eval approved/run, task A/B/further paid approval parked; risks R6/R12/R13/R15, tickets T07/T08, verification checklist, activeContext, SESSION, kit-fixes/runtime evidence updated | 0 |
+| Review-target/freeze pointers | `activeContext.md:13,20`, `SESSION.md` 6a8064a entry, `tickets.md:166`, `verification.md:6,7,100`, `risks.md:18,38`, `plan.md` status/§15 accurately record review at `e23a5f1`, fixes `f57e8d5`/`f686e4b`, re-review at `f686e4b` blocked N-01..N-03, remediation `6a8064a`; no Grade A, new score or rebuilt-zip claim (RATING 85/B at `25a8f63` remains historical; zip `skills-2026-12-22.zip` unchanged; external rater raw report not yet created) | 0 |
+
+### Per-finding status
+
+| Finding | Status | Evidence |
+|---|---|---|
+| N-01 residual stale live-eval claims in payload README and explainer page | **Resolved** | `README.payload.md:59,62` and `pages/skills-pipeline.html` rendered + hidden textarea now record the completed 2026-12-23 single-model trigger eval and leave only the genuinely unrun items parked; current docs scan 0 hits; old `f686e4b` tree still flags (red), current passes (green). |
+| N-02 detector gap | **Resolved** | `live_claim_problems()` now scans `README.payload.md` and `pages/skills-pipeline.html` (including hidden textarea), splits segments, catches semicolon/live-run/Chinese park phrasings, and four negative probes all flag; old tree+new verifier fails docs 67/1, current docs pass. |
+| N-03 stale post-commit/next-step status wording | **Resolved** | `tickets.md:154` no longer "no commit yet"; `verification.md:100`, `risks.md:18,38`, `activeContext.md`, `SESSION.md`, `plan.md` §13/§15 and `kit-fixes`/`runtime` evidence updated to commit SHAs (`f57e8d5`, `f686e4b`, `6a8064a`) and N-01..N-03 status; no stale current-state live/park claims remain. |
+| F-01..F-07 prior findings | **Resolved (no regression)** | F-02/F-03/F-05/F-06/F-07 remain verified from prior re-review; full sensor 312/0, gates 11/11, evals 66/66 and 7/0/0, sync OK, bank 80/0. |
+
+### Non-blocking observations (no action required for rating)
+
+- `scripts/verify.py` `live_claim_problems()` intentionally skips segments containing `2026-12-22`, `historical`, `earlier revision`, `recorded`, `completed`, `executed`, `was run`, `exit 0`, or `passed`, and is heuristic. No current stale claim exists, but future prose mixing a stale claim with a skip token could evade it; treat the check as a guard, not proof of prose honesty.
+- `verification.md:90` still phrases the frozen SHA as "to be recorded after fresh kit review and final commit"; reviews have occurred and the freeze is pending — harmless wording, can be refreshed on freeze.
+- The docs follow-up `cd008aa` records `6a8064a` as the fix SHA; since the final review/appended evidence is uncommitted here, commit this review append (and any freeze note) before snapshotting the external-rater tree. Freeze the resulting clean HEAD (current tree is `cd008aa` plus this appended report), not `6a8064a` alone.
+
+### Updated verdict
+
+**ready for external rating** — no open blockers found at `cd008aa9b3b0027fefd870d317e8a3f88b96a045` (plus this uncommitted final review append to be committed before freeze). N-01, N-02 and N-03 are resolved and independently verified; F-01..F-07 remain resolved; full kit gates/evals/sync/bank pass (312/0, 11/11, 66/66, 7/0/0, OK, 80/0), old-tree red checks reproduce, current docs contain no stale live-eval or false external-rating/zip claims, and no caches/strays exist. Parked items (task-level A/B, harness-level Ledgerly session, live Codex/AntiGravity, Bash 3.2/Docker/macOS, remote CI/push, human manual UI checks, external rating and release-zip rebuild) remain explicitly parked with no claims. No live/paid calls or external rating were run here; the historical 85/100 (B) at `25a8f63` is unchanged and no Grade A or new score is claimed.

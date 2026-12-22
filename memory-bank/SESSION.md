@@ -209,3 +209,23 @@
 **Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> 312 passed, 0 failed (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> 11 PASS (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> 66/66 checks passed, 0 failed; `--outcome` -> 7 passed, 0 failed, 0 pending; `PYTHONDONTWRITEBYTECODE=1 python scripts/sync-skills.py --check` -> OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); `PYTHONDONTWRITEBYTECODE=1 python scripts/validate_memory_bank.py .` -> 80 passed, 0 failed; `bash -n` wrappers -> OK; `python -m py_compile` changed scripts -> OK; caches removed.
 
 **Status:** ✅ FIX_SHA2 `6a8064acf8cd785625d042db8362c7fbc7a8c2f2` recorded; docs follow-up committed locally (no push); fresh re-review of `6a8064a` then external fresh rating/release zip are next; no Grade A/score claim.
+
+---
+
+## 2026-12-23 — Final kit re-review and freeze for external rating
+
+**Objective:** Record the reviewer's appended final re-review at `cd008aa9b3b0027fefd870d317e8a3f88b96a045` (`ready for external rating`) verbatim and freeze the clean kit tree for the external rater without rebuilding the release zip or changing the rating score.
+
+**Actions:**
+- Read the appended final re-review in `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/kit-review-fresh.md`: exact HEAD `cd008aa9b3b0027fefd870d317e8a3f88b96a045`, N-01/N-02/N-03 resolved, F-01..F-07 remain resolved, verdict **`ready for external rating`**. Left the reviewer's appended section verbatim.
+- Updated `verification.md` (header, R15/R16, fresh-context review section, external-rating line 90, checklist), `activeContext.md`, `tickets.md` T08, `risks.md`, `plan.md`, this SESSION entry and `logs/2026-12-23.md` to record the final re-review verdict and freeze state; noted the frozen commit SHA is recorded in the external rater prompt/report (a commit cannot contain its own SHA).
+- Committed the appended re-review and all freeze-documentation changes in one commit `docs: record final kit re-review and freeze for external rating` (local only; no push, no Ledgerly edits, no zip/rating rebuild).
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **312 passed, 0 failed** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS** (F1-F11, exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> **66/66 checks passed, 0 failed** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --outcome` -> **7 passed, 0 failed, 0 pending** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/sync-skills.py --check` -> OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s) (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/validate_memory_bank.py .` -> **80 passed, 0 failed** (exit 0); `bash -n` wrappers -> OK; `python -m py_compile` changed scripts -> OK; caches removed; `git status --short` clean after the freeze commit.
+
+**Decisions:**
+- [DEC] Freeze the clean commit containing this record and the reviewer's appended final re-review; do not create further commits until the external rating report is received.
+- [DEC] Do not rebuild the release zip, change the rating score, or claim Grade A before the external rater's raw report (prior 85/100 B at `25a8f63` remains historical).
+- [DEC] Preserve the reviewer's appended section verbatim; the freeze commit records its SHA only in the external rater prompt/report.
+
+**Status:** ✅ Kit frozen for external rating at the `docs: record final kit re-review and freeze for external rating` commit (SHA reported to the external rater and recorded in the rater prompt/report); working tree clean; final checks green; next action is the external fresh-context rating, then release zip/rating update only if thresholds are met; no Grade A/score claim, no push.
