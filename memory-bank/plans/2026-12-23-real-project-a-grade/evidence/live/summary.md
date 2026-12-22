@@ -1,5 +1,7 @@
 # Live trigger eval bundle (2026-12-23)
 
+> **Historical snapshot (2026-12-23):** this bundle records the bounded live trigger eval run at that time. Current kit state (external fresh-context re-rating 86.5/B at `4253dd7`, second-model subset, harness session, A/B null lift, Bash 3.2.57 proof, final-commit zip with sidecar checksum) is in `memory-bank/activeContext.md`, `RATING.md` and the current `evidence/` files (`bash32-2026-12-23.md`, `live/{harness,ab}-2026-12-23.md`, `live/results-live-copilot-gpt-4o-mini-2026-12-23.md`, `rater/raw-report-2026-12-23-rerating.md`).
+
 Full bounded live trigger eval completed by the `live-probe` worker in a temp copy of the kit working tree; raw results copied unedited from `evals/results-live-2026-12-23.md` into this folder (`results-live-2026-12-23.md`).
 
 - **Command:** `python scripts/eval_skills.py --live --model opencode-go/deepseek-v4.1-flash --trials 3`
@@ -18,5 +20,5 @@ Full bounded live trigger eval completed by the `live-probe` worker in a temp co
 ## Limits / not claimed
 
 - Single model (`deepseek-v4.1-flash`), 3 trials/case; not a multi-model ensemble and not the external fresh-context Grade A rating.
-- Task-level outcome A/B remains parked (no lift claim); harness-level Ledgerly skill session, Codex temp-home live skill load and AntiGravity runtime remain parked/unverified as recorded in `../runtime-2026-12-23.md` and T06.
+- At this snapshot time, task-level outcome A/B had not yet been recorded; it was subsequently recorded (12 runs, 6/6 vs 6/6, **0.0 pp lift** ceiling, no skill reads in kit runs, summary-only artifacts/limits — `../live/ab-2026-12-23.md`). The harness-level `skill://grilling` session was also subsequently recorded (`../live/harness-2026-12-23.md`); Codex temp-home live skill load and AntiGravity runtime remain parked/unverified as recorded in `../runtime-2026-12-23.md` and T06.
 - Results reflect the temp-copy working tree at run time; no held-out tuning or post-hoc case changes were done.

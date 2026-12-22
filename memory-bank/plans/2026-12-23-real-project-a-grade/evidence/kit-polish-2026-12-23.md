@@ -1,6 +1,6 @@
 # Kit polish evidence — 2026-12-23
 
-Scope at polish pass: kit repo only (`memory-bank/activeContext.md`, `HANDOVER.md`, `README.md`, `install.py`, `scripts/verify.py`); Ledgerly, rating score and git history untouched. The R2 follow-up below updated current metrics and corrected second-model aggregate/zip-source wording; raw rater report untouched.
+Scope at polish pass: kit repo only (`memory-bank/activeContext.md`, `HANDOVER.md`, `README.md`, `install.py`, `scripts/verify.py`); Ledgerly, rating score and git history untouched. R2/R3 follow-ups below updated current metrics, corrected second-model aggregate/zip architecture and added current-state stale-claim checks; raw rater reports untouched.
 
 ## Metrics at polish pass (historical snapshot)
 
@@ -16,9 +16,9 @@ This table records the state when the polish pass finished. Later closure and R2
 | `scripts/verify.py` | 3,625 lines | 3,675 lines / 136,097 B | +50 lines (mixed-claim detector, probes, installer UX checks) |
 | `install.py` | 20,577 B | 21,803 B | +1,226 B (stderr notes, usage text) |
 
-## Current actual metrics at final HEAD F (2026-12-23 post-build checksum record; frozen source E)
+## Historical metrics at final HEAD F (2026-12-23; superseded)
 
-| File | Current actual at final HEAD F |
+| File | Actual at final HEAD F (historical) |
 |---|---|
 | `memory-bank/activeContext.md` | 35 lines / 3,930 B |
 | `HANDOVER.md` | 127 lines / 9,324 B |
@@ -26,6 +26,18 @@ This table records the state when the polish pass finished. Later closure and R2
 | `memory-bank/SESSION.md` | 332 lines / 46,332 B; **16 entries** (<20 threshold; no archive) |
 | `memory-bank/archive/sessions-2026.md` | absent (threshold not reached) |
 | `scripts/verify.py` | 3,702 lines / 137,007 B (includes R2 eval-reference check) |
+| `install.py` | 600 lines / 21,803 B |
+
+## Current actual metrics (at round-3 integration commit H, 2026-12-23)
+
+| File | Current actual |
+|---|---|
+| `memory-bank/activeContext.md` | 32 lines / 4,103 B |
+| `HANDOVER.md` | 127 lines / 9,613 B |
+| `README.md` | 244 lines / 15,486 B |
+| `memory-bank/SESSION.md` | 352 lines / 50,022 B; **17 entries** (<20 threshold; no archive) |
+| `memory-bank/archive/sessions-2026.md` | absent (threshold not reached) |
+| `scripts/verify.py` | 3,816 lines / 142,554 B (includes R2 eval-reference and R3 stale-current/snapshot checks) |
 | `install.py` | 600 lines / 21,803 B |
 
 ## Changes
@@ -38,7 +50,7 @@ This table records the state when the polish pass finished. Later closure and R2
 
 ## Memory-bank archive rule check
 
-`memory-bank-management` says archive only when `SESSION.md` has `>20` entries (`archive_sessions.py --threshold 20 --keep 10`). At polish pass the bank had 11 entries; final HEAD F has **16 entries** (still below 20), so archiving is not compliant/required and `memory-bank/archive/sessions-2026.md` was not created. `SESSION.md` entries are append-only.
+`memory-bank-management` says archive only when `SESSION.md` has `>20` entries (`archive_sessions.py --threshold 20 --keep 10`). At polish pass the bank had 11 entries; final HEAD F had 16; after round-3 it has **17 entries** (still below 20), so archiving is not compliant/required and `memory-bank/archive/sessions-2026.md` was not created. `SESSION.md` entries are append-only.
 
 ## Checks run at polish pass (historical)
 
@@ -51,7 +63,7 @@ This table records the state when the polish pass finished. Later closure and R2
 - `bash -n` on `install.sh`, `scripts/*.sh`, `evals/*.sh` -> all OK (exit 0).
 - `PYTHONPYCACHEPREFIX=<tmp> python -m py_compile install.py scripts/*.py` -> OK; temp caches removed; repo `__pycache__` cleaned.
 
-## Current checks run after closure/R2 edits (2026-12-23)
+## Historical checks run after closure/R2 edits (2026-12-23)
 
 - `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py --check docs` -> **69 passed, 0 failed**; mutated temp state (copied second-model results file absent) -> **68 passed, 1 failed** on `README and evals/README referenced results files exist` with all three references listed; restored -> **69 passed, 0 failed**.
 - `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **315 passed, 0 failed** (exit 0; includes feature gates F1-F11).
@@ -60,9 +72,19 @@ This table records the state when the polish pass finished. Later closure and R2
 - `PYTHONDONTWRITEBYTECODE=1 python scripts/validate_memory_bank.py .` -> **89 passed, 0 failed** (exit 0).
 - `bash -n` on `install.sh`, `scripts/*.sh`, `evals/*.sh` -> all OK; `PYTHONPYCACHEPREFIX=<tmp> python -m py_compile` changed Python files -> OK; caches removed.
 
+## Current checks run after round-3 edits (2026-12-23)
+
+- `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py --check docs` -> **73 passed, 0 failed** (new stale-current, historical snapshot marker and negative/allowed probe checks); red before docs fixes: **70 passed, 3 failed** (stale current docs, unmarked snapshots, Bash probe).
+- `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **319 passed, 0 failed** (exit 0; includes feature gates F1-F11).
+- `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS** (exit 0).
+- `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> **66/66 checks passed, 0 failed**; `--outcome` -> **7 passed, 0 failed, 0 pending**.
+- `PYTHONDONTWRITEBYTECODE=1 python scripts/sync-skills.py --check` -> **OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); lockfile bodies and descriptions match** (exit 0).
+- `PYTHONDONTWRITEBYTECODE=1 python scripts/validate_memory_bank.py .` -> **94 passed, 0 failed** (exit 0).
+- `bash -n` on `install.sh`, `scripts/*.sh`, `evals/*.sh` -> all OK; `PYTHONPYCACHEPREFIX=<tmp> python -m py_compile` changed Python files -> OK; caches removed.
+
 ## Remaining notes / issues
 
-- `SESSION.md` is 332 lines / 46,332 B with 16 entries at final HEAD F (<20), so archiving is not compliant/required by the skill threshold rule; rewriting entries would violate append-only continuity.
-- R2 follow-up corrected current-state docs: external **84.0/100 (B)** on `f95dfe4` is recorded; 2026-12-23 release zip uses a two-commit freeze: frozen source commit E `c97f5e50df60ccfb6b782e940ed492eb03c6a584` contains final R2 docs, archive built from E committed tree via `git archive` export (693,546 bytes, 262 entries/files, 19 SKILL.md, sha256 `311242d4...`, 0 parity diffs, LF per attributes except `install.ps1`), and metadata recorded in `evidence/zip-checksum-2026-12-23.md` added in post-build commit F; new external re-rating deferred. Historical metrics above remain labeled as polish-pass values; current actual counts are listed separately.
-- At polish pass the external raw rater report and `evidence/bash32-2026-12-23.md` were untracked files from other work; later round-2 commits recorded them under `evidence/`. Raw rater report remains unedited (sha256 `af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`).
+- `SESSION.md` is 352 lines / 50,022 B with 17 entries at commit H (<20), so archiving is not compliant/required by the skill threshold rule; rewriting entries would violate append-only continuity.
+- Round-3 follow-up: current external fresh-context re-rating **86.5/100 (B)** at `4253dd7` recorded (historical 84.0/B at `f95dfe4`, 85/B at `25a8f63`); stale current-state docs/snapshots fixed and current-state stale-claim checks added; A/B audit artifacts preserved under `evidence/live/artifacts/`. Round-3 fixes integrated in commit H; final release zip pending fresh final review at H and review append I, to be built from I committed tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; no old archive hash/size claimed current; no in-repo checksum file relied on (stale file retired); a further external fresh-context rating is pending.
+- Raw rater reports remain unedited: `evidence/rater/raw-report-2026-12-23.md` (sha256 `af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`, historical) and `evidence/rater/raw-report-2026-12-23-rerating.md` (sha256 `ec9f0974cb18e2f6ee06e99d8b4638268f2a3d4ee08cc1ce5b4936da952e9688`, current).
 - No git commit or push performed in this remediation.

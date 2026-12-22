@@ -1,5 +1,7 @@
 # Ledgerly real-project evidence summary (2026-12-23)
 
+> **Historical snapshot (2026-12-23):** this pack records the Ledgerly E2E validation at completion. Current kit state is in `memory-bank/activeContext.md`, `RATING.md` and the current rater/evidence files; the "Not claimed" section below reflects the snapshot and is updated with subsequent results where noted.
+
 Self-contained summary and index for the Ledgerly validation vehicle. This pack contains copies of the key Ledgerly plan/evidence files; the live project tree remains at the path below.
 
 ## Repository
@@ -89,6 +91,6 @@ Paths are relative to `memory-bank/plans/2026-12-23-real-project-a-grade/`:
 
 ## Not claimed
 
-- External fresh-context kit rating and rebuilt final release zip: T08 follow-up after fresh kit review; no Grade A claimed here.
+- External fresh-context kit rating: at snapshot time it was a T08 follow-up; subsequently recorded **84.0/100 (B)** at `f95dfe4` and **86.5/100 (B)** at `4253dd7` (`evidence/rater/raw-report-2026-12-23.md`, `evidence/rater/raw-report-2026-12-23-rerating.md`); no Grade A claim. Final release zip round-3 build from the frozen final commit with external sidecar `D:/Github/skills-2026-12-23.zip.sha256` remains kit-closure-owned; earlier archive is historical.
 - Human manual visual/mobile and spreadsheet-open checks on Ledgerly: parked/not performed.
-- Task-level outcome A/B, Codex live skill load in temp home, AntiGravity live runtime, real Bash 3.2/macOS runtime, remote CI/push: parked as recorded in the kit plan verification/risks (any live trigger eval result recorded separately).
+- Task-level outcome A/B was subsequently recorded (12 runs, 6/6 vs 6/6, **0.0 pp lift** ceiling, no skill reads in kit runs, summary-only artifacts/limits); harness `skill://grilling` session and real GNU Bash 3.2.57 Linux proof were also recorded. Codex live skill load in temp home, AntiGravity live runtime, macOS/Docker runtime and remote CI/push remain parked as recorded in the kit plan verification/risks.

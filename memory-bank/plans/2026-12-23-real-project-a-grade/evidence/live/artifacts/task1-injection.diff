@@ -1,0 +1,11 @@
+--- /dev/fd/63	2026-12-23 05:11:34.330705400 +0800
++++ C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/task1-seed/ledgerly/service.py	2026-12-23 05:11:34.276515900 +0800
+@@ -146,7 +146,7 @@
+                     continue
+                 if kind is not None and transaction.kind != kind:
+                     continue
+-                if start is not None and transaction.date < start:
++                if start is not None and transaction.date <= start:
+                     continue
+                 if end is not None and transaction.date > end:
+                     continue

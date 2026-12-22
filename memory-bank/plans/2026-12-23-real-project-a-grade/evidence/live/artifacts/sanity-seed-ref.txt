@@ -1,0 +1,37 @@
+# Sanity re-run on 2026-12-23 (no paid model calls) against preserved temp seed/reference copies.
+# Command pattern: PROJECT_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python <hidden-test>
+
+== task1-seed / test_task1_bugfix.py
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.854s
+
+FAILED (failures=4)
+
+== task1-ref / test_task1_bugfix.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 1.306s
+
+OK
+
+== task2-seed / test_task2_minamount.py
+AssertionError: 4 != 2
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.883s
+
+FAILED (failures=2, errors=9)
+
+== task2-ref / test_task2_minamount.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 1.213s
+
+OK
+
+== existing suite on task2-ref
+Ran 39 tests in 4.221s
+
+OK

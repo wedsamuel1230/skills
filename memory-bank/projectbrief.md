@@ -28,14 +28,17 @@ Optional context: `systemPatterns.md` and `techContext.md`. Read them when chang
 - [x] `PIPELINE.md`, `RULES.md`, slim `AGENTS.md` and both playbooks describe the full flow, including `/setup`, playbook-to-todo, fresh-context review against an exact commit, and the Learn ladder.
 - [x] Spec, tickets, plan, principles, risks, verification, discovery, research and TDD card live under `memory-bank/plans/2026-12-22-mega-improvement/`; older plan artifacts remain untouched.
 - [x] Memory bank validates and has a SESSION entry with `Verified` evidence.
-- [x] `RATING.md` carries the fresh plain-agent rating **85/100 (B)** at `25a8f632ac3a956fc700ca063d3651b5c371be40` with historical ratings and the structured pass as an appendix, plus the evidence pack.
+- [x] `RATING.md` carries the current external fresh-context re-rating **86.5/100 (B)** at `4253dd70d087441b4318253f845d10e26ec9e3c2`; historical 84.0/100 (B) at `f95dfe4`, historical plain-agent 85/100 (B) at `25a8f632ac3a956fc700ca063d3651b5c371be40`, earlier ratings, and the structured pass as an appendix, plus the evidence pack.
 - [x] Provenance: full SHAs in `sources.json`, tree/body hashes in `sources.lock.json`, description overrides applied by sync, per-skill `LICENSE` files, `agents/openai.yaml` for all 17, reviewed sync PR workflow.
 - [x] Evals cover all 17 skills with positive, near-miss negative and Cantonese/mixed train/held-out cases; `--static` and `--outcome` run locally; the bounded `--live` trigger eval was recorded on 2026-12-23 on one pinned model (`evals/results-live-2026-12-23.md`; 68/68 cases, 204/204 trials, 17 skills avg 1.00; no task-level A/B lift claim).
 - [x] Mechanisms shipped: `RULES.md`, `GLOSSARY.md`, ADRs 0004-0008, `templates/verify-app.md` + `scripts/new_verification_skill.py`, Learn ladder and prune/staleness rules.
 - [x] Docs, `MANIFEST.md`, `NOTICE.md`, `HANDOVER.md`, payload README and the explainer page aligned to 2026-12-22 / 17 skills.
-- [x] Fresh plain-agent rating after the 2026-12-22 mega-improvement recorded: **85/100 (B)** in `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`, applied to `RATING.md`, `RATING-EVIDENCE.md`, `README.md` and the explainer page.
+- [x] Historical fresh plain-agent rating after the 2026-12-22 mega-improvement recorded: **85/100 (B)** in `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`; superseded by the external fresh-context re-rating **86.5/100 (B)** at `4253dd7` (84.0/100 B at `f95dfe4` historical).
 - [x] Rebuilt release zip `D:/Github/skills-2026-12-22.zip` with `unzip -t` and Python `zipfile.testzip` integrity evidence (recorded in `memory-bank/SESSION.md`, `memory-bank/plans/2026-12-22-mega-improvement/verification.md`; sha256 in SESSION/verification).
-- [ ] Task-level outcome A/B on Ledgerly copies and live Codex/AntiGravity runtime checks (parked, owner Wed; no A/B lift claim; Codex/AntiGravity live runtime unverified).
+- [x] Task-level outcome A/B on Ledgerly copies recorded: 12 runs (2 tasks × 2 arms × 3 trials), 6/6 vs 6/6, **0.0 pp lift** ceiling, no skill reads in kit runs, summary-only artifacts and limits recorded (`evidence/live/ab-2026-12-23.md`).
+- [ ] Live Codex/AntiGravity runtime checks (parked, owner Wed; Codex/AntiGravity live runtime unverified).
+- [x] Round-2 evidence recorded: real GNU Bash 3.2.57 Linux proof, harness-level `skill://grilling` session, second-model subset, kit polish.
+- [ ] Round-3 final release zip build from the frozen final commit after fresh final kit re-review at H and review append I, with external sidecar checksum `D:/Github/skills-2026-12-23.zip.sha256` (outside archive), is pending; no old archive hash/size claimed current.
 - [ ] Remote CI matrix run and private remote/push only after Wed's confirmation (parked; not performed).
 
 ---

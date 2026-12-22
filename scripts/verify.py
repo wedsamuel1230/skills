@@ -1477,6 +1477,50 @@ def live_claim_problems(text: str) -> List[str]:
     return problems
 
 
+CURRENT_HISTORICAL_RE = re.compile(
+    r"\b(?:historical|history|previously|earlier|prior|superseded|old|formerly)\b"
+    r"|\b(?:at|in)\s+(?:this|that)\s+snapshot\b|2026-12-22",
+    re.IGNORECASE,
+)
+CURRENT_STALE_CLAIM_RE = re.compile(
+    r"(?:task[- ]level(?:\s+outcome)?\s+A/B|\bA/B\b)[^.;\n]{0,220}"
+    r"\b(?:parked|deferred|pending)\b"
+    r"|(?:rebuild\s+of\s+(?:the\s+)?release\s+zip|release\s+zip\s+rebuild)"
+    r"[^.;\n]{0,200}\b(?:parked|deferred|pending|remain\w*)\b"
+    r"|(?<!new )external\s+(?:fresh(?:-context)?\s+)?(?:re-?)?rating"
+    r"[^.;\n]{0,160}\b(?:parked|deferred|pending)\b"
+    r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
+    r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
+    r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0)?)\b",
+    re.IGNORECASE,
+)
+CURRENT_ALLOWED_SCOPE_RE = re.compile(
+    r"\b(?:multi-model|further|future|additional|beyond|round-3|kit-closure|sidecar|final\s+commit)\b",
+    re.IGNORECASE,
+)
+
+
+def stale_current_claim_problems(text: str) -> List[str]:
+    problems: List[str] = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        segments = re.split(r"(?<=。)|(?<=\.)\s+|</(?:p|li|td|h\d|div)>", line)
+        for segment in segments:
+            if not segment.strip():
+                continue
+            if CURRENT_HISTORICAL_RE.search(segment):
+                continue
+            if CURRENT_ALLOWED_SCOPE_RE.search(segment):
+                continue
+            if CURRENT_STALE_CLAIM_RE.search(segment):
+                if re.search(r"Bash\s+3\.2", segment, re.IGNORECASE) and re.search(
+                    r"\b(?:recorded|resolved|proof)\b", segment, re.IGNORECASE
+                ):
+                    continue
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
+    return problems
+
+
 def live_results_problems(text: str) -> List[str]:
     problems: List[str] = []
     if "- Date: 2026-12-23" not in text:
@@ -3358,9 +3402,17 @@ def check_docs(c: Checker) -> None:
             "memory-bank/activeContext.md",
         ):
             for line_no, line in enumerate(read_file(ROOT / rel).splitlines(), 1):
-                if stale_pattern.search(line):
+                for segment in re.split(r"(?<=\.)\s+", line):
+                    if not stale_pattern.search(segment):
+                        continue
+                    if re.search(
+                        r"\b(?:new|further|additional|subsequent|round-3|historical|prior)\b",
+                        segment,
+                        re.IGNORECASE,
+                    ):
+                        continue
                     stale_rating_hits.append(
-                        f"{rel}:{line_no}: {line.strip()[:100]}"
+                        f"{rel}:{line_no}: {segment.strip()[:100]}"
                     )
     c.check(
         not stale_rating_hits,
@@ -3489,25 +3541,87 @@ def check_docs(c: Checker) -> None:
         for rel in ("README.payload.md", "pages/skills-pipeline.html"):
             for problem in live_claim_problems(read_file(ROOT / rel)):
                 payload_page_hits.append(f"{rel}:{problem}")
-        c.check(
-            not payload_page_hits,
-            "payload README and explainer page live trigger eval claims match results-live-2026-12-23.md (including hidden textarea)",
-            f"stale={payload_page_hits[:10]}",
-        )
-        negative_probes = (
-            "The live paid 3-trial eval is parked and was not performed.",
-            "python scripts/eval_skills.py --live   # opt-in paid 3-trial run; parked by default",
-            "The live run is not part of this payload's verification and was not performed in this increment.",
-            "Live eval 與 remote CI 仍 parked，未宣稱 A／S。",
-            "The live eval was recorded; it remains parked.",
-            "The live paid 3-trial eval completed and remains parked.",
-            "Historical note: the live eval was recorded; it was not performed.",
-        )
-        c.check(
-            all(bool(live_claim_problems(probe)) for probe in negative_probes),
-            "stale-claim fixtures flag parked/not-performed live eval phrasings including mixed recorded prose",
-            f"probes={[bool(live_claim_problems(probe)) for probe in negative_probes]}",
-        )
+    c.check(
+        not payload_page_hits,
+        "payload README and explainer page live trigger eval claims match results-live-2026-12-23.md (including hidden textarea)",
+        f"stale={payload_page_hits[:10]}",
+    )
+    current_state_docs = (
+        "README.md",
+        "README.payload.md",
+        "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "pages/skills-pipeline.html",
+        "evals/README.md",
+        "memory-bank/projectbrief.md",
+        "memory-bank/master-plan.md",
+        "memory-bank/techContext.md",
+        "memory-bank/activeContext.md",
+    )
+    current_stale_hits: List[str] = []
+    for rel in current_state_docs:
+        for problem in stale_current_claim_problems(read_file(ROOT / rel)):
+            current_stale_hits.append(f"{rel}:{problem}")
+    c.check(
+        not current_stale_hits,
+        "current-state docs do not claim recorded A/B, external rating, release zip or Bash 3.2 work is parked/deferred",
+        f"stale={current_stale_hits[:20]}",
+    )
+    snapshot_files = (
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/summary.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/runtime-2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/e2e/ledgerly-summary.md",
+    )
+    unmarked_snapshots = []
+    for rel in snapshot_files:
+        head = "\n".join(read_file(ROOT / rel).splitlines()[:12])
+        if not re.search(r"historical\s+snapshot", head, re.IGNORECASE):
+            unmarked_snapshots.append(rel)
+    c.check(
+        not unmarked_snapshots,
+        "older evidence summaries are marked as historical snapshots with current-evidence links",
+        f"unmarked={unmarked_snapshots}",
+    )
+    current_stale_probes = (
+        "Task-level A/B, live Codex/AntiGravity, remote CI/push, external fresh rating and rebuild of the release zip remain parked/deferred.",
+        "Fresh Headline：85／100（B，high B，borderline A；信心 medium-high）。 評 2026-12-22 tree（commit 25a8f63）；task-level A/B 仍 parked。",
+        "Task-level outcome A/B on Ledgerly copies and live Codex/AntiGravity runtime checks (parked, owner Wed; no A/B lift claim).",
+        "- [ ] Task-level outcome A/B on Ledgerly copies (parked, owner Wed; live trigger eval recorded 2026-12-23; no lift claim).",
+        "The rebuild of the release zip remains pending.",
+        "Real Bash 3.2 | No Bash 3.2 runtime; Docker daemon unavailable | Static scan only | PARKED (runtime blocked)",
+        "The external fresh rating remains deferred.",
+    )
+    allowed_current_probes = (
+        "Historical snapshot: task-level A/B remains parked at this earlier date.",
+        "New external fresh-context rating remains deferred.",
+        "Round-3 final release zip build from the frozen final commit with sidecar checksum is kit-closure-owned.",
+        "Bash 3.2.57 Linux runtime proof is recorded; macOS/Docker/remote CI parked.",
+    )
+    c.check(
+        all(bool(stale_current_claim_problems(probe)) for probe in current_stale_probes),
+        "stale-claim fixtures flag parked/deferred A/B, rating, zip and Bash 3.2 claims",
+        f"probes={[bool(stale_current_claim_problems(probe)) for probe in current_stale_probes]}",
+    )
+    c.check(
+        not any(bool(stale_current_claim_problems(probe)) for probe in allowed_current_probes),
+        "allowed historical, new-rating and round-3/sidecar wording is not flagged",
+        f"allowed={[bool(stale_current_claim_problems(probe)) for probe in allowed_current_probes]}",
+    )
+    negative_probes = (
+        "The live paid 3-trial eval is parked and was not performed.",
+        "python scripts/eval_skills.py --live   # opt-in paid 3-trial run; parked by default",
+        "The live run is not part of this payload's verification and was not performed in this increment.",
+        "Live eval 與 remote CI 仍 parked，未宣稱 A／S。",
+        "The live eval was recorded; it remains parked.",
+        "The live paid 3-trial eval completed and remains parked.",
+        "Historical note: the live eval was recorded; it was not performed.",
+    )
+    c.check(
+        all(bool(live_claim_problems(probe)) for probe in negative_probes),
+        "stale-claim fixtures flag parked/not-performed live eval phrasings including mixed recorded prose",
+        f"probes={[bool(live_claim_problems(probe)) for probe in negative_probes]}",
+    )
 
 
 # --------------------------------------------------------------------------

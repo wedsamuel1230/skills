@@ -9,20 +9,24 @@ Scores live in `RATING.md`; this file indexes the evidence behind them and recor
 
 External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is not bundled. They explain the harness, not the kit; every other source is in this repo.
 
-## 2026-12-23 external fresh-context rating (current)
+## 2026-12-23 external fresh-context re-rating (current)
 
-- **Result:** **84.0 / 100 — Grade B (not A)**, confidence medium-high, on frozen kit commit `f95dfe460aecc50ee044761c4c6eebf243f2139c` (external fresh-context rater; independent score written before opening prior rating files).
+- **Result:** **86.5 / 100 — Grade B (not A)**, confidence medium-high, on frozen kit commit `4253dd70d087441b4318253f845d10e26ec9e3c2` (independent external fresh-context re-rating; scores formed and written before opening prior rating files).
+- **Raw report (unedited):** `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-rerating.md` (sha256 `ec9f0974cb18e2f6ee06e99d8b4638268f2a3d4ee08cc1ce5b4936da952e9688`).
+- **Rater auditability:** prompt `evidence/rater/prompt-2026-12-23-rerating.md`; metadata `evidence/rater/metadata-2026-12-23-rerating.md`; session `external-rater-2` (new-context `omp` worker, model `opencode-go/deepseek-v4.1-flash`, high effort, 2026-12-23; one turn, 262 records).
+- **Criteria:** Workflow 14/15, Install 13.5/15, Verification 17/20, Skill quality/provenance 13.5/15, Context economy 8.5/10, Continuity 8.5/10, Docs honesty 8/10, Eval realism 3.5/5 → 86.5/100.
+- **Decisive criteria and findings:** Install 13.5 (macOS, Docker, remote CI unrun; archive built from commit E while final HEAD was G) and Verification 17 (A/B artifacts summary-only; harness JSONL ephemeral), plus stale current-state docs (`README.payload.md:62` and zip interior, `pages/skills-pipeline.html`, `projectbrief.md`, `master-plan.md`, stale evidence summaries), final-state pointer lag (activeContext/SESSION pointed at F), and the 3,700-line `verify.py` monolith. No P0 integrity defect found. Prior external **84.0/B** at `f95dfe4` and prior plain-agent **85/B** at `25a8f63` are historical.
+- **Round-3 remediation fixes are integrated in the round-3 integration commit (H):** fixed stale current-state docs and historical snapshot labels; added current-state stale-claim checks; preserved/labelled A/B auditability limits and artifacts; switched release zip architecture to a build from the frozen final commit after fresh final review at H and review append I with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; updated activeContext/SESSION pointers; a further external fresh-context rating is pending; no new score or Grade A claim.
+- **Still parked / not claimed:** macOS runtime, Docker Linux container, remote CI/push, live Codex temp-home load and AntiGravity runtime, human manual UI/spreadsheet checks, further paid evaluations, new external fresh-context rating. The archive inspected by the 86.5 rater was built from earlier source commit E and is historical/superseded; the final 2026-12-23 release zip build from the frozen final commit after fresh final review at H and review append I, and its external sidecar metadata, are pending and not yet claimed.
+
+## 2026-12-23 first external fresh-context rating (historical)
+
+- **Result (historical):** **84.0 / 100 — Grade B (not A)**, confidence medium-high, on frozen kit commit `f95dfe460aecc50ee044761c4c6eebf243f2139c` (external fresh-context rater; independent score written before opening prior rating files).
 - **Raw report (unedited):** `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md` (sha256 `af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`).
 - **Rater auditability:** prompt `evidence/rater/prompt-2026-12-23.md`; metadata `evidence/rater/metadata-2026-12-23.md`; session `external-rater` (new-context `omp` worker, model `opencode-go/deepseek-v4.1-flash`, high effort, 2026-12-23).
-- **Criteria:** Workflow 14/15, Install 12.5/15, Verification 17/20, Skill quality/provenance 13/15, Context economy 8/10, Continuity 8.5/10, Docs honesty 8/10, Eval realism 3/5 → 84.0/100.
-- **Decisive gaps:** Install 12.5 (no macOS/Docker/remote CI runtime; release zip predated the tree) and Eval realism 3 (no task-level A/B or harness session at rating time), plus context/continuity/docs deductions; no P0 integrity defect found. Prior **85/100 (B)** at `25a8f63` remains historical.
-- **Round-2 remediation evidence (completed after the report; new external re-rating deferred, no score change claimed):**
-  - Real GNU Bash 3.2.57 Linux runtime in WSL `/tmp`: syntax 6/6, `install.sh --target omp`/`all` exit 0, `verify.sh --check installer` 53/0, `verify.sh --check verification` 50/0, static 66/66, feature help — `evidence/bash32-2026-12-23.md`.
-  - Harness-level `omp` session on Ledgerly baseline `4174309` with kit payload: `skill://grilling` observed loaded and followed (round-based questions); direct "pipeline steps" prompt read no skill; 8 model-invocable kit skills in rendered system, 9 `disable-model-invocation` skills on disk — `evidence/live/harness-2026-12-23.md`.
-  - Task-level A/B: 2 tasks × 2 arms × 3 trials = 12 runs, all passed existing + hidden tests (6/6 vs 6/6), **lift 0.0 pp** (ceiling effect; no `skill://` reads in kit task runs; median 46s control vs 52s kit) — `evidence/live/ab-2026-12-23.md`.
-  - Second-model subset `github-copilot/gpt-4o-mini`: 24 calls, 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2 (`domain-modeling-pos-en-extra-train`); per-skill 0.50/0.88/0.88; limits recorded — `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md`.
-  - Kit polish (historical polish-pass values): `activeContext.md` 7,079→2,594 B, `HANDOVER.md` ~9.2 KB→8,142 B, live-claim heuristic hardened (mixed-claim probes), installer cwd stderr notes; SESSION then 11 entries. Current at final HEAD F: `activeContext.md` 35 lines/3,930 B, `HANDOVER.md` 127 lines/9,324 B, `SESSION.md` 16 entries/332 lines/46,332 B (<20 threshold, no archive), `README.md` 244 lines/14,901 B, `scripts/verify.py` 3,702 lines/137,007 B, `install.py` 600 lines/21,803 B — `evidence/kit-polish-2026-12-23.md`.
-- **Still parked / not claimed:** macOS runtime, Docker Linux container, remote CI/push, live Codex temp-home load and AntiGravity runtime, human manual UI/spreadsheet checks, further paid evaluations, new external re-rating. Release zip `D:/Github/skills-2026-12-23.zip` is built from the committed tree of frozen source commit E via `git archive` export; archive size/SHA-256/counts/integrity/parity are recorded in `evidence/zip-checksum-2026-12-23.md` in post-build commit F (`evidence/zip-2026-12-23.md`; the archive cannot contain its own checksum).
+- **Criteria (historical):** Workflow 14/15, Install 12.5/15, Verification 17/20, Skill quality/provenance 13/15, Context economy 8/10, Continuity 8.5/10, Docs honesty 8/10, Eval realism 3/5 → 84.0/100.
+- **Decisive gaps at that rating:** Install 12.5 (no macOS/Docker/remote CI runtime; release zip predated the tree) and Eval realism 3 (no task-level A/B or harness session at rating time), plus context/continuity/docs deductions; no P0 integrity defect found. Prior **85/100 (B)** at `25a8f63` remains historical.
+- **Round-2 remediation evidence completed after that report:** real GNU Bash 3.2.57 Linux runtime (`evidence/bash32-2026-12-23.md`: syntax 6/6, install exit 0, installer 53/0, verification 50/0, static 66/66); harness-level `omp` session (`evidence/live/harness-2026-12-23.md`: `skill://grilling` observed loaded/followed); task-level A/B 12 runs (`evidence/live/ab-2026-12-23.md`: 6/6 vs 6/6, **0.0 pp lift** ceiling, no skill reads in kit runs, summary-only artifacts/limits); second-model subset 24 calls (11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2 — `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md`); kit polish and audit metadata. A new external re-rating was pending at that time and was subsequently completed as the current 86.5/B section above.
 
 ## 2026-12-22/23 fresh rating evidence
 
@@ -34,7 +38,7 @@ The fresh rater re-ran on the shipped tree: `python scripts/verify.py` **255 pas
 
 **2026-12-23 live trigger eval recorded:** `evals/results-live-2026-12-23.md` and `evidence/live/` record a bounded 3-trial run on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`): exit 0, 68/68 cases, every case 3/3 (204/204 trials), all 17 skills average 1.00, 686.89s; single model, synthetic menu, no held-out tuning.
 
-**Still parked / not claimed for that 2026-12-22/23 pass:** task-level outcome A/B, live Codex/AntiGravity runtime checks, remote CI matrix run (subsequently: A/B, harness session, Bash 3.2 and 84.0/B external rating recorded 2026-12-23; see current section above).
+- **Still parked / not claimed for that 2026-12-22/23 pass (historical):** task-level outcome A/B, live Codex/AntiGravity runtime checks, remote CI matrix run (subsequently: A/B, harness session, Bash 3.2, 84.0/B first external rating and 86.5/B re-rating recorded 2026-12-23; see current section above).
 
 Further paid evaluations require separate approval and a pinned model.
 
@@ -48,7 +52,7 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 | Distribution | `install.py` (stdlib Python >= 3.9), thin `install.sh` / `install.ps1`; targets omp, Claude, Codex (`~/.agents/skills`), AntiGravity (`~/.gemini/config/skills`), project, all; flags `--target`, `--dest`, `--commands`, `--payload`, `--dry-run`, `--force`, `--home` | Copy-only install; canonical paths and documented legacy paths |
 | Supply chain | `sources.json` full SHAs (Matt `6634aff3416b6cd9cc6ac825ab68349096ff35eb`), `sources.lock.json` tree/body hashes, `scripts/sync-skills.py` `--check`/overrides, weekly workflow opens a reviewed PR, per-skill `LICENSE` files, `agents/openai.yaml` for all 17 | Pinned provenance; no direct push to `main`; bodies upstream |
 | Description overrides | `overrides/descriptions.json`; `NOTICE.md` adaptation notice | Local descriptions (negative boundaries + Cantonese/mixed triggers) applied deterministically; bodies unchanged; 5,000-char budget |
-| Evals | `evals/cases.json` (all 17 skills, positive/near-miss negative/Cantonese/mixed, train/held-out), `evals/outcome_cases.json`, `scripts/eval_skills.py --static|--outcome|--live` | Static coverage gate + deterministic outcome checks; live 3-trial run recorded 2026-12-23 (single model); task-level A/B parked |
+| Evals | `evals/cases.json` (all 17 skills, positive/near-miss negative/Cantonese/mixed, train/held-out), `evals/outcome_cases.json`, `scripts/eval_skills.py --static|--outcome|--live` | Static coverage gate + deterministic outcome checks; live 3-trial run recorded 2026-12-23 (single model); task-level A/B recorded 2026-12-23 (12 runs, 0.0 pp lift ceiling, summary-only artifacts/limits) |
 | Mechanisms | `RULES.md`, slim `AGENTS.md` + template, `GLOSSARY.md`, `PIPELINE.md` updates, `templates/verify-app.md` + `scripts/new_verification_skill.py`, Learn ladder and prune/staleness rules | Always-on rules; fresh-context reviewer against exact commit; scripted vs human/hardware evidence |
 | Decisions | ADRs 0004-0008 in `docs/adr/` | Cross-platform distribution, supply-chain pinning, trigger evals/overrides, verification generator/Learn ladder, dropping `writing-plans` from default |
 | Removal | `optional/writing-plans/`; 17 bundled skills | No hard `superpowers:*` dependency in the default bundle |
@@ -75,8 +79,9 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 | S14 | `memory-bank-management/references/file-formats.md` | SESSION entry requires `Verified` evidence; activeContext has recovery instructions |
 | S15 | `setup-matt-pocock-skills/SKILL.md` | Per-repo tracker, triage labels, domain docs |
 | S16 | `ask-matt/SKILL.md` (not bundled) | Main flow and context-hygiene rules; source of the phase-boundary model |
-| S17 | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md` | Raw external fresh-context rating 84.0/B on frozen `f95dfe4` (current recorded rating) |
-| S18 | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/{bash32,live/harness,live/ab,live/results-live-copilot-gpt-4o-mini,kit-polish,zip}-2026-12-23.md` | Round-2 remediation evidence (Bash 3.2.57, harness session, A/B null lift, second-model subset, polish, zip) |
+| S17 | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-rerating.md` | Raw external fresh-context re-rating 86.5/B on frozen `4253dd7` (current recorded rating; prompt/metadata alongside) |
+| S18 | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md` | Prior raw external fresh-context rating 84.0/B on frozen `f95dfe4` (historical) |
+| S19 | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/{bash32,live/harness,live/ab,live/results-live-copilot-gpt-4o-mini,kit-polish,zip}-2026-12-23.md` | Round-2 remediation evidence (Bash 3.2.57, harness session, A/B null lift, second-model subset, polish, zip architecture) |
 
 ## Claims
 
@@ -129,7 +134,7 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 - No measured token count for the always-on catalog in this session.
 - No independent acceptance run per ticket in the current `implement` skill.
 - No automatic link from SESSION entries to commit SHAs.
-- External fresh-context rating 84.0/B (2026-12-23, `f95dfe4`) and prior 85/B (`25a8f63`) are recorded in `RATING.md` with raw reports; live trigger eval, harness session, A/B null lift and second-model subset are recorded under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/`; macOS/Docker/remote CI and live Codex/AntiGravity verification are not claimed.
+- Current external fresh-context re-rating **86.5/B** (2026-12-23, `4253dd7`) is recorded in `RATING.md` with raw report/metadata/prompt; prior external 84.0/B (`f95dfe4`) and plain-agent 85/B (`25a8f63`) are historical. Live trigger eval, harness session, A/B null lift (preserved artifacts and limits), second-model subset and round-2 evidence are recorded under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/`; macOS/Docker/remote CI and live Codex/AntiGravity verification are not claimed; round-3 fixes are integrated in commit H; final-commit zip/sidecar are pending fresh final review at H and review append I.
 
 ## Revision after the independent pass
 
@@ -141,4 +146,4 @@ The independent pass scored the repo before these fixes. They are now closed:
 - A SESSION entry with `Verified` exists, and `logs/2026-11-30.md` exists.
 - `scripts/verify.sh` runs from a fresh `git archive` copy.
 
-The structured rubric below is a method score. The current measurement is the plain-agent rating in `RATING.md`.
+The structured rubric below is a method score. The current measurement is the external fresh-context **86.5/B** re-rating in `RATING.md` (prior 84.0/B and plain-agent 85/B are historical).
