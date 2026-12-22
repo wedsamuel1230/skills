@@ -257,6 +257,218 @@ def nonblank(path: Path) -> bool:
     return path.is_file() and bool(read_file(path).strip())
 
 
+MARKDOWN_LINK_RE = re.compile(
+    r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)"
+)
+PLACEHOLDER_TOKEN_RE = re.compile(r"[<>*{}]|YYYY|X{2,}")
+KIT_REF_DIRS = ("scripts", "templates", "evals", "overrides")
+TEMPLATE_TOKENS = set(TEMPLATE_NAMES) | {"verify-app.md"}
+COMMAND_RESULT_RE = re.compile(
+    r"->|\u2192|\bpassed\b|\bfailed\b|\bexit\s*0\b|\bexit\s*[1-9]\b|"
+    r"\bno errors detected\b|\bPASS\b|\bOK\b|sha256|:\s*None\b|\d+\s*/\s*\d+",
+    re.IGNORECASE,
+)
+COMMAND_RUN_RE = re.compile(
+    r"`[^`\n]*(?:python|bash|pwsh|powershell|unzip|git|npm|node|py_compile|"
+    r"verify\.py|verify_feature|validate_memory_bank|eval_skills|install\.py|sync-skills|find_python)[^`\n]*`"
+    r"|\b(?:python|python3|bash|pwsh|powershell|unzip|git)\s+[A-Za-z0-9_.\-/\\]+",
+    re.IGNORECASE,
+)
+PLACEHOLDER_EVIDENCE_RE = re.compile(
+    r"^(?:to record|to be recorded|tbd|todo|pending|not[- ]run)\b", re.IGNORECASE
+)
+BAD_STATUS_RE = re.compile(
+    r"\b(?:pending|unchecked|not[- ]run|todo|tbd|in progress|blocked|fail|failed)\b",
+    re.IGNORECASE,
+)
+GOOD_STATUS_RE = re.compile(
+    r"\b(?:pass|passed|verified|done|complete|closed)\b", re.IGNORECASE
+)
+
+
+def strip_code_blocks(text: str) -> str:
+    text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    text = re.sub(r"~~~.*?~~~", "", text, flags=re.DOTALL)
+    return re.sub(r"`[^`\n]*`", "", text)
+
+
+def split_frontmatter(text: str) -> Tuple[Optional[str], str]:
+    if not text.startswith("---"):
+        return None, text
+    end = text.find("\n---", 3)
+    if end == -1:
+        return None, text
+    return text[3:end], text[end + 4 :].lstrip("\n")
+
+
+def markdown_docs_for_links() -> List[Path]:
+    files: Set[Path] = set()
+    for pattern in ("*.md", "templates/**/*.md", "docs/**/*.md"):
+        for path in ROOT.glob(pattern):
+            if path.is_file():
+                files.add(path)
+    return sorted(files)
+
+
+def relative_link_problems(path: Path) -> List[str]:
+    text = strip_code_blocks(read_file(path))
+    problems: List[str] = []
+    for match in MARKDOWN_LINK_RE.finditer(text):
+        raw = match.group(1).strip()
+        if raw.startswith(("http://", "https://", "mailto:", "#", "data:")):
+            continue
+        if raw.startswith("/"):
+            continue
+        target = raw.split("#", 1)[0].split("?", 1)[0].strip("<>")
+        if not target:
+            continue
+        target = target.replace("%20", " ")
+        if not (path.parent / target).exists():
+            problems.append(f"{path.relative_to(ROOT).as_posix()}: {raw}")
+    return problems
+
+
+def resolve_kit_ref(token: str, base: Optional[Path] = None) -> Optional[bool]:
+    token = token.strip().strip(".,;:")
+    if not token or " " in token or PLACEHOLDER_TOKEN_RE.search(token):
+        return None
+    if token.startswith("/"):
+        name = token.lstrip("/")
+        if name in SKILL_NAMES:
+            return (ROOT / name / "SKILL.md").is_file()
+        return None
+    if token in SKILL_NAMES:
+        return (ROOT / token / "SKILL.md").is_file()
+    if token in TEMPLATE_TOKENS:
+        return (ROOT / "templates" / token).is_file()
+    if token.endswith("/"):
+        return None
+    if "/" not in token and not re.search(r"\.(?:md|json|py|sh|html)$", token):
+        return None
+    candidates = [
+        ROOT / token,
+        ROOT / "templates" / token,
+        ROOT / "memory-bank" / token,
+        ROOT / "docs" / token,
+    ]
+    if base is not None:
+        candidates.insert(0, base / token)
+        candidates.insert(1, base.parent / token)
+    return any(candidate.exists() for candidate in candidates)
+
+
+def kit_ref_problems_in_text(
+    text: str, base: Optional[Path] = None, allow_bare: bool = True
+) -> List[str]:
+    problems: List[str] = []
+    tokens = re.findall(r"`([^`\n]+)`", text)
+    for token in tokens:
+        subtokens = [token]
+        if " " in token:
+            subtokens = re.findall(
+                r"(?:" + "|".join(KIT_REF_DIRS) + r")/[A-Za-z0-9_.\-/]+", token
+            )
+        if not allow_bare:
+            subtokens = [
+                sub
+                for sub in subtokens
+                if sub.startswith(tuple(d + "/" for d in KIT_REF_DIRS))
+            ]
+        for sub in subtokens:
+            result = resolve_kit_ref(sub, base)
+            if result is False:
+                problems.append(sub)
+    for token in re.findall(
+        r"(?:" + "|".join(KIT_REF_DIRS) + r")/[A-Za-z0-9_.\-/]+", text
+    ):
+        cleaned = token.rstrip(".,;:)`")
+        result = resolve_kit_ref(cleaned, base)
+        if result is False:
+            problems.append(cleaned)
+    return sorted(set(problems))
+
+
+def session_entries(text: str) -> List[Tuple[str, str]]:
+    matches = list(re.finditer(r"(?m)^##\s+(.*)$", text))
+    entries: List[Tuple[str, str]] = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        entries.append((match.group(1).strip(), text[match.end() : end]))
+    return entries
+
+
+def session_verified_field(segment: str) -> Optional[str]:
+    lines = segment.splitlines()
+    for index, line in enumerate(lines):
+        match = re.match(r"^\s*\*\*Verified:\*\*\s*(.*)$", line)
+        if not match:
+            continue
+        parts = [match.group(1)]
+        cursor = index + 1
+        while cursor < len(lines):
+            candidate = lines[cursor]
+            if not candidate.strip():
+                break
+            if re.match(r"^\s*\*\*[^*]+:\*\*", candidate):
+                break
+            parts.append(candidate.strip())
+            cursor += 1
+        return "\n".join(parts).strip()
+    return None
+
+
+def verified_has_command_and_result(value: Optional[str]) -> bool:
+    if not value:
+        return False
+    if value.lower().startswith("none"):
+        return False
+    return bool(COMMAND_RUN_RE.search(value) and COMMAND_RESULT_RE.search(value))
+
+
+def verification_table_problems(text: str) -> List[str]:
+    problems: List[str] = []
+    lines = text.splitlines()
+    index = 0
+    while index < len(lines):
+        if not lines[index].strip().startswith("|"):
+            index += 1
+            continue
+        table: List[str] = []
+        while index < len(lines) and lines[index].strip().startswith("|"):
+            table.append(lines[index].strip())
+            index += 1
+        if len(table) < 3:
+            continue
+        header = [cell.strip().lower() for cell in table[0].strip("|").split("|")]
+        if "evidence" not in header or "status" not in header:
+            continue
+        evidence_idx = header.index("evidence")
+        status_idx = header.index("status")
+        for row in table[2:]:
+            cells = [cell.strip() for cell in row.strip("|").split("|")]
+            if not cells or all(set(cell) <= set("-: ") for cell in cells):
+                continue
+            label = cells[0][:40] if cells else "row"
+            if len(cells) <= max(evidence_idx, status_idx):
+                problems.append(f"malformed row: {label}")
+                continue
+            evidence = cells[evidence_idx]
+            status = cells[status_idx]
+            if (
+                not evidence
+                or evidence in {"-", "—", "–"}
+                or PLACEHOLDER_EVIDENCE_RE.search(evidence)
+            ):
+                problems.append(f"missing/placeholder evidence: {label}")
+            if (
+                not status
+                or BAD_STATUS_RE.search(status)
+                or not GOOD_STATUS_RE.search(status)
+            ):
+                problems.append(f"pending/unchecked status: {label} ({status})")
+    return problems
+
+
 def detail_of(result: subprocess.CompletedProcess) -> str:
     text = (result.stderr or result.stdout or "").strip()
     if not text:
@@ -737,6 +949,14 @@ def check_payload(c: Checker, install_py: Path) -> None:
             and commands_out == command_src,
             "payload includes all templates and 10 commands",
         )
+        agents_commands_out = sorted(
+            path.name for path in (payload / ".agents" / "commands").glob("*.md")
+        )
+        c.check(
+            agents_commands_out == command_src and len(agents_commands_out) == 10,
+            "payload includes 10 commands in .opencode/commands and .agents/commands",
+            f"agents_commands={agents_commands_out}",
+        )
 
         required_scripts = (
             "verify_feature.py",
@@ -869,6 +1089,126 @@ def check_payload(c: Checker, install_py: Path) -> None:
                     "payload eval-skills.sh --static wrapper runs in the consumer dir",
                     "eval-skills.sh missing",
                 )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        payload = base / "project payload"
+        home = base / "home"
+        payload.mkdir()
+        result = run(
+            [
+                sys.executable,
+                install_py,
+                "--target",
+                "project",
+                "--payload",
+                payload,
+                "--home",
+                home,
+            ],
+            cwd=payload,
+        )
+        payload_skill_dirs = sorted(
+            path.parent.name
+            for path in (payload / ".agents" / "skills").glob("*/SKILL.md")
+        )
+        source_commands = sorted(
+            path.name for path in (ROOT / ".opencode" / "commands").glob("*.md")
+        )
+        opencode_commands = sorted(
+            path.name for path in (payload / ".opencode" / "commands").glob("*.md")
+        )
+        agents_commands = sorted(
+            path.name for path in (payload / ".agents" / "commands").glob("*.md")
+        )
+        c.check(
+            result.returncode == 0
+            and payload_skill_dirs == sorted(SKILL_NAMES),
+            "install.py --target project --payload keeps .agents/skills to the 17 bundled skills",
+            f"exit={result.returncode} skills={len(payload_skill_dirs)} {payload_skill_dirs}",
+        )
+        c.check(
+            len(source_commands) == 10
+            and opencode_commands == source_commands
+            and agents_commands == source_commands,
+            "project payload contains 10 commands in .opencode/commands and .agents/commands",
+            f"opencode={opencode_commands} agents={agents_commands}",
+        )
+        payload_eval = payload / "scripts" / "eval_skills.py"
+        payload_generator = payload / "scripts" / "new_verification_skill.py"
+        if payload_eval.is_file() and payload_generator.is_file():
+            result = run(
+                [sys.executable, payload_eval, "--static"],
+                cwd=payload,
+                timeout=180,
+            )
+            c.check(
+                result.returncode == 0
+                and "48/48 checks passed, 0 failed" in result.stdout,
+                "project payload eval_skills.py --static passes with 48/48",
+                detail_of(result),
+            )
+
+            generated = run(
+                [sys.executable, payload_generator, "ledgerly"],
+                cwd=payload,
+            )
+            ledgerly_skill = (
+                payload / ".agents" / "skills" / "verify-ledgerly" / "SKILL.md"
+            )
+            c.check(
+                generated.returncode == 0
+                and nonblank(ledgerly_skill)
+                and skill_count(payload / ".agents" / "skills") == 18,
+                "payload generator writes verify-ledgerly local skill",
+                detail_of(generated),
+            )
+            result = run(
+                [sys.executable, payload_eval, "--static"],
+                cwd=payload,
+                timeout=180,
+            )
+            c.check(
+                result.returncode == 0
+                and "48/48 checks passed, 0 failed" in result.stdout,
+                "payload eval_skills.py --static excludes generated verify-ledgerly skill",
+                detail_of(result),
+            )
+
+            generated_multi = run(
+                [sys.executable, payload_generator, "My Multi App"],
+                cwd=payload,
+            )
+            multi_skill = (
+                payload
+                / ".agents"
+                / "skills"
+                / "verify-my-multi-app"
+                / "SKILL.md"
+            )
+            c.check(
+                generated_multi.returncode == 0
+                and nonblank(multi_skill)
+                and skill_count(payload / ".agents" / "skills") == 19,
+                "payload generator writes multi-hyphen verify-my-multi-app local skill",
+                detail_of(generated_multi),
+            )
+            result = run(
+                [sys.executable, payload_eval, "--static"],
+                cwd=payload,
+                timeout=180,
+            )
+            c.check(
+                result.returncode == 0
+                and "48/48 checks passed, 0 failed" in result.stdout,
+                "payload eval_skills.py --static excludes multi-hyphen verify-* skills",
+                detail_of(result),
+            )
+        else:
+            c.bad(
+                "project payload eval_skills.py --static passes with 48/48",
+                "eval_skills.py or new_verification_skill.py missing from payload",
+            )
 
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)
@@ -1999,6 +2339,111 @@ def check_mechanisms(c: Checker) -> None:
         "commands document Decision / Rejected / Why",
     )
 
+    command_paths = sorted((ROOT / ".opencode" / "commands").glob("*.md"))
+    c.check(
+        [path.stem for path in command_paths] == sorted(COMMAND_NAMES),
+        "all 10 command files exist in .opencode/commands",
+        f"found={[path.stem for path in command_paths]}",
+    )
+
+    command_ref_problems: List[str] = []
+    command_frontmatter_problems: List[str] = []
+    for command_path in command_paths:
+        command_text = read_file(command_path)
+        frontmatter, body = split_frontmatter(command_text)
+        if (
+            frontmatter is None
+            or not re.search(r"(?m)^description:\s*\S", frontmatter)
+            or not body.strip()
+        ):
+            command_frontmatter_problems.append(command_path.name)
+        for problem in kit_ref_problems_in_text(body):
+            command_ref_problems.append(f"{command_path.name}: {problem}")
+    c.check(
+        not command_frontmatter_problems,
+        "all 10 commands have frontmatter description and non-empty body",
+        f"bad={command_frontmatter_problems}",
+    )
+    c.check(
+        not command_ref_problems,
+        "all command template/script/skill references resolve",
+        f"missing={command_ref_problems}",
+    )
+
+    skill_ref_problems: List[str] = []
+    skill_link_problems: List[str] = []
+    for skill_name in SKILL_NAMES:
+        skill_path = ROOT / skill_name / "SKILL.md"
+        skill_text = read_file(skill_path)
+        frontmatter, body = split_frontmatter(skill_text)
+        if frontmatter is None or not body.strip():
+            skill_ref_problems.append(f"{skill_name}: missing frontmatter/body")
+        for token in re.findall(r"`([^`\n]+)`", body):
+            if token in SKILL_NAMES or (
+                token.startswith("/") and token.lstrip("/") in SKILL_NAMES
+            ):
+                if resolve_kit_ref(token) is False:
+                    skill_ref_problems.append(f"{skill_name}: {token}")
+        for problem in kit_ref_problems_in_text(
+            body, skill_path.parent, allow_bare=False
+        ):
+            skill_ref_problems.append(f"{skill_name}: {problem}")
+        link_text = strip_code_blocks(body)
+        for match in MARKDOWN_LINK_RE.finditer(link_text):
+            raw = match.group(1).strip()
+            if raw.startswith(("http://", "https://", "mailto:", "#", "data:")):
+                continue
+            if raw.startswith("/"):
+                continue
+            target = raw.split("#", 1)[0].split("?", 1)[0].strip("<>")
+            if target and not (skill_path.parent / target).exists():
+                skill_link_problems.append(f"{skill_name}: {raw}")
+    c.check(
+        not skill_ref_problems,
+        "all 17 SKILL.md kit template/script/skill references resolve",
+        f"missing={skill_ref_problems[:10]}",
+    )
+    c.check(
+        not skill_link_problems,
+        "all relative Markdown links in 17 SKILL.md files resolve",
+        f"missing={skill_link_problems[:10]}",
+    )
+
+    renderer = SCRIPTS / "render-command-skill.py"
+    c.check(nonblank(renderer), "scripts/render-command-skill.py exists and is non-blank")
+    if renderer.is_file() and command_paths:
+        with tempfile.TemporaryDirectory() as td:
+            render_dir = Path(td) / "rendered skills"
+            for command_path in command_paths:
+                result = run(
+                    [sys.executable, renderer, str(command_path), str(render_dir)],
+                    cwd=Path(td),
+                )
+                rendered_path = render_dir / command_path.stem / "SKILL.md"
+                rendered = read_file(rendered_path)
+                rendered_fm, rendered_body = split_frontmatter(rendered)
+                source_fm, source_body = split_frontmatter(read_file(command_path))
+                name_ok = bool(
+                    rendered_fm
+                    and re.search(
+                        r"(?m)^name:\s*" + re.escape(command_path.stem) + r"\s*$",
+                        rendered_fm,
+                    )
+                )
+                description_ok = bool(
+                    rendered_fm and re.search(r"(?m)^description:\s*\S", rendered_fm)
+                )
+                c.check(
+                    result.returncode == 0
+                    and rendered_path.is_file()
+                    and name_ok
+                    and description_ok
+                    and bool(rendered_body.strip())
+                    and rendered_body.strip() == source_body.strip(),
+                    f"render-command-skill.py renders {command_path.stem} with valid frontmatter and body",
+                    detail_of(result),
+                )
+
 
 # --------------------------------------------------------------------------
 # docs
@@ -2149,6 +2594,105 @@ def check_docs(c: Checker) -> None:
         "README.payload.md documents the payload scripts and RULES.kit.md",
     )
 
+    link_failures: List[str] = []
+    for doc_path in markdown_docs_for_links():
+        link_failures.extend(relative_link_problems(doc_path))
+    c.check(
+        not link_failures,
+        "all relative Markdown links/images in root docs, templates and docs/ resolve",
+        f"broken={link_failures[:10]}",
+    )
+
+    rating_report = PLANS / "2026-12-22-mega-improvement" / "rating-2026-12-22.md"
+    stale_rating_hits: List[str] = []
+    if rating_report.is_file():
+        stale_pattern = re.compile(
+            r"\brating\b[^.\n]{0,100}\b(?:pending|not yet|no new score)\b|"
+            r"\b(?:pending|no new score)\b[^.\n]{0,100}\brating\b",
+            re.IGNORECASE,
+        )
+        for rel in (
+            "HANDOVER.md",
+            "RATING.md",
+            "RATING-EVIDENCE.md",
+            "README.md",
+            "memory-bank/activeContext.md",
+        ):
+            for line_no, line in enumerate(read_file(ROOT / rel).splitlines(), 1):
+                if stale_pattern.search(line):
+                    stale_rating_hits.append(
+                        f"{rel}:{line_no}: {line.strip()[:100]}"
+                    )
+    c.check(
+        not stale_rating_hits,
+        "docs do not claim the fresh rating is pending when the rating report exists",
+        f"stale={stale_rating_hits}",
+    )
+
+    session_for_zip = read_file(ROOT / "memory-bank" / "SESSION.md")
+    zip_evidenced = bool(
+        re.search(r"skills-2026-12-22\.zip", session_for_zip)
+        and ("unzip -t" in session_for_zip or "testzip" in session_for_zip)
+    )
+    handover = read_file(ROOT / "HANDOVER.md")
+    parked_match = re.search(
+        r"(?ms)^Parked or pending[^\n]*\n(?:\s*\n)?((?:[-*][^\n]*\n?)+)",
+        handover,
+    )
+    parked_block = parked_match.group(1) if parked_match else ""
+    zip_stale: List[str] = []
+    if zip_evidenced:
+        if "zip" in parked_block.lower():
+            zip_stale.append("HANDOVER parked block still lists the zip")
+        if re.search(r"(?im)^\s*-\s*Rebuilt release zip\b", handover):
+            zip_stale.append("HANDOVER still lists the rebuilt release zip as parked")
+    c.check(
+        not zip_stale,
+        "HANDOVER does not list the release zip as parked when unzip/testzip evidence exists",
+        f"stale={zip_stale}",
+    )
+
+    active = read_file(ROOT / "memory-bank" / "activeContext.md")
+    active_problems: List[str] = []
+    if re.search(r"omp[`'\"]?\s+absent", active, re.IGNORECASE):
+        active_problems.append("still claims omp is absent")
+    if not re.search(r"(?:paid|approval|pinned model|model pin)", active, re.IGNORECASE):
+        active_problems.append("missing paid-approval/model parking reason")
+    if "2026-12-23-real-project-a-grade" not in active:
+        active_problems.append("missing active 2026-12-23 validation plan reference")
+    c.check(
+        not active_problems,
+        "activeContext.md records current parked reasons and the active validation plan",
+        f"problems={active_problems}",
+    )
+
+    outcome_data, outcome_error = load_json(ROOT / "evals" / "outcome_cases.json")
+    outcome_ids = (
+        [
+            case.get("id")
+            for case in outcome_data.get("cases", [])
+            if isinstance(case, dict)
+        ]
+        if isinstance(outcome_data, dict)
+        else []
+    )
+    evals_readme = read_file(ROOT / "evals" / "README.md")
+    outcome_section = re.search(
+        r"(?ms)^## Deterministic outcome gate.*?(?=^## |\Z)", evals_readme
+    )
+    listed_outcome_ids = (
+        re.findall(
+            r"(?m)^-\s+`([^`]+)`:\s", outcome_section.group(0)
+        )
+        if outcome_section
+        else []
+    )
+    c.check(
+        bool(outcome_ids) and listed_outcome_ids == outcome_ids,
+        "evals/README.md outcome case IDs match evals/outcome_cases.json",
+        f"json={outcome_ids} readme={listed_outcome_ids} error={outcome_error}",
+    )
+
 
 # --------------------------------------------------------------------------
 # closure
@@ -2197,29 +2741,39 @@ def check_closure(c: Checker) -> None:
         not TEMPLATE_HEADER_RE.search(verification),
         "verification.md has no template header placeholders",
     )
+    table_problems = verification_table_problems(verification)
+    c.check(
+        not table_problems,
+        "verification.md rows have non-empty evidence and no pending/unchecked status",
+        f"problems={table_problems[:10]}",
+    )
 
     session = read_file(ROOT / "memory-bank" / "SESSION.md")
+    entries = session_entries(session)
     entry_found = False
     verified_found = False
-    for match in re.finditer(r"(?m)^##\s+(.*)$", session):
-        heading = match.group(1)
+    for heading, segment in entries:
         if EXPECTED_DATE not in heading:
             continue
         entry_found = True
-        start = match.end()
-        next_heading = re.search(r"(?m)^##\s+", session[start:])
-        segment = session[start : start + next_heading.start()] if next_heading else session[start:]
-        verified = re.search(r"\*\*Verified:\*\*\s*([^\n]+)", segment)
-        if verified:
-            value = verified.group(1).strip()
-            if value and not value.lower().startswith("none"):
-                tokens = ("`", "->", "verify", "python", "passed", "failed", "bash")
-                if any(token in value.lower() for token in tokens):
-                    verified_found = True
+        if verified_has_command_and_result(session_verified_field(segment)):
+            verified_found = True
     c.check(entry_found, f"SESSION.md has a {EXPECTED_DATE} entry")
     c.check(
         verified_found,
         f"SESSION.md {EXPECTED_DATE} entry has a Verified command and result",
+    )
+    latest_heading, latest_segment = entries[-1] if entries else ("", "")
+    latest_verified = session_verified_field(latest_segment)
+    c.check(
+        bool(re.search(r"\d{4}-\d{2}-\d{2}", latest_heading)),
+        "SESSION.md latest entry heading is dated",
+        f"heading={latest_heading}",
+    )
+    c.check(
+        verified_has_command_and_result(latest_verified),
+        "SESSION.md latest entry Verified includes a command and result",
+        f"latest={latest_heading}; verified={(latest_verified or '')[:120]}",
     )
     c.check(
         nonblank(ROOT / "memory-bank" / "logs" / f"{EXPECTED_DATE}.md"),

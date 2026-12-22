@@ -248,6 +248,7 @@ def install_commands(
     cwd: Path,
     home: Optional[str],
     force: bool,
+    include_wrappers: bool = True,
 ) -> None:
     out = commands_root(target, dest, cwd, home)
     if not out.exists() and not out.is_symlink():
@@ -258,8 +259,9 @@ def install_commands(
             if copy_command_file(cmd, out / cmd.name, force):
                 print(f"  installed command {cmd.name}")
     elif target in ("codex", "antigravity", "project"):
-        for cmd in command_files():
-            render_command_skill(cmd, out, force, home_base(home))
+        if include_wrappers:
+            for cmd in command_files():
+                render_command_skill(cmd, out, force, home_base(home))
     else:
         raise InstallError(f"unknown target: {target}")
 
@@ -277,6 +279,7 @@ def install_target(
     cwd: Path,
     home: Optional[str],
     force: bool,
+    include_wrappers: bool = True,
 ) -> None:
     out = skills_root(target, dest, cwd, home)
     print(f"target: {target} -> {out}")
@@ -294,7 +297,7 @@ def install_target(
                 continue
         shutil.copytree(src, dst)
         print(f"  installed {skill}")
-    install_commands(target, dest, cwd, home, force)
+    install_commands(target, dest, cwd, home, force, include_wrappers)
 
 
 def copy_payload_file(src: Path, dst: Path, force: bool) -> None:
@@ -433,6 +436,11 @@ def install_payload(dest_dir: str, force: bool, home: Optional[str]) -> None:
     for cmd in command_files():
         copy_payload_file(cmd, commands_out / cmd.name, force)
 
+    agents_commands_out = dest / ".agents" / "commands"
+    agents_commands_out.mkdir(parents=True, exist_ok=True)
+    for cmd in command_files():
+        copy_payload_file(cmd, agents_commands_out / cmd.name, force)
+
     scripts_out = dest / "scripts"
     scripts_out.mkdir(parents=True, exist_ok=True)
     for name in PAYLOAD_SCRIPTS:
@@ -536,7 +544,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     print(f"  {skill}")
                 continue
             install_target(
-                target, args.dest, cwd, args.home, bool(args.force)
+                target,
+                args.dest,
+                cwd,
+                args.home,
+                bool(args.force),
+                include_wrappers=not (bool(args.payload) and target == "project"),
             )
 
         if args.commands:

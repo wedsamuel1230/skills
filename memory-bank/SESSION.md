@@ -117,3 +117,32 @@
 **Artifact:** `D:/Github/skills-2026-12-22.zip` — 429181 bytes, 273 entries / 212 files, 18 `SKILL.md` (17 bundled + optional `writing-plans`), no `.git`/caches/zips; integrity `unzip -t` -> No errors detected / `zipfile.testzip()` -> None; sha256 `5f2650b32e163c023ef97fb77478c67359901fcbcf95f292af26dd96c23bea3b`.
 
 **Status:** ✅ Complete (commit `25a8f632ac3a956fc700ca063d3651b5c371be40` plus final Learn commit `docs: learn and release 2026-12-22 mega-improvement`; parked items unchanged).
+
+---
+
+## 2026-12-23 — Ledgerly real-project validation integration and kit closure evidence
+
+**Objective:** Integrate the real-project validation evidence, kit fixes, runtime matrix and live-eval status into the kit repo for `2026-12-23-real-project-a-grade`, assemble a self-contained Ledgerly evidence pack, update plan/tickets/verification/risks/activeContext, verify the kit tree, and commit locally (no push, no Grade A/rating claim, no release zip rebuild).
+
+**Actions:**
+- Assembled `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/e2e/`: copied key Ledgerly plan artifacts (`discovery.md`, `spec.md`, `tickets.md`, `plan.md`, `principles.md`, `risks.md`, `tdd.md`, `verification.md`, `convergence.md`, `review.md`, `review-fresh.md`, `handoff.md`, `retro.md`, `features.json`, `verify_gates.py`, research notes, 7 evidence files, ADRs, FEATURE_REQUEST, generated `verify-ledgerly/SKILL.md`) and wrote `ledgerly-summary.md` with path, final SHA `43c208c8f0e1a600855480df851127c756bf5d07`, baseline `4174309`, section list, acceptance counts (60 tests, 10 gates, 48/48 static, 7/7 outcome, 31 bank), F1-F7/N1 resolution at `17f6308`/`49435a0`, and kit runtime/kit-fix/live evidence index.
+- Updated `tickets.md`: T01-T05 and T07 checked/done with commit SHAs and evidence; T06 records fake-`omp` mechanics, Codex/AntiGravity checks, live smoke/full-run status, A/B and harness-session parked; T08 records next steps (fresh kit review, external rating, rebuilt release zip deferred; remote CI/push parked).
+- Rewrote `verification.md` R1-R17 with recorded checks/results/evidence, Ledgerly CSV acceptance and edge-case tables, fresh-review summary, kit runtime/fixes evidence, deferred T08 sections and no pending/to-record rows; updated `risks.md` statuses/residuals, `plan.md` status + execution status §15, and `memory-bank/activeContext.md`.
+- Included kit-fixer changes (`install.py`, `scripts/verify.py`, `scripts/eval_skills.py`, `README.md`, `README.payload.md`, `evals/README.md`, `HANDOVER.md`, `RATING.md` parked wording, activeContext) and `evidence/kit-fixes-2026-12-23.md`, `evidence/runtime-2026-12-23.md`, `evidence/live-probe-2026-12-23.md` in the integration.
+- Re-ran independent read-only Ledgerly verification at final tree `43c208c`: `PYTHONDONTWRITEBYTECODE=1 python scripts/check.py` -> 60 tests OK; `unittest discover` -> 60 OK (12/6/17/14/11); `verify_feature.py` -> 10 PASS; payload `eval_skills.py --static` -> 48/48; `--outcome` -> 7/0/0; `validate_memory_bank.py .` -> 31/0; `git status` clean.
+- Full bounded live trigger eval completed by `live-probe` in a temp copy (including current `scripts/`/`overrides/`): `python scripts/eval_skills.py --live --model opencode-go/deepseek-v4.1-flash --trials 3`, `omp/19.8.9`, 2026-12-23T03:29:43+08:00→03:41:10+08:00 (686.89s), **exit 0**; stdout `live: 68/68 cases at >=0.5 pass rate (3 trials/case)`; every case **3/3** (**204/204 trials**), all **17 skills avg 1.00**, no errors/timeouts; results `evals/results-live-2026-12-23.md` (sha256 `6db28b4a6bf4d31deaf4c98e9639dda155fec334280cb13c68a4a30be5e13bdb`), copied to `evidence/live/results-live-2026-12-23.md` with `evidence/live/summary.md`; no held-out tuning. Task-level A/B, harness-level Ledgerly session, Codex temp-home live load and AntiGravity runtime remain parked (no lift claim).
+
+**Verified:** `python scripts/verify.py` -> 287 passed, 0 failed (exit 0); `python scripts/verify_feature.py 2026-12-22-mega-improvement` -> 11 passed, 0 failed (exit 0); `python scripts/eval_skills.py --static` -> 66/66 checks passed, 0 failed (exit 0); `python scripts/eval_skills.py --outcome` -> 7 passed, 0 failed, 0 pending (exit 0); `python scripts/sync-skills.py --check` -> OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s) (exit 0); `python scripts/validate_memory_bank.py .` -> 79 passed, 0 failed (exit 0); `bash -n install.sh scripts/find_python.sh scripts/verify.sh scripts/verify-feature.sh scripts/eval-skills.sh evals/eval-behaviour.sh` -> OK; `python -m py_compile install.py scripts/verify.py scripts/eval_skills.py scripts/verify_feature.py scripts/validate_memory_bank.py scripts/sync-skills.py scripts/new_verification_skill.py` -> OK; Ledgerly `check.py` -> 60 tests OK, 10 gates PASS, static 48/48, outcome 7/7, bank 31/0; live trigger eval `python scripts/eval_skills.py --live --model opencode-go/deepseek-v4.1-flash --trials 3` -> exit 0, 68/68 cases, 204/204 trials, 17 skills avg 1.00 (sha256 `6db28b4a6bf4d31deaf4c98e9639dda155fec334280cb13c68a4a30be5e13bdb`).
+
+**Decisions:**
+- [DEC] Record T06 live trigger eval result from actual output (exit 0, 68/68 cases, 204/204 trials, 17 skills avg 1.00); do not tune held-out cases or claim A/B lift (A/B parked).
+- [DEC] Defer fresh kit review, external fresh-context rating, score/Grade A update and release zip rebuild to T08; keep prior 85/100 (B) as the last recorded rating.
+- [DEC] Keep remote CI/push parked pending Wed's confirmation; no push performed; existing `D:/Github/skills-2026-12-22.zip` untouched.
+- [DEC] Keep human manual Ledgerly UI checks explicitly parked (`Manual: not performed (parked; no human operator)`); scripted Chrome evidence is separately labelled.
+
+**Lessons:**
+- [LESSON] Integrate validation evidence as a dated, indexed pack with exact SHAs/counts re-verified from the final tree rather than copied claims.
+- [LESSON] Keep closure docs validator-friendly: no `pending`/`to record` rows; express deferred items as explicit parked/deferred prose with evidence.
+- [LESSON] `--target project --payload` must not mix command wrappers into `.agents/skills`; generated `verify-*` skills need payload-layout exclusion from bundled-skill counts.
+
+**Status:** ✅ Integration committed locally as `feat: validate kit on real Ledgerly project and close E2E evidence` (commit SHA recorded in git log; no push); T01-T05/T07 complete, T06 evidence recorded with A/B parked, T08 fresh kit review + external rating + release zip deferred, remote CI parked.

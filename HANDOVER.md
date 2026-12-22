@@ -141,18 +141,19 @@ python scripts/verify.py --check supply-chain
 - Delete skills you do not use. An unused skill still costs context.
 - Distribution is copy-only: no `npx`, no `skills.sh`, no auto-running skill scripts.
 
-## 8. Current state and parked items (2026-12-22)
+## 8. Current state and parked items (2026-12-23 update)
 
-The 2026-12-22 mega-improvement is built: `install.py` + `.sh`/`.ps1` wrappers; stdlib `scripts/verify.py`/`verify_feature.py`/`validate_memory_bank.py`; pinned sources and `sources.lock.json`; reviewed sync PR workflow; 17-skill evals with description overrides; `RULES.md`, `GLOSSARY.md`, ADRs 0004-0008; verification-skill generator and Learn ladder.
+The 2026-12-22 mega-improvement is built and closed: `install.py` + `.sh`/`.ps1` wrappers; stdlib `scripts/verify.py`/`verify_feature.py`/`validate_memory_bank.py`; pinned sources and `sources.lock.json`; reviewed sync PR workflow; 17-skill evals with description overrides; `RULES.md`, `GLOSSARY.md`, ADRs 0004-0008; verification-skill generator and Learn ladder.
+
+Learn closure recorded the fresh plain-agent rating **85/100 (B)** in `RATING.md`, `RATING-EVIDENCE.md` and `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`, and built release zip `D:/Github/skills-2026-12-22.zip` with `unzip -t`/`zipfile.testzip` integrity evidence and sha256 recorded in `memory-bank/SESSION.md` and `verification.md`.
+
+The 2026-12-23 validation plan `memory-bank/plans/2026-12-23-real-project-a-grade/` is active on Ledgerly (`D:/Github/skills-e2e-project-2026-12-23`). See `memory-bank/activeContext.md` for current status; kit fixes from that validation are recorded under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/`.
 
 Parked or pending — not claimed as done:
 
-- Fresh plain-agent rating after the improvement (T10 pending; no new score in `RATING.md`).
-- Live paid 3-trial eval run.
-- Live Codex/AntiGravity runtime verification.
-- CI matrix green on a remote.
-- Rebuilt release zip with `unzip -t` integrity evidence.
-- No remote push has been performed; that waits for Wed's confirmation.
+- Live paid 3-trial eval run (`--live`) and task-level outcome A/B — parked; `omp` 19.8.9 is present on the 2026-12-23 host, but the paid run needs approval and a pinned model.
+- Live Codex/AntiGravity runtime verification — parked (Codex CLI is present; AntiGravity CLI is absent).
+- CI matrix green on a remote and any remote push — parked; requires Wed's confirmation, no push has been performed.
 
 ## 9. Where to go next
 

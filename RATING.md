@@ -83,7 +83,7 @@ The fresh rating raised Workflow from 13 to 14 and Documentation honesty from 8 
 ## Remaining gaps to A
 
 1. **Remote CI not executed.** The ubuntu/macos/windows matrix is statically checked but has not run on a real remote; execution happened on one Windows host, and stock macOS Bash 3.2 is unverified at runtime.
-2. **Live eval and outcome A/B parked.** The paid 3-trial trigger eval was not run (`omp` absent locally), and no task-level A/B measures whether a skill improves an outcome.
+2. **Live eval and outcome A/B parked.** The paid 3-trial trigger eval was not run on the rating host (`omp` was absent there; the 2026-12-23 host has `omp` 19.8.9, but a paid run still needs approval and a pinned model), and no task-level A/B measures whether a skill improves an outcome.
 3. **Live Codex/AntiGravity parked.** Their runtime behavior and trigger/description handling remain unverified; Codex description omission is acknowledged.
 4. **Checks are largely text-presence.** Many `verify.py` checks assert phrases/conventions rather than behavior; playbook adherence and skill efficacy are unmeasured.
 

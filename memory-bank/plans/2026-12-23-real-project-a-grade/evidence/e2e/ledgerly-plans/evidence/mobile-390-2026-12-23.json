@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-23",
+  "operator": "csv-builder remediation worker (scripted)",
+  "kind": "scripted",
+  "mode": "headless Chrome via temporary CDP harness outside the repo (not committed, no project dependency)",
+  "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "emulation": {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": false},
+  "fixture": "temporary ledger with temp server on ephemeral port; 3 seeded transactions (Food, food, Transport)",
+  "before_fix": {
+    "viewportWidth": 390,
+    "docScrollWidth": 632,
+    "bodyScrollWidth": 632,
+    "noHorizontalOverflow": false,
+    "button": {"width": 577.9375, "left": 37, "right": 614.9375, "withinViewport": false, "disabled": false, "visible": true},
+    "note": "Real overflow found by the new scripted check: .layout grid track expanded to max-content of the table/panels"
+  },
+  "after_fix": {
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "docScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "noHorizontalOverflow": true,
+    "button": {
+      "exists": true,
+      "text": "Export CSV",
+      "type": "button",
+      "disabled": false,
+      "width": 301,
+      "height": 44,
+      "left": 37,
+      "right": 338,
+      "top": 2151.578125,
+      "withinViewport": true,
+      "visible": true
+    },
+    "hintVisible": true,
+    "filtersGridColumns": "301px",
+    "singleColumnFilters": true,
+    "fix": "web/styles.css .layout { grid-template-columns: minmax(0, 1fr); }"
+  },
+  "assertions": "passed",
+  "exit_code": 0,
+  "output": "MOBILE_CHECK: all assertions passed"
+}

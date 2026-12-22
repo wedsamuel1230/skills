@@ -45,25 +45,42 @@ CANTONESE_RE = re.compile(r"(\u5ee3\u6771\u8a71|Cantonese)\s*[:\uff1a]")
 CJK_RE = re.compile(r"[\u3400-\u9fff]")
 
 
-def skills_in_dir(directory: Path) -> list[str]:
+def skills_in_dir(
+    directory: Path, exclude_generated_verification: bool = False
+) -> list[str]:
     if not directory.is_dir():
         return []
-    return sorted(
-        p.name
-        for p in directory.iterdir()
-        if p.is_dir() and not p.name.startswith(".") and (p / "SKILL.md").is_file()
-    )
+    names: list[str] = []
+    for path in directory.iterdir():
+        if not path.is_dir() or path.name.startswith("."):
+            continue
+        if not (path / "SKILL.md").is_file():
+            continue
+        if exclude_generated_verification and path.name.startswith("verify-"):
+            continue
+        names.append(path.name)
+    return sorted(names)
 
 
 def resolve_skills(root: Path = ROOT) -> tuple[str, Path, list[str]]:
-    """Resolve the skill layout: repo root */SKILL.md or payload .agents/skills/*/SKILL.md."""
+    """Resolve repo root */SKILL.md or payload .agents/skills/*/SKILL.md.
+
+    Payload layouts exclude generated project-local verify-* skills from the
+    bundled bundle membership; repo layouts remain strict and include every
+    root skill folder.
+    """
     root_skills = skills_in_dir(root)
     if root_skills:
         return "repo", root, root_skills
     payload_dir = root / ".agents" / "skills"
-    payload_skills = skills_in_dir(payload_dir)
+    all_payload_skills = skills_in_dir(payload_dir)
+    payload_skills = skills_in_dir(
+        payload_dir, exclude_generated_verification=True
+    )
     if payload_skills:
         return "payload", payload_dir, payload_skills
+    if all_payload_skills:
+        return "payload", payload_dir, []
     return "repo", root, []
 
 

@@ -42,17 +42,19 @@ Fails closed on any of these:
 8. `yue` or `mixed` prompts are absent overall, or train/held-out ratio leaves the ~60/40 band (0.55-0.65) for trigger cases or overall.
 9. `outcome_cases.json` is invalid, has fewer than three cases, unsupported fixtures, duplicate ids, or malformed expected fields.
 
-The check runs per-skill contract and parity checks, so failures name the skill. It does not use git and does not re-hash skill bodies; upstream body hashes belong to the supply-chain lockfile/verify checks.
+The check runs per-skill contract and parity checks, so failures name the skill. It does not use git and does not re-hash skill bodies; upstream body hashes belong to the supply-chain lockfile/verify checks. In payload layout, generated project-local `verify-*` skills under `.agents/skills/` are excluded from bundled-skill count, description, parity and trigger coverage checks; repo layout remains strict and counts every root skill folder.
 
 ## Deterministic outcome gate (`--outcome`)
 
-Each case is executed in a fresh `tempfile.TemporaryDirectory` by copying repo scripts/templates into the temp fixture repo (so repo-root resolution is sandboxed) and calling `sys.executable`:
+Each case is executed in a fresh `tempfile.TemporaryDirectory` by copying repo scripts/templates into the temp fixture repo (so repo-root resolution is sandboxed) and calling `sys.executable`. The seven cases in `outcome_cases.json` are:
 
-- `verify_feature.py` fails closed on `passes:false` (non-zero exit).
-- `verify_feature.py` accepts a list check with the `{python}` placeholder, executes it when `passes:true`, and exits zero.
-- `verify_feature.py` fails closed on a missing `check` gate.
-- `new_verification_skill.py demo` generates `verify-demo/SKILL.md` with Launch, Doctor, Drive, Evidence and Cleanup sections and scripted vs human/hardware evidence wording.
-- `new_verification_skill.py` with no app name exits non-zero.
+- `verify-feature-pending-fails-closed`: `verify_feature.py` fails closed on `passes:false` (non-zero exit).
+- `verify-feature-passing-list-check`: `verify_feature.py` accepts a list check with the `{python}` placeholder, executes it when `passes:true`, and exits zero.
+- `verify-feature-missing-gate-fails-closed`: `verify_feature.py` fails closed on a missing `check` gate.
+- `new-verification-skill-sections-and-evidence`: `new_verification_skill.py demo` generates `verify-demo/SKILL.md` with Launch, Doctor, Drive, Evidence and Cleanup sections and scripted vs human/hardware evidence wording.
+- `new-verification-skill-missing-app`: `new_verification_skill.py` with no app name exits non-zero.
+- `new-verification-skill-quoted-app`: an app name containing a double quote generates a valid double-quoted JSON/YAML description scalar containing the exact app name.
+- `new-verification-skill-newline-app`: an app name containing a newline is rejected with a non-zero exit and no `SKILL.md` is created.
 
 If a required script or template is absent, the case prints `PENDING <id>: missing dependency: ...` and the run exits 2. This keeps unfinished dependencies visible instead of reporting a false pass. No model, network, or paid call is used.
 

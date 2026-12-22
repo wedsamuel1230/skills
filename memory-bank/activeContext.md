@@ -6,21 +6,26 @@ This repo is a portable snapshot of the core engineering skills plus a pipeline.
 
 ## Current Task
 
-2026-12-22 mega-improvement **T01-T10 are complete**. T10 closed at `25a8f632ac3a956fc700ca063d3651b5c371be40` plus the final Learn commit: fresh plain-agent rating **85/100 (B)** recorded and applied (`rating-2026-12-22.md`, `RATING.md`, `RATING-EVIDENCE.md`, `README.md`, explainer page), and release zip `D:/Github/skills-2026-12-22.zip` built and integrity-verified (`unzip -t` OK, `zipfile.testzip` OK; sha256 recorded in `memory-bank/SESSION.md` and `verification.md`). `python scripts/verify.py` is green, `verify_feature.py` 11/11 PASS, evals static 66/66 and outcome 7/0/0, sync check OK, bank validates 42/0.
+2026-12-22 mega-improvement **T01-T10 are complete**. T10 closed at `25a8f632ac3a956fc700ca063d3651b5c371be40` plus the final Learn commit: fresh plain-agent rating **85/100 (B)** recorded and applied (`rating-2026-12-22.md`, `RATING.md`, `RATING-EVIDENCE.md`, `README.md`, explainer page), and release zip `D:/Github/skills-2026-12-22.zip` built and integrity-verified (`unzip -t` OK, `zipfile.testzip` OK; sha256 recorded in `memory-bank/SESSION.md` and `verification.md`).
+
+**Active validation `memory-bank/plans/2026-12-23-real-project-a-grade/` (kit) on Ledgerly (`D:/Github/skills-e2e-project-2026-12-23`) is integrated.** Ledgerly is complete at final commit `43c208c8f0e1a600855480df851127c756bf5d07` (baseline `4174309`): CSV export delivered end to end, 60 tests OK, 10 feature gates PASS, payload eval static 48/48 and outcome 7/7, bank validator 31/0, fresh-context review at `960cb5a` (F1-F7) remediated in `0595a50`, re-review at `17f6308` verdict `ready for kit closure`, N1 fixed in `49435a0`; evidence pack copied under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/e2e/` with `ledgerly-summary.md`. Kit fixes from that validation are done (stale docs, behavioral/consistency checks in `scripts/verify.py`, `--target project --payload` wrapper-pollution fix in `install.py`, generated `verify-*` exclusion in `scripts/eval_skills.py`) and recorded in `evidence/kit-fixes-2026-12-23.md`. Runtime matrix (Windows PowerShell 5.1/pwsh 7/Git Bash, WSL Ubuntu) is recorded in `evidence/runtime-2026-12-23.md`. Live trigger eval completed: pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`), 2026-12-23, smoke 1/1 passed (4.03s); full run `python scripts/eval_skills.py --live --model opencode-go/deepseek-v4.1-flash --trials 3` in a temp copy: **exit 0**, 68/68 cases ≥0.5, every case 3/3 (**204/204 trials**), all 17 skills avg **1.00**, 686.89s (03:29:43→03:41:10 +08:00), no errors/timeouts; results `evals/results-live-2026-12-23.md` (sha256 `6db28b4a6bf4d31deaf4c98e9639dda155fec334280cb13c68a4a30be5e13bdb`) + `evidence/live/{summary.md,results-live-2026-12-23.md}`. Task-level A/B and harness-level Ledgerly session remain parked (no lift claim). The kit integration commit is `feat: validate kit on real Ledgerly project and close E2E evidence` (local, no push). No new rating or Grade A is claimed; prior **85/100 (B)** remains the last recorded rating.
 
 ## Pending (parked only)
 
-- [x] T01-T09 build and fresh-context review (F1-F7 closed at `8085842`).
-- [x] T10 closure artifacts (convergence, verification, features F1-F11, SESSION/logs).
-- [x] Fresh plain-agent rating 85/100 (B) applied to RATING/evidence/README/page.
-- [x] Release zip `D:/Github/skills-2026-12-22.zip` built with integrity + sha256 evidence.
+- [x] T01-T05 and T07 Ledgerly validation, kit fixes, runtime matrix and evidence pack complete.
+- [x] Fake-`omp` live-runner mechanics and Codex/AntiGravity checks recorded (Codex limits noted; AntiGravity CLI absent).
+- [x] Full 68×3 live trigger eval completed on `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`): exit 0, 68/68 cases, 204/204 trials, 17 skills avg 1.00, 686.89s; results in `evals/results-live-2026-12-23.md` and `evidence/live/`.
+- [ ] T08 fresh kit review of the frozen integration SHA, then external fresh-context AI rating with raw report under `evidence/rater/`; no Grade A or new score claimed yet.
+- [ ] T08 rebuilt release zip including new plan/evidence/fixes with integrity + sha256 (deferred until after fresh review/external rating; existing `D:/Github/skills-2026-12-22.zip` unchanged).
 - [ ] Remote CI matrix run (ubuntu/macos/windows) and any private remote/push — parked; requires Wed's confirmation, no push performed.
-- [ ] Live paid 3-trial trigger eval (`--live`) and task-level outcome A/B — parked (`omp` absent locally).
-- [ ] Live Codex/AntiGravity runtime verification — parked.
+- [ ] Task-level outcome A/B on Ledgerly copies — parked (no lift claim); harness-level Ledgerly skill-session test deferred.
+- [ ] Live Codex/AntiGravity runtime verification — parked (Codex CLI present but temp-home skill load not observable and `exec` blocked 403; AntiGravity CLI absent).
+- [ ] Live paid eval approval caveat: the bounded trigger eval was approved and run; any further paid evaluations need approval and a pinned model (`omp` 19.8.9 present).
+- [ ] Real Bash 3.2 / Docker Linux container / macOS runtime — parked (daemon stopped, no runtime; static Bash-4 scan only; no runtime claim).
 
 ## Recovery Instructions
 
-Read `PIPELINE.md`, then `memory-bank/plans/2026-12-22-mega-improvement/spec.md`, `tickets.md` and `verification.md`, plus `RATING.md` and `memory-bank/SESSION.md`. Run `python scripts/verify.py` to confirm the green baseline. All T01-T10 work is complete; only the parked items above remain. Do not recreate the memory bank or re-copy the skills; do not push a remote or run paid live evals without Wed's confirmation.
+Read `PIPELINE.md`, then the active `memory-bank/plans/2026-12-23-real-project-a-grade/` plan, tickets, verification, risks and evidence (start with `evidence/e2e/ledgerly-summary.md`), plus the prior `memory-bank/plans/2026-12-22-mega-improvement/` spec, tickets and verification, `RATING.md` and `memory-bank/SESSION.md`. Run `python scripts/verify.py` to confirm the current baseline. Ledgerly is managed by its own tickets and is not edited from this repo. The next action is a fresh-context kit review of the frozen integration SHA, then the external fresh rating and release zip; do not push a remote or claim Grade A / a new score without recorded output. Do not recreate the memory bank or re-copy the skills.
 
 ---
 *Last Updated: 2026-12-23*
