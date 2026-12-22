@@ -195,3 +195,40 @@ Standards findings:
 ### Updated verdict
 
 **blocked** — F1–F6 are closed and verified, but new regression **F7 (P1)** breaks shipped payload wrapper scripts; fix F7 and add payload-wrapper regression coverage before claiming closure. T10 closure artifacts (convergence, verification evidence, SESSION/logs, activeContext, fresh rating, release zip + `unzip -t`, remote CI/push confirmation) remain expected pending work.
+
+## F7 fix verification
+
+**Reviewed commit:** `808584204b8bc660d87f5ee1ff654fb31cc8dc02` (parent `54d2de159b827f96804e5b838ed46602cf5e3736`)
+**Date:** 2026-12-23
+**Scope:** F7 payload helper fix and regression checks. No code edited by reviewer.
+
+### Change inspected
+
+- `install.py`: `PAYLOAD_SCRIPTS` now includes `"find_python.sh"`.
+- `scripts/verify.py`: payload checks now require `scripts/find_python.sh` and all wrappers, check payload README wrapper documentation, and execute payload `verify-feature.sh` and `eval-skills.sh --static` in the consumer directory.
+- Other code changes: none beyond the reviewed payload/verification checks.
+
+### Commands and outputs
+
+| Command | Result |
+|---|---|
+| `python scripts/verify.py --check installer` | **42 passed, 0 failed** (exit 0; includes payload helper and wrapper smoke checks) |
+| `python scripts/verify.py --check verification` | **38 passed, 0 failed** (exit 0) |
+| `python scripts/eval_skills.py --static` | **66/66 passed, 0 failed** (exit 0) |
+| `python scripts/eval_skills.py --outcome` | **7 passed, 0 failed, 0 pending** (exit 0) |
+| `python scripts/sync-skills.py --check` | exit 0: `OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); lockfile bodies and descriptions match` |
+| `python scripts/validate_memory_bank.py .` | **40 passed, 0 failed** (exit 0) |
+| `python scripts/verify.py` (default) | **231 passed, 18 failed** (exit 1; 7 closure + 11 pending feature gates, expected pre-T10) |
+| `bash -n` on `install.sh`, `scripts/find_python.sh`, `scripts/verify.sh`, `scripts/verify-feature.sh`, `scripts/eval-skills.sh`, `evals/eval-behaviour.sh` | all **OK** |
+| `python -m py_compile` on all changed/related Python scripts | **OK** |
+| Explicit payload smoke (`install.py --target omp --payload <temp> --home <temp>`) | install rc 0; `finder present True`; payload scripts include `find_python.sh`; payload `verify-feature.sh` rc 0 (`feature: demo`); payload `eval-skills.sh --static` rc 0 (`48/48 checks passed`); payload `eval-behaviour.sh` rc 3 parked (`omp` absent, expected) |
+
+### Status
+
+- **F7:** **closed** — payload now ships `scripts/find_python.sh`; both affected payload wrappers run successfully in a fresh consumer directory; regression checks cover helper presence and wrapper execution.
+- **F1–F6:** remain **closed** (no regression observed; installer 42/0, verification 38/0, eval/outcome 7/0/0).
+- **New findings:** none.
+
+### Verdict
+
+**ready for T10 closure** — all F1–F7 findings are closed with no open defects. T10 closure artifacts (convergence, verification evidence/status flips, SESSION/logs, activeContext, fresh plain-agent rating, rebuilt release zip + `unzip -t`, remote CI/push confirmation) remain expected pending work and are not findings.

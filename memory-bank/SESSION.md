@@ -70,3 +70,25 @@
 **Status:** ✅ Complete
 
 ---
+
+## 2026-12-22 — Mega-improvement Verify and closure (T10)
+**Objective:** Close T10 for the 2026-12-22 mega-improvement: verify fresh-context review findings F1-F7, record convergence/verification evidence, flip `features.json` gates on passing checks, update bank state, and commit closure docs.
+
+**Actions:**
+- Reviewed `spec.md`, `tickets.md`, `verification.md`, `features.json`, `review.md` and core bank files at HEAD `808584204b8bc660d87f5ee1ff654fb31cc8dc02`.
+- Marked T01-T09 done in `tickets.md` with checked acceptance boxes and command evidence; T10 in progress with Learn-stage items deferred.
+- Rewrote `verification.md` with R1-R11 traceability, edge-case evidence, fresh-context review reference and checked acceptance checklist; wrote `convergence.md` with `Status: converged` and F1-F7 closed.
+- Flipped `features.json` F1-F11 to `passes: true` only after each gate check passed.
+- Updated `activeContext.md`, wrote `memory-bank/logs/2026-12-22.md`, normalized EOL and removed caches, then committed closure docs + feature flips + `review.md` follow-up as `docs: converge and close 2026-12-22 verification` (no push).
+
+**Verified:** `python scripts/verify.py --check installer` -> 42 passed, 0 failed; `--check verification` -> 38 passed, 0 failed; `--check ci` -> 14 passed, 0 failed; `--check supply-chain` -> 18 passed, 0 failed; `--check bundle` -> 21 passed, 0 failed; `--check context` -> 10 passed, 0 failed; `--check mechanisms` -> 25 passed, 0 failed; `--check docs` -> 58 passed, 0 failed; `--check closure` -> 10 passed, 0 failed; full `python scripts/verify.py` -> 249 passed, 0 failed (exit 0); `python scripts/verify_feature.py 2026-12-22-mega-improvement` -> 11 passed, 0 failed, 0 pending; `python scripts/eval_skills.py --static` -> 66/66; `--outcome` -> 7 passed, 0 failed, 0 pending; `python scripts/sync-skills.py --check` -> OK (17 skills, 2 sources, 17 overrides, 0 pending pins); `python scripts/validate_memory_bank.py .` -> 41 passed, 0 failed; `bash -n` on all six shell scripts -> OK; `python -m py_compile` on all seven Python scripts -> OK; `bash install.sh --target omp --dry-run` -> exit 0; `bash scripts/verify.sh --check docs` -> 58/0; `bash scripts/eval-skills.sh --static` -> 66/66; `pwsh -NoProfile -File install.ps1 --target omp --dry-run` -> exit 0; temp-home and payload spaced-path smoke -> exit 0; fresh-context review at `8085842` -> F1-F7 closed, "ready for T10 closure".
+
+**Decisions:**
+- [DEC] Flip `features.json` only after each category/eval gate passed; F11 flipped after closure artifacts existed.
+- [DEC] Defer fresh plain-agent rating and rebuilt release zip + `unzip -t` to the Learn stage; no new score or zip claimed here.
+- [DEC] Keep remote CI matrix run and remote push parked pending Wed's confirmation.
+
+**Lessons:**
+- [LESSON] Closure gates require exact command/result evidence in SESSION/logs and no `pending` wording in `verification.md`; express deferred items as parked/deferred.
+
+**Status:** ✅ Closure committed; fresh rating and rebuilt zip deferred to Learn stage.
