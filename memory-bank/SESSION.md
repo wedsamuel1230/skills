@@ -249,4 +249,24 @@
 - [DEC] Bash 3.2 Linux is resolved; macOS, Docker, remote CI/push, live Codex/AntiGravity, human manual Ledgerly UI checks and new external re-rating remain parked/deferred.
 - [DEC] Raw external rater report and review appends are preserved unedited; no push/Ledgerly edits.
 
-**Status:** ✅ Round-2 remediation committed locally (commit A; SHA recorded in the follow-up zip closure entry and final report); new release zip build and docs commit B next; fresh kit re-review at commit B then new external rating remain the next steps; no push, no Grade A claim.
+**Status:** ✅ Round-2 remediation committed locally as commit A `7c1dfc5163d2a3e7f084c81c37a9f4b33990db5b`; release zip built from commit A and zip evidence committed as docs commit B.
+
+---
+
+## 2026-12-23 — Release zip 2026-12-23 and docs closure (commit B)
+
+**Objective:** Build the new release zip from commit A's clean tree, verify integrity/hash, record zip evidence and commit the docs closure as commit B without rebuilding the zip or pushing.
+
+**Actions:**
+- Built `D:/Github/skills-2026-12-23.zip` from commit A `7c1dfc5163d2a3e7f084c81c37a9f4b33990db5b` tracked clean tree (`git ls-files`, 258 tracked files): 258 entries/files, 673,173 bytes, 19 `SKILL.md` (17 bundled + optional `writing-plans` + copied `evidence/e2e/ledgerly-skill/SKILL.md`); excludes `.git`, `__pycache__`/`*.pyc`, any zip/temp/secrets; includes raw rater report, bash32, kit-polish, live harness/A-B/gpt-4o-mini subset, e2e pack and updated docs.
+- Verified `unzip -t D:/Github/skills-2026-12-23.zip` → `No errors detected in compressed data` (exit 0); Python `zipfile.testzip()` → `None`; sha256 `ed87be8e9abbf10e04613012809bcc7aa3fd5a6b4ee74e26967d8d265e497fb0`.
+- Wrote `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md`; updated `verification.md` R15/zip section/row/checklist, `activeContext.md`, `plan.md`, `tickets.md`, `risks.md`, this SESSION entry and `logs/2026-12-23.md`; committed docs + zip evidence as commit B `docs: record rebuilt 2026-12-23 release zip`.
+- Old `D:/Github/skills-2026-12-22.zip` untouched; no zip rebuild after commit B; no push; no Ledgerly edits.
+
+**Verified:** `unzip -t D:/Github/skills-2026-12-23.zip` -> No errors detected in compressed data (exit 0); `zipfile.testzip()` -> None; entries/files 258/258; size 673173 bytes; SKILL.md 19; sha256 `ed87be8e9abbf10e04613012809bcc7aa3fd5a6b4ee74e26967d8d265e497fb0`; `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> 314 passed, 0 failed (exit 0); `verify_feature.py 2026-12-22-mega-improvement` -> 11 PASS (exit 0); `eval_skills.py --static` -> 66/66; `--outcome` -> 7 passed, 0 failed, 0 pending; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> 87 passed, 0 failed; `bash -n` wrappers -> OK; `python -m py_compile` changed scripts -> OK; caches removed; clean status.
+
+**Decisions:**
+- [DEC] Zip built from commit A (not B) so the archive contains the remediation/evidence tree; zip evidence and docs close in commit B; do not rebuild zip after B.
+- [DEC] External 84.0/B remains current recorded rating; round-2 evidence/new zip await a fresh kit re-review at commit B and new external fresh-context rating; no Grade A/new score claim; no push.
+
+**Status:** ✅ Commit B `docs: record rebuilt 2026-12-23 release zip` is the final HEAD (SHA recorded in final report/git log); zip `D:/Github/skills-2026-12-23.zip` built from commit A `7c1dfc5`; remaining next step is fresh kit re-review at commit B then new external fresh-context rating; no push.
