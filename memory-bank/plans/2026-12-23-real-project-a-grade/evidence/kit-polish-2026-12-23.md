@@ -16,14 +16,14 @@ This table records the state when the polish pass finished. Later closure and R2
 | `scripts/verify.py` | 3,625 lines | 3,675 lines / 136,097 B | +50 lines (mixed-claim detector, probes, installer UX checks) |
 | `install.py` | 20,577 B | 21,803 B | +1,226 B (stderr notes, usage text) |
 
-## Current actual metrics (after closure/R2 edits, 2026-12-23)
+## Current actual metrics at frozen source commit E (2026-12-23 round-2 closure)
 
-| File | Current actual |
+| File | Current actual at frozen source E |
 |---|---|
-| `memory-bank/activeContext.md` | 37 lines / 4,698 B |
-| `HANDOVER.md` | 127 lines / 9,048 B |
+| `memory-bank/activeContext.md` | 35 lines / 3,740 B |
+| `HANDOVER.md` | 127 lines / 9,324 B |
 | `README.md` | 244 lines / 14,901 B |
-| `memory-bank/SESSION.md` | 274 lines / 37,177 B; **13 entries** (<20 threshold; no archive) |
+| `memory-bank/SESSION.md` | 315 lines / 43,805 B; **15 entries** (<20 threshold; no archive) |
 | `memory-bank/archive/sessions-2026.md` | absent (threshold not reached) |
 | `scripts/verify.py` | 3,702 lines / 137,007 B (includes R2 eval-reference check) |
 | `install.py` | 600 lines / 21,803 B |
@@ -38,7 +38,7 @@ This table records the state when the polish pass finished. Later closure and R2
 
 ## Memory-bank archive rule check
 
-`memory-bank-management` says archive only when `SESSION.md` has `>20` entries (`archive_sessions.py --threshold 20 --keep 10`). At polish pass the bank had 11 entries; current bank has **13 entries** (still below 20), so archiving is not compliant/required and `memory-bank/archive/sessions-2026.md` was not created. `SESSION.md` entries are append-only; the count remains 13 after R2 edits.
+`memory-bank-management` says archive only when `SESSION.md` has `>20` entries (`archive_sessions.py --threshold 20 --keep 10`). At polish pass the bank had 11 entries; current at frozen source commit E has **15 entries** (still below 20), so archiving is not compliant/required and `memory-bank/archive/sessions-2026.md` was not created. `SESSION.md` entries are append-only.
 
 ## Checks run at polish pass (historical)
 
@@ -62,7 +62,7 @@ This table records the state when the polish pass finished. Later closure and R2
 
 ## Remaining notes / issues
 
-- `SESSION.md` is 274 lines / 37,177 B with 13 entries (<20), so archiving is not compliant/required by the skill threshold rule; rewriting entries would violate append-only continuity.
-- R2 follow-up corrected current-state docs: external **84.0/100 (B)** on `f95dfe4` is recorded; 2026-12-23 release zip rebuilt from committed tree at commit C `6ab34305...` via `git archive` export (689,077 bytes, 262 entries/files, 19 SKILL.md, sha256 `95037753...`, 0 parity diffs; supersedes working-tree build at commit A); new external re-rating deferred. Historical metrics above remain labeled as polish-pass values; current actual counts are listed separately.
+- `SESSION.md` is 315 lines / 43,805 B with 15 entries at frozen source commit E (<20), so archiving is not compliant/required by the skill threshold rule; rewriting entries would violate append-only continuity.
+- R2 follow-up corrected current-state docs: external **84.0/100 (B)** on `f95dfe4` is recorded; 2026-12-23 release zip uses a two-commit freeze: frozen source commit E contains final R2 docs, archive built from E committed tree via `git archive` export (byte-identical to E, LF per attributes), and size/sha256/integrity/parity recorded in `evidence/zip-checksum-2026-12-23.md` added in post-build commit F; new external re-rating deferred. Historical metrics above remain labeled as polish-pass values; current actual counts are listed separately.
 - At polish pass the external raw rater report and `evidence/bash32-2026-12-23.md` were untracked files from other work; later round-2 commits recorded them under `evidence/`. Raw rater report remains unedited (sha256 `af6cedfbf09b08b1d4a4d17af7946969dbe3c5d602b9479f962907acbeb04718`).
 - No git commit or push performed in this remediation.

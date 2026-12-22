@@ -293,3 +293,23 @@
 - [DEC] Current recorded rating remains external 84.0/B at `f95dfe4`; R2 fixes and new zip await fresh kit re-review at commit D then a new external fresh-context rating; no Grade A/new score claim; no push/Ledgerly edits.
 
 **Status:** ✅ Commit C `6ab34305dd757a7e756bb459edea29af6333bd5a`; commit D `docs: record committed-tree LF release zip` is final HEAD (SHA in final report/git log); zip `D:/Github/skills-2026-12-23.zip` sha256 `95037753c6fa53fa978b9d6c84f3717c3a96183161ec43edc2dc58ee92ab0590`; next step fresh kit re-review at D then new external rating; no push.
+
+---
+
+## 2026-12-23 - Round-2 final fixes and two-commit release freeze (commit E)
+
+**Review:** appended final re-review at HEAD `8db2cd5` in `evidence/kit-review-fresh.md`, verdict blocked on R2-07/R2-06 (plus R2-08 Low): the commit-C zip contained docs claiming old commit-A zip numbers/pending status; polish/current metrics were stale; activeContext referenced commit B; zip architecture needed a frozen-source/post-build checksum split. Reviewer append preserved verbatim.
+
+**Actions:**
+- R2-06: after doc edits, measured actual current line/byte counts and updated `evidence/kit-polish-2026-12-23.md` plus quoted current metrics in `RATING.md`, `RATING-EVIDENCE.md`, `verification.md` (historical polish-pass values separated from current-at-frozen-commit values; SESSION <20 threshold, no archive).
+- R2-08: rewrote `memory-bank/activeContext.md` next step to fresh kit re-review of the final R2 HEAD then new external fresh-context rating; kept current recorded rating external 84.0/B at `f95dfe4` (prior 85/B historical; no Grade A claim).
+- R2-07: rewrote `evidence/zip-2026-12-23.md` for the two-commit freeze (frozen source commit E contains final R2 docs; archive built from E committed tree via `git archive` export; size/sha256/integrity/parity recorded in `evidence/zip-checksum-2026-12-23.md` added in immediate post-build commit F; archive cannot contain own checksum). Updated `verification.md` R15/zip section/row/checklist, `RATING.md`, `RATING-EVIDENCE.md`, `HANDOVER.md`, `activeContext.md`, plan/tickets/risks, `kit-polish`/`kit-fixes`; no current doc claims old commit-A numbers or pending zip.
+- Commit E is the frozen source; zip built from E committed tree after E; checksum record in commit F; no zip rebuild after F; no push; raw report/review append preserved.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> 315 passed, 0 failed (exit 0); `verify_feature.py 2026-12-22-mega-improvement` -> 11 PASS (exit 0); `eval_skills.py --static` -> 66/66; `--outcome` -> 7 passed, 0 failed, 0 pending; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> 89 passed, 0 failed; `bash -n` wrappers -> OK; `python -m py_compile` changed scripts -> OK; caches removed; clean status.
+
+**Decisions:**
+- [DEC] Two-commit freeze: frozen source commit E; archive built from E committed tree via `git archive` export; checksum/integrity/parity in immediate post-build commit F; archive cannot contain own checksum; no rebuild after F.
+- [DEC] Current recorded rating remains external 84.0/B at `f95dfe4`; fresh kit re-review at final HEAD F then new external fresh-context rating; no Grade A/new score claim; no push.
+
+**Status:** ✅ Commit E (this commit; SHA in report/git log) is frozen source; next step build zip from E, record checksum in commit F, fresh re-review at F then new external rating; no push.
