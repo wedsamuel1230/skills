@@ -5,9 +5,23 @@ Target: the installed engineering skill set plus its operating pipeline.
 Context: solo developer, omp harness, local git repo, long-term project work.
 Two contexts are rated separately: single-session work and multi-session work.
 
-No scores appear in this file. Score from the artifacts below.
+Scores live in `RATING.md`; this file indexes the evidence behind them and records the current external rating result.
 
 External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is not bundled. They explain the harness, not the kit; every other source is in this repo.
+
+## 2026-12-23 external fresh-context rating (current)
+
+- **Result:** **84.0 / 100 — Grade B (not A)**, confidence medium-high, on frozen kit commit `f95dfe460aecc50ee044761c4c6eebf243f2139c` (external fresh-context rater; independent score written before opening prior rating files).
+- **Raw report (unedited):** `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md`.
+- **Criteria:** Workflow 14/15, Install 12.5/15, Verification 17/20, Skill quality/provenance 13/15, Context economy 8/10, Continuity 8.5/10, Docs honesty 8/10, Eval realism 3/5 → 84.0/100.
+- **Decisive gaps:** Install 12.5 (no macOS/Docker/remote CI runtime; release zip predated the tree) and Eval realism 3 (no task-level A/B or harness session at rating time), plus context/continuity/docs deductions; no P0 integrity defect found. Prior **85/100 (B)** at `25a8f63` remains historical.
+- **Round-2 remediation evidence (completed after the report; new external re-rating deferred, no score change claimed):**
+  - Real GNU Bash 3.2.57 Linux runtime in WSL `/tmp`: syntax 6/6, `install.sh --target omp`/`all` exit 0, `verify.sh --check installer` 53/0, `verify.sh --check verification` 50/0, static 66/66, feature help — `evidence/bash32-2026-12-23.md`.
+  - Harness-level `omp` session on Ledgerly baseline `4174309` with kit payload: `skill://grilling` observed loaded and followed (round-based questions); direct "pipeline steps" prompt read no skill; 8 model-invocable kit skills in rendered system, 9 `disable-model-invocation` skills on disk — `evidence/live/harness-2026-12-23.md`.
+  - Task-level A/B: 2 tasks × 2 arms × 3 trials = 12 runs, all passed existing + hidden tests (6/6 vs 6/6), **lift 0.0 pp** (ceiling effect; no `skill://` reads in kit task runs; median 46s control vs 52s kit) — `evidence/live/ab-2026-12-23.md`.
+  - Second-model subset `github-copilot/gpt-4o-mini`: 24 calls, 11/12 cases ≥0.5, 20/24 correct, 4 unparseable, one 0/2 (`domain-modeling-pos-en-extra-train`); per-skill 0.50/0.88/0.88; limits recorded — `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md`.
+  - Kit polish: `activeContext.md` 7,079→2,594 B, `HANDOVER.md` ~9.2 KB→8,142 B, live-claim heuristic hardened (mixed-claim probes), installer cwd stderr notes; SESSION unchanged at 11 entries (<20 threshold) — `evidence/kit-polish-2026-12-23.md`.
+- **Still parked / not claimed:** macOS runtime, Docker Linux container, remote CI/push, live Codex temp-home load and AntiGravity runtime, human manual UI/spreadsheet checks, further paid evaluations, new external re-rating, final release zip until recorded (see `evidence/zip-2026-12-23.md` after build).
 
 ## 2026-12-22/23 fresh rating evidence
 
@@ -19,7 +33,7 @@ The fresh rater re-ran on the shipped tree: `python scripts/verify.py` **255 pas
 
 **2026-12-23 live trigger eval recorded:** `evals/results-live-2026-12-23.md` and `evidence/live/` record a bounded 3-trial run on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`): exit 0, 68/68 cases, every case 3/3 (204/204 trials), all 17 skills average 1.00, 686.89s; single model, synthetic menu, no held-out tuning.
 
-**Still parked / not claimed:** task-level outcome A/B, live Codex/AntiGravity runtime checks, remote CI matrix run.
+**Still parked / not claimed for that 2026-12-22/23 pass:** task-level outcome A/B, live Codex/AntiGravity runtime checks, remote CI matrix run (subsequently: A/B, harness session, Bash 3.2 and 84.0/B external rating recorded 2026-12-23; see current section above).
 
 Further paid evaluations require separate approval and a pinned model.
 
@@ -38,7 +52,7 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 | Decisions | ADRs 0004-0008 in `docs/adr/` | Cross-platform distribution, supply-chain pinning, trigger evals/overrides, verification generator/Learn ladder, dropping `writing-plans` from default |
 | Removal | `optional/writing-plans/`; 17 bundled skills | No hard `superpowers:*` dependency in the default bundle |
 
-**Still parked, not claimed:** task-level outcome A/B, live Codex/AntiGravity runtime checks, CI matrix green on a remote. Release zip `D:/Github/skills-2026-12-22.zip` is built and integrity-verified (evidence in `memory-bank/SESSION.md` and `verification.md`).
+**Still parked, not claimed (2026-12-22 artifacts):** remote CI matrix, macOS/Docker runtime, live Codex/AntiGravity runtime, human manual Ledgerly UI checks. Release zip `D:/Github/skills-2026-12-22.zip` is built and integrity-verified (evidence in `memory-bank/SESSION.md` and `verification.md`); the new 2026-12-23 zip source/report is recorded in `evidence/zip-2026-12-23.md`.
 
 ## Sources
 
@@ -60,6 +74,8 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 | S14 | `memory-bank-management/references/file-formats.md` | SESSION entry requires `Verified` evidence; activeContext has recovery instructions |
 | S15 | `setup-matt-pocock-skills/SKILL.md` | Per-repo tracker, triage labels, domain docs |
 | S16 | `ask-matt/SKILL.md` (not bundled) | Main flow and context-hygiene rules; source of the phase-boundary model |
+| S17 | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md` | Raw external fresh-context rating 84.0/B on frozen `f95dfe4` (current recorded rating) |
+| S18 | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/{bash32,live/harness,live/ab,live/results-live-copilot-gpt-4o-mini,kit-polish,zip}-2026-12-23.md` | Round-2 remediation evidence (Bash 3.2.57, harness session, A/B null lift, second-model subset, polish, zip) |
 
 ## Claims
 
@@ -112,7 +128,7 @@ The following artifacts were added or changed by the 2026-12-22 mega-improvement
 - No measured token count for the always-on catalog in this session.
 - No independent acceptance run per ticket in the current `implement` skill.
 - No automatic link from SESSION entries to commit SHAs.
-- Fresh plain-agent rating is recorded in `rating-2026-12-22.md` and `RATING.md`; the bounded live 3-trial trigger eval was recorded 2026-12-23 in `evals/results-live-2026-12-23.md`; task-level A/B and live Codex/AntiGravity verification are not claimed.
+- External fresh-context rating 84.0/B (2026-12-23, `f95dfe4`) and prior 85/B (`25a8f63`) are recorded in `RATING.md` with raw reports; live trigger eval, harness session, A/B null lift and second-model subset are recorded under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/`; macOS/Docker/remote CI and live Codex/AntiGravity verification are not claimed.
 
 ## Revision after the independent pass
 

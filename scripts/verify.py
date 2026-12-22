@@ -750,6 +750,29 @@ def check_installer(c: Checker) -> None:
             and md_count(project / ".agents" / "commands") == 10,
             "project target installs 17 skills, 10 wrappers and 10 raw commands",
         )
+        c.check(
+            "--target all includes the project target" in result.stderr
+            and str(project / ".agents") in result.stderr,
+            "install.py --target all warns on stderr that project writes under cwd",
+            detail_of(result),
+        )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        work = base / "work dir"
+        work.mkdir()
+        result = run(
+            [sys.executable, install_py, "--target", "project", "--home", base / "home"],
+            cwd=work,
+        )
+        c.check(
+            result.returncode == 0
+            and "--target project writes under" in result.stderr
+            and str(work / ".agents") in result.stderr
+            and "wrappers" in result.stderr,
+            "install.py --target project notes cwd destination and command wrappers on stderr",
+            detail_of(result),
+        )
 
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)
@@ -1408,6 +1431,33 @@ LIVE_STALE_CLAIM_RE = re.compile(
 )
 
 
+LIVE_RECORDED_RE = re.compile(
+    r"\b(?:recorded|completed|executed|was run|exit 0|passed)\b", re.IGNORECASE
+)
+LIVE_HISTORICAL_RE = re.compile(
+    r"2026-12-22|historical|earlier revision", re.IGNORECASE
+)
+# A live-eval subject plus a completion verb must not hide a current parked /
+# not-performed claim about that same subject (e.g. "was recorded; it remains
+# parked"). Singular "remains/is/was" without a pronoun avoids flagging
+# unrelated plural subjects such as "task-level A/B ... remain parked".
+MIXED_STALE_CLAIM_RE = re.compile(
+    r"(?:\blive\b|\bpaid\b)[^.;\n]{0,40}?\b(?:eval(?:uation)?s?|run|3-trial)\b"
+    r"[^.;\n]{0,80}?"
+    r"(?:"
+    r"(?:[;,]|\band\b|\bbut\b)\s+(?:still\s+|yet\s+)?"
+    r"(?:remains|is|was|stays)\s+"
+    r"(?:parked|unrun|not\s+(?:performed|run|executed))\b"
+    r"|"
+    r"(?:[;,]|\band\b|\bbut\b)\s+"
+    r"(?:it|this|that|which|the\s+(?:eval(?:uation)?|run))\b\s+"
+    r"(?:still\s+|yet\s+)?(?:remains?|is|was|were|stays?)\s+"
+    r"(?:parked|unrun|not\s+(?:performed|run|executed))\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
 def live_claim_problems(text: str) -> List[str]:
     problems: List[str] = []
     for line_no, line in enumerate(text.splitlines(), 1):
@@ -1415,15 +1465,12 @@ def live_claim_problems(text: str) -> List[str]:
         for segment in segments:
             if not segment.strip():
                 continue
-            if re.search(
-                r"2026-12-22|historical|earlier revision", segment, re.IGNORECASE
-            ):
+            if MIXED_STALE_CLAIM_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
-            if re.search(
-                r"\b(?:recorded|completed|executed|was run|exit 0|passed)\b",
-                segment,
-                re.IGNORECASE,
-            ):
+            if LIVE_HISTORICAL_RE.search(segment):
+                continue
+            if LIVE_RECORDED_RE.search(segment):
                 continue
             if LIVE_STALE_CLAIM_RE.search(segment):
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
@@ -3210,8 +3257,8 @@ def check_docs(c: Checker) -> None:
     match = re.search(r"## Latest criteria.*?(?=\n## |\Z)", rating, re.DOTALL)
     if match:
         criteria_section = match.group(0)
-    criteria: List[Tuple[int, int]] = []
-    total_row: Optional[Tuple[int, int]] = None
+    criteria: List[Tuple[float, float]] = []
+    total_row: Optional[Tuple[float, float]] = None
     for line in criteria_section.splitlines():
         stripped = line.strip()
         if not stripped.startswith("|"):
@@ -3221,11 +3268,13 @@ def check_docs(c: Checker) -> None:
             continue
         if set(cells[0]) <= set("-: "):
             continue
-        numbers: List[int] = []
+        numbers: List[float] = []
         for cell in cells[1:3]:
             cleaned = cell.replace("*", "").strip()
-            if cleaned.isdigit():
-                numbers.append(int(cleaned))
+            try:
+                numbers.append(float(cleaned))
+            except ValueError:
+                pass
         if len(numbers) == 2:
             if "total" in cells[0].lower():
                 total_row = (numbers[0], numbers[1])
@@ -3233,8 +3282,14 @@ def check_docs(c: Checker) -> None:
                 criteria.append((numbers[0], numbers[1]))
     arithmetic_ok = (
         len(criteria) >= 4
-        and sum(weight for weight, _ in criteria) == 100
-        and (total_row is None or total_row == (sum(w for w, _ in criteria), sum(s for _, s in criteria)))
+        and abs(sum(weight for weight, _ in criteria) - 100) < 1e-9
+        and (
+            total_row is None
+            or (
+                abs(total_row[0] - sum(w for w, _ in criteria)) < 1e-9
+                and abs(total_row[1] - sum(s for _, s in criteria)) < 1e-9
+            )
+        )
     )
     c.check(
         arithmetic_ok,
@@ -3425,10 +3480,13 @@ def check_docs(c: Checker) -> None:
             "python scripts/eval_skills.py --live   # opt-in paid 3-trial run; parked by default",
             "The live run is not part of this payload's verification and was not performed in this increment.",
             "Live eval 與 remote CI 仍 parked，未宣稱 A／S。",
+            "The live eval was recorded; it remains parked.",
+            "The live paid 3-trial eval completed and remains parked.",
+            "Historical note: the live eval was recorded; it was not performed.",
         )
         c.check(
             all(bool(live_claim_problems(probe)) for probe in negative_probes),
-            "stale-claim fixtures flag parked/not-performed live eval phrasings",
+            "stale-claim fixtures flag parked/not-performed live eval phrasings including mixed recorded prose",
             f"probes={[bool(live_claim_problems(probe)) for probe in negative_probes]}",
         )
 

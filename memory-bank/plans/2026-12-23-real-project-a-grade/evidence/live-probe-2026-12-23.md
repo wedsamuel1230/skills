@@ -119,3 +119,17 @@ held-out cases were tuned.
   scripts/overrides), with the runner's standard skill-menu prompt.
 - Cost was covered by the OpenCode Go subscription; metadata-pricing estimate for
   this run remains well under $1.
+
+---
+
+# Follow-up live evidence (2026-12-23): harness session + task-level A/B
+
+- Harness-level Ledgerly session with kit payload installed (skill discovery
+  proof + observed `skill://grilling` routing): `live/harness-2026-12-23.md`.
+- Task-level A/B on Ledgerly baseline `4174309` (injected bug fix + cross-layer
+  `min_amount` feature; 3 trials/arm/task, hidden behavioral tests): 12/12 runs
+  passed both arms → null/ceiling result, no task-level lift claimed; see
+  `live/ab-2026-12-23.md`.
+- Second configured model (`github-copilot/gpt-4o-mini`) bounded 12-case ×
+  2-trial trigger subset: 11/12 cases ≥0.5, 20/24 trials correct, 4 unparseable;
+  raw result `live/results-live-copilot-gpt-4o-mini-2026-12-23.md`.

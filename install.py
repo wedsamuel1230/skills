@@ -152,14 +152,18 @@ def print_usage() -> None:
         "  --target claude       Install skills and commands for Claude Code\n"
         "  --target codex        Install skills and command wrappers for Codex\n"
         "  --target antigravity  Install skills and command wrappers for AntiGravity\n"
-        "  --target project      Install to $PWD/.agents, or --dest PATH\n"
-        "  --target all          Install to omp, claude, codex, antigravity and project\n"
+        "  --target project      Install 17 skills + 10 wrappers to $PWD/.agents/skills and 10 raw commands to $PWD/.agents/commands (or --dest PATH)\n"
+        "  --target all          Install to omp, claude, codex, antigravity and project ($PWD/.agents)\n"
         "  --dest PATH           Override the project-local destination\n"
         "  --commands DIR        Copy the slash commands to DIR\n"
         "  --payload DIR         Copy PIPELINE.md, templates, scripts, evals, bank and commands into DIR\n"
         "  --dry-run             Print destinations without writing\n"
         "  --force               Replace an existing skill folder or payload file\n"
-        "  --home PATH           Use PATH as the home directory for user targets"
+        "  --home PATH           Use PATH as the home directory for user targets\n\n"
+        "Notes: --target project writes under the current directory; standalone project\n"
+        "installs add 10 command-skill wrappers to .agents/skills (--payload omits them).\n"
+        "--target all includes project, so it also writes .agents/ under the current\n"
+        "directory. A note is printed to stderr for both cases."
     )
 
 
@@ -532,8 +536,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     targets: Sequence[str]
     if args.target == "all":
         targets = TARGETS
+        print(
+            f"note: --target all includes the project target, which writes under "
+            f"{cwd / '.agents'} (current directory); pass individual targets to skip it.",
+            file=sys.stderr,
+        )
     else:
         targets = (args.target,)
+        if args.target == "project" and not args.dest:
+            wrappers = (
+                " (payload mode keeps .agents/skills/ to the 17 bundled skills)"
+                if args.payload
+                else " plus 10 command-skill wrappers in .agents/skills/"
+            )
+            print(
+                f"note: --target project writes under {cwd / '.agents'} "
+                f"(17 skills{wrappers}, and 10 raw commands in .agents/commands/); "
+                "use --dest PATH to target another repo.",
+                file=sys.stderr,
+            )
 
     try:
         for target in targets:

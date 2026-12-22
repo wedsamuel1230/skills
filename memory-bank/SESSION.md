@@ -229,3 +229,24 @@
 - [DEC] Preserve the reviewer's appended section verbatim; the freeze commit records its SHA only in the external rater prompt/report.
 
 **Status:** ✅ Kit frozen for external rating at the `docs: record final kit re-review and freeze for external rating` commit (SHA reported to the external rater and recorded in the rater prompt/report); working tree clean; final checks green; next action is the external fresh-context rating, then release zip/rating update only if thresholds are met; no Grade A/score claim, no push.
+
+---
+
+## 2026-12-23 — External rating 84.0/B and round-2 remediation
+
+**Objective:** Record the external fresh-context rating on frozen `f95dfe4` (84.0/100 B, raw report) and integrate round-2 evidence (Bash 3.2.57 Linux runtime, harness-level skill session, task-level A/B null lift, gpt-4o-mini subset, kit polish) plus doc/rating updates; no Grade A claim, no push, no Ledgerly edits.
+
+**Actions:**
+- Recorded external fresh-context rating **84.0/100 (B)** on frozen `f95dfe460aecc50ee044761c4c6eebf243f2139c` from `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md` (no P0; criteria 14/12.5/17/13/8/8.5/8/3; decisive gaps Install 12.5/Eval 3); kept prior 85/B at `25a8f63` historical; updated `RATING.md` (decimal-aware arithmetic check in `verify.py`) and `RATING-EVIDENCE.md`.
+- Integrated round-2 evidence: `evidence/bash32-2026-12-23.md` (real GNU Bash 3.2.57 built in WSL `/tmp`; syntax 6/6, install omp/all exit 0, installer 53/0, verification 50/0, static 66/66, feature help); `evidence/live/harness-2026-12-23.md` (observed `skill://grilling` loaded/followed in temp Ledgerly session; Session A no-skill honest note; 8 model-invocable/9 disabled skills); `evidence/live/ab-2026-12-23.md` (12 runs, control 6/6 vs kit 6/6, 0.0 pp lift ceiling, no skill reads in kit task runs); `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md` (24 calls, 11/12 cases ≥0.5, 20/24 correct, 4 unparseable, one 0/2); `evidence/kit-polish-2026-12-23.md` (activeContext 7,079→2,594 B, HANDOVER ~9.2 KB→8,142 B, SESSION 11 entries unchanged, mixed-claim heuristic, installer cwd notes, verify 314/0).
+- Updated `README.md`, `HANDOVER.md`, `evals/README.md`, `activeContext.md`, `plan.md`, `tickets.md`, `verification.md`, `risks.md` for 84.0/B, Bash 3.2 resolved, harness/A-B/second-model evidence, polish, and remaining parked items (macOS, Docker, remote CI/push, Codex/AntiGravity, human manual UI, further paid evaluations/new external re-rating).
+- Added mixed-claim live-claim detection probes and installer cwd stderr notes in `install.py`/`scripts/verify.py` (kit-polish); preserved raw rater report and review appends unedited.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **314 passed, 0 failed** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> **66/66 checks passed, 0 failed**; `--outcome` -> **7 passed, 0 failed, 0 pending**; `PYTHONDONTWRITEBYTECODE=1 python scripts/sync-skills.py --check` -> OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s); `PYTHONDONTWRITEBYTECODE=1 python scripts/validate_memory_bank.py .` -> **86 passed, 0 failed** (before zip evidence); `bash -n` wrappers -> OK; `python -m py_compile` changed scripts -> OK; caches removed.
+
+**Decisions:**
+- [DEC] Current recorded rating is the external 84.0/B on `f95dfe4`; 85/B at `25a8f63` remains historical; round-2 evidence awaits a new external re-rating and no Grade A/new score is claimed.
+- [DEC] Bash 3.2 Linux is resolved; macOS, Docker, remote CI/push, live Codex/AntiGravity, human manual Ledgerly UI checks and new external re-rating remain parked/deferred.
+- [DEC] Raw external rater report and review appends are preserved unedited; no push/Ledgerly edits.
+
+**Status:** ✅ Round-2 remediation committed locally (commit A; SHA recorded in the follow-up zip closure entry and final report); new release zip build and docs commit B next; fresh kit re-review at commit B then new external rating remain the next steps; no push, no Grade A claim.

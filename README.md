@@ -23,7 +23,7 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 | `single-session.md` | One-context playbook for a change that can close today without the full spec/ticket chain |
 | `multi-session.md` | Multi-session playbook for work spanning sessions, tickets or parallel implementers |
 | `MANIFEST.md` | The 17 bundled skills, their stage and source, plus optional/not-bundled entries |
-| `RATING.md` | Fresh plain-agent rating (85/100, B) on the 2026-12-22 tree, with historical ratings and the structured rubric as an appendix |
+| `RATING.md` | Current external fresh-context rating (84.0/100, B) on frozen `f95dfe4`, plus the prior 85/100 (B) plain-agent rating on the 2026-12-22 tree and historical ratings |
 | `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
 | `HANDOVER.md` | Start-here guide for a new agent or human |
 | `install.py` | Cross-platform installer (Python >= 3.9 standard library, copy-only) |
@@ -73,12 +73,14 @@ The repo ships commands in `.opencode/commands/`:
 | Codex | `--target codex` | `~/.agents/skills` | `$pipeline` or `/skills`; legacy `~/.codex/skills` still loads but is deprecated |
 | AntiGravity | `--target antigravity` | `~/.gemini/config/skills` | `/pipeline`; legacy `~/.gemini/antigravity/skills` is IDE-only |
 | opencode | repo checkout | `.opencode/commands/` | `/pipeline` |
-| project | `--target project` | `.agents/skills` | `.agents/commands/` |
-| all | `--target all` | all five install targets | per agent |
+| project | `--target project` | `$PWD/.agents/skills` (17 skills + 10 command wrappers) | `.agents/commands/` (10 raw commands) |
+| all | `--target all` | all five install targets | per agent; includes `project` in `$PWD/.agents` |
 
 Flags: `--target`, `--dest`, `--commands`, `--payload`, `--dry-run`, `--force`, `--home`.
 
 Commands are copied for omp, Claude Code and project targets. Codex and AntiGravity are skill-first; use `$skill`/`/skills` or the slash command supported by your version. `scripts/render-command-skill.py` can render a command as a `SKILL.md` wrapper without changing its body.
+
+`--target project` writes under `$PWD/.agents` unless `--dest` is given; standalone installs add 10 command-skill wrappers to `.agents/skills/` (`--payload` omits them). `--target all` includes `project` and also writes `.agents/` in `$PWD`, so run it from the intended repo or pass individual targets. `install.py` prints a stderr note in both cases.
 
 ## Install
 
@@ -105,6 +107,8 @@ The same CLI is available directly:
 ```bash
 python install.py --target omp
 ```
+
+Runtime evidence: Windows PowerShell 5.1, pwsh 7 and Git Bash; WSL Ubuntu Bash 5.2; real GNU Bash 3.2.57 built in WSL `/tmp` (`evidence/bash32-2026-12-23.md`: syntax 6/6, install omp/all exit 0, `verify.sh --check installer` 53/0, `verify.sh --check verification` 50/0, static 66/66). macOS and Docker runtime remain parked; see `memory-bank/plans/2026-12-23-real-project-a-grade/verification.md`.
 
 ### Windows PowerShell
 
@@ -146,7 +150,7 @@ Once per target repo:
 #    skeleton, local skills and 10 commands.
 ./install.sh --target omp --payload /path/to/repo
 
-The payload keeps `.agents/skills/` to the 17 bundled skill folders and writes the ten commands to both `.opencode/commands/` and `.agents/commands/`. That holds for `--target project --payload` too, which does not add command-skill wrapper folders to `.agents/skills/`.
+The payload keeps `.agents/skills/` to the 17 bundled skill folders and writes the ten commands to both `.opencode/commands/` and `.agents/commands/`; `--target project --payload` adds no wrappers. Use `--target omp --payload /path/to/repo` from the kit checkout rather than `--target all`, which includes project and writes `.agents/` into `$PWD`.
 
 # 2. Configure tracker, triage labels and domain docs
 #    Run /setup inside that repo.
@@ -210,7 +214,7 @@ python scripts/eval_skills.py --outcome    # deterministic kit-gate outcome chec
 python scripts/eval_skills.py --live       # opt-in, paid, 3-trial runner
 ```
 
-The bounded live trigger eval was run on 2026-12-23 on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`, 3 trials/case): exit 0, **68/68** cases, **204/204** trials, all 17 skills average **1.00**. Results and limits are in `evals/results-live-2026-12-23.md` and `RATING-EVIDENCE.md`; it is a single-model synthetic-menu result, not task-level A/B lift. Task-level A/B, live Codex/AntiGravity runtime checks, and remote CI remain parked. The fresh plain-agent rating (85/100, B) is recorded in `RATING.md`; no Grade A or new score is claimed.
+The bounded live trigger eval was run on 2026-12-23 on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`, 3 trials/case): exit 0, **68/68** cases, **204/204** trials, all 17 skills average **1.00** (`evals/results-live-2026-12-23.md`). A second-model subset on `github-copilot/gpt-4o-mini` (24 calls) scored 11/12 cases ≥0.5, 20/24 correct, 4 unparseable, one 0/2 (`evals/results-live-copilot-gpt-4o-mini-2026-12-23.md`). A harness-level `omp` session observed `skill://grilling` loaded and followed; task-level A/B 12 runs (2 tasks × 2 arms × 3 trials) passed 6/6 vs 6/6 with **0.0 pp lift** (ceiling effect; no skill reads in kit runs) — `evidence/live/{harness,ab}-2026-12-23.md`. Live Codex/AntiGravity runtime, macOS/Docker, remote CI and human manual UI checks remain parked. The current recorded rating is **84.0/100 (B)** from the external fresh-context report on frozen `f95dfe4` (`evidence/rater/raw-report-2026-12-23.md`); the prior 85/100 (B) is historical, round-2 evidence awaits a new external re-rating, and no Grade A or new score is claimed.
 
 ## Optional: writing-plans
 
