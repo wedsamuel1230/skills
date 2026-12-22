@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: "Test-driven development: red-green-refactor loop, good-test criteria, test placement, anti-patterns, and integration tests. Use when building or fixing code test-first or when red-green-refactor is mentioned. Do not use for ticket planning, full-spec implementation, or review. \u5ee3\u6771\u8a71\uff1a\u7528 TDD \u7d05\u7da0\u91cd\u69cb\u5beb\u3002"
 ---
 
 # Test-Driven Development

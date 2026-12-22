@@ -1,40 +1,50 @@
 #!/usr/bin/env bash
+# Thin wrapper around scripts/verify_feature.py; preserves arguments and exit code.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 
-feature="${1:-}"
-if [ -z "$feature" ]; then
-  feature=$(find memory-bank/plans -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -1)
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT="$ROOT/scripts/verify_feature.py"
+
+PY_CMD=()
+
+probe_candidate() {
+  local exe="$1"
+  shift || true
+  local path
+  path="$(command -v "$exe" 2>/dev/null || true)"
+  [ -n "$path" ] || return 1
+  case "${path,,}" in
+    *windowsapps*) return 1 ;;
+  esac
+  if env PYLAUNCHER_ALLOW_INSTALL=0 "$exe" "$@" -c \
+    'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' \
+    >/dev/null 2>&1; then
+    PY_CMD=("$exe" "$@")
+    return 0
+  fi
+  return 1
+}
+
+if [ -f "$SCRIPT" ]; then
+  for candidate in python3 python; do
+    if [ ${#PY_CMD[@]} -eq 0 ]; then
+      probe_candidate "$candidate" || true
+    fi
+  done
+  if [ ${#PY_CMD[@]} -eq 0 ]; then
+    probe_candidate py -3 || true
+  fi
 fi
 
-if [ -z "$feature" ] || [ ! -d "$feature" ]; then
-  echo "usage: $0 memory-bank/plans/<feature>" >&2
-  exit 2
-fi
-if [ ! -s "$feature/features.json" ]; then
-  echo "missing $feature/features.json" >&2
-  exit 2
+if [ ${#PY_CMD[@]} -eq 0 ]; then
+  echo "error: Python >= 3.9 is required to run scripts/verify_feature.py." >&2
+  echo "Install Python (winget / brew / package manager) or use uv, then rerun." >&2
+  exit 1
 fi
 
-python3 - "$feature" <<'PY'
-import json
-import pathlib
-import subprocess
-import sys
+if [ ! -f "$SCRIPT" ]; then
+  echo "error: missing $SCRIPT" >&2
+  exit 1
+fi
 
-feature = pathlib.Path(sys.argv[1])
-data = json.load(open(feature / "features.json"))
-failed = False
-for item in data["items"]:
-    result = subprocess.run(item["check"], shell=True, capture_output=True, text=True)
-    if item["passes"]:
-        if result.returncode != 0:
-            print(f"FAIL  {item['id']} {item['description']}")
-            failed = True
-        else:
-            print(f"PASS  {item['id']} {item['description']}")
-    else:
-        print(f"FAIL  {item['id']} pending (fail-closed)")
-        failed = True
-sys.exit(1 if failed else 0)
-PY
+exec "${PY_CMD[@]}" "$SCRIPT" "$@"

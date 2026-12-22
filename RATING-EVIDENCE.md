@@ -1,6 +1,6 @@
 # Rating evidence pack
 
-Date: 2026-11-30
+Date: 2026-11-30 (historical baseline); updated 2026-12-22
 Target: the installed engineering skill set plus its operating pipeline.
 Context: solo developer, omp harness, local git repo, long-term project work.
 Two contexts are rated separately: single-session work and multi-session work.
@@ -8,6 +8,23 @@ Two contexts are rated separately: single-session work and multi-session work.
 No scores appear in this file. Score from the artifacts below.
 
 External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is not bundled. They explain the harness, not the kit; every other source is in this repo.
+
+## 2026-12-22 mega-improvement artifacts
+
+The following artifacts were added or changed by the 2026-12-22 mega-improvement. They are listed for a pending fresh plain-agent rating; **no fresh rating or live eval score exists yet**.
+
+| Area | Artifacts / checks | What is claimed |
+|---|---|---|
+| Portable verification | `scripts/verify.py` (categories `installer`, `verification`, `ci`, `supply-chain`, `bundle`, `context`, `mechanisms`, `docs`, `closure`; default all + evals + current feature gates), `scripts/verify_feature.py` (fail-closed), `scripts/validate_memory_bank.py` (stdlib, no `uv`/network), `scripts/verify.sh` / `verify-feature.sh` wrappers | One Python-stdlib sensor; no `uv`/network/`/tmp` required |
+| Distribution | `install.py` (stdlib Python >= 3.9), thin `install.sh` / `install.ps1`; targets omp, Claude, Codex (`~/.agents/skills`), AntiGravity (`~/.gemini/config/skills`), project, all; flags `--target`, `--dest`, `--commands`, `--payload`, `--dry-run`, `--force`, `--home` | Copy-only install; canonical paths and documented legacy paths |
+| Supply chain | `sources.json` full SHAs (Matt `6634aff3416b6cd9cc6ac825ab68349096ff35eb`), `sources.lock.json` tree/body hashes, `scripts/sync-skills.py` `--check`/overrides, weekly workflow opens a reviewed PR, per-skill `LICENSE` files, `agents/openai.yaml` for all 17 | Pinned provenance; no direct push to `main`; bodies upstream |
+| Description overrides | `overrides/descriptions.json`; `NOTICE.md` adaptation notice | Local descriptions (negative boundaries + Cantonese/mixed triggers) applied deterministically; bodies unchanged; 5,000-char budget |
+| Evals | `evals/cases.json` (all 17 skills, positive/near-miss negative/Cantonese/mixed, train/held-out), `evals/outcome_cases.json`, `scripts/eval_skills.py --static|--outcome|--live` | Static coverage gate + deterministic outcome checks; live 3-trial run parked |
+| Mechanisms | `RULES.md`, slim `AGENTS.md` + template, `GLOSSARY.md`, `PIPELINE.md` updates, `templates/verify-app.md` + `scripts/new_verification_skill.py`, Learn ladder and prune/staleness rules | Always-on rules; fresh-context reviewer against exact commit; scripted vs human/hardware evidence |
+| Decisions | ADRs 0004-0008 in `docs/adr/` | Cross-platform distribution, supply-chain pinning, trigger evals/overrides, verification generator/Learn ladder, dropping `writing-plans` from default |
+| Removal | `optional/writing-plans/`; 17 bundled skills | No hard `superpowers:*` dependency in the default bundle |
+
+**Pending, not claimed:** fresh plain-agent rating (T10), live paid 3-trial eval run, live Codex/AntiGravity runtime checks, CI matrix green on a remote, rebuilt release zip.
 
 ## Sources
 
@@ -81,6 +98,8 @@ External sources: S1 is the global `~/.omp/agent/AGENTS.md`; S16 `ask-matt` is n
 - No measured token count for the always-on catalog in this session.
 - No independent acceptance run per ticket in the current `implement` skill.
 - No automatic link from SESSION entries to commit SHAs.
+- No fresh plain-agent rating after the 2026-12-22 mega-improvement yet.
+- No live 3-trial eval run or live Codex/AntiGravity verification yet.
 
 ## Revision after the independent pass
 

@@ -1,31 +1,83 @@
-# Skill trigger evals
+# Skill trigger and outcome evals
 
-`cases.json` is a **static trigger matrix**. For each case it checks:
+The eval suite has three layers: a deterministic static gate, deterministic kit-gate outcome checks, and an opt-in live trigger runner. Static and outcome modes use only the Python standard library, require no network and do not call a model.
 
-1. the command file exists in `.opencode/commands/`;
-2. the expected skill folder exists with `SKILL.md`;
-3. the prompt contains at least one declared trigger.
+## Files
 
-Run it with `./scripts/eval-skills.sh`. It is deterministic and takes milliseconds.
+- `cases.json` (schema v2): `routing_cases` cover all 10 pipeline commands; `trigger_cases` cover all 17 bundled skills with English positives, adjacent near-miss negatives, Cantonese/mixed-language prompts, explicit `expect: "trigger" | "not_trigger"` and `split: "train" | "held-out"`.
+- `outcome_cases.json`: deterministic kit-gate cases run in temporary directories with `sys.executable`.
+- `results-2026-12-22.md`: what was actually run on 2026-12-22. Live runs are recorded as parked/unrun.
+- `eval-behaviour.sh`: compatibility wrapper for the old behaviour eval; delegates to `scripts/eval-skills.sh --live` (using `MODEL` or the default model) and exits non-zero with a parked message when `omp` is absent. It never silently skips.
 
-## What it does not do
-
-It does not call a model, so it cannot prove that an agent will choose the skill. A full behavioural eval would send each prompt to a fresh agent and check the chosen skill or command. That is the next step when a harness supports it:
+## Commands
 
 ```bash
-omp --model opencode-go/glm-5.3 -p "<prompt>"
+python scripts/eval_skills.py --static     # default when no mode is given
+python scripts/eval_skills.py --outcome
+python scripts/eval_skills.py --live --model <model> [--trials 3] [--limit N]
+./scripts/eval-skills.sh --static          # runtime-probing thin wrapper
+./evals/eval-behaviour.sh                  # live compatibility wrapper
 ```
 
-Record the chosen skill, the expected skill and the result. Treat a mismatch as a trigger bug, not a model bug.
+`scripts/eval-skills.sh` probes `python3`, `python`, `py -3`, then `uv run --no-project python`, verifying version >= 3.9 by execution before delegating. It returns the eval runner's exit code.
 
-## Behavioural result
+Exit codes for `eval_skills.py`:
 
-`results-2026-11-30.md` records a `judge_batch` run over the 10 prompts: **10/10** matched the expected command. It is a model-judge routing check, not a harness-level trigger test.
+- `0`: selected checks passed.
+- `1`: one or more checks failed.
+- `2`: `--outcome` dependencies are missing (reported `PENDING`, never faked as pass).
+- `3`: `--live` is parked because `omp` is not available on `PATH`.
 
-`eval-behaviour.sh` reruns the same check against a real `omp` agent. It skips when `omp` is absent, so it is not part of CI.
+## Static gate (`--static`)
 
-`results-live-2026-11-30.md` records that live run: **10/10** matched. The first run found a biased prompt (Discover lost to Define); the prompt was fixed and the rerun passed 10/10.
+Fails closed on any of these:
 
-## Why a static matrix still helps
+1. `overrides/descriptions.json` is missing, not a JSON object, or does not cover exactly the bundled skills (17).
+2. A description is empty, over 1024 chars, lacks an explicit `Do not use for ...` boundary, lacks a Cantonese/mixed trigger phrase (`廣東話：...` or `Cantonese: ...`), or a manual-only skill (`disable-model-invocation: true`) loses its manual wording.
+3. Total decoded description length exceeds 5,000 chars (current total: 4,543).
+4. Any root `SKILL.md` `description:` line is not a double-quoted JSON scalar or differs from `overrides/descriptions.json`.
+5. `cases.json` is not schema v2, routing cases do not cover all 10 commands, a referenced command/skill artifact is missing, a trigger is absent from its routing prompt, or case ids/prompts duplicate.
+6. A trigger case has an invalid skill, `expect`, `kind`, `split`, or `language`; a positive does not expect `trigger`; a near-miss negative is labelled `trigger`; or a `yue`/`mixed` prompt has no CJK text.
+7. Any of the 17 skills lacks an English positive, a near-miss negative, a Cantonese/mixed case, a `train` case, or a `held-out` case.
+8. `yue` or `mixed` prompts are absent overall, or train/held-out ratio leaves the ~60/40 band (0.55-0.65) for trigger cases or overall.
+9. `outcome_cases.json` is invalid, has fewer than three cases, unsupported fixtures, duplicate ids, or malformed expected fields.
 
-It catches the cheap failures: a renamed command, a deleted skill, a prompt that no longer contains the trigger, or a case added without a matching artifact. It is a contract, not a quality score.
+The check runs per-skill contract and parity checks, so failures name the skill. It does not use git and does not re-hash skill bodies; upstream body hashes belong to the supply-chain lockfile/verify checks.
+
+## Deterministic outcome gate (`--outcome`)
+
+Each case is executed in a fresh `tempfile.TemporaryDirectory` by copying repo scripts/templates into the temp fixture repo (so repo-root resolution is sandboxed) and calling `sys.executable`:
+
+- `verify_feature.py` fails closed on `passes:false` (non-zero exit).
+- `verify_feature.py` accepts a list check with the `{python}` placeholder, executes it when `passes:true`, and exits zero.
+- `verify_feature.py` fails closed on a missing `check` gate.
+- `new_verification_skill.py demo` generates `verify-demo/SKILL.md` with Launch, Doctor, Drive, Evidence and Cleanup sections and scripted vs human/hardware evidence wording.
+- `new_verification_skill.py` with no app name exits non-zero.
+
+If a required script or template is absent, the case prints `PENDING <id>: missing dependency: ...` and the run exits 2. This keeps unfinished dependencies visible instead of reporting a false pass. No model, network, or paid call is used.
+
+## Live trigger eval (`--live`)
+
+Opt-in only. Requires `omp` on `PATH` and an explicit `--model <model>`. It runs every trigger case `--trials` times (default 3), shows the model all bundled skill names and their effective descriptions from `overrides/descriptions.json`, and asks for one skill name or `none`:
+
+- positive case passes when the model chooses its target skill;
+- near-miss negative passes when the model does not choose that target skill (it may choose an adjacent skill or `none`).
+
+It writes per-case choices and per-skill average pass rates to `evals/results-live-<YYYY-MM-DD>.md` and exits non-zero if any case's pass rate is below 0.5. This is an opt-in harness check, not part of CI.
+
+## Train/held-out rule
+
+`trigger_cases` are split 41 train / 27 held-out (60/40); each skill has at least one train and one held-out case. Routing cases are 6 train / 4 held-out. **Held-out cases are for scoring only and must not be edited to fit descriptions**; tune wording only against train cases and validate against held-out prompts. Prompts vary phrasing, formality, and language (`en`, `yue`, `mixed`). Negative cases are near-misses in the same domain as overlapping skills (for example spec vs tickets, glossary/ADR vs interview, code review vs debugging, skill/AGENTS docs vs human API docs).
+
+## Description overrides
+
+`overrides/descriptions.json` is the source of truth for local descriptions. Each bundled root `SKILL.md` has only its `description:` frontmatter line replaced by the JSON double-quoted scalar of the override value; skill bodies remain upstream snapshots. Every description states what the skill does and when to use it, names an explicit `Do not use for ...` boundary, and includes a short Cantonese/mixed trigger phrase. Total length is kept under the 5,000-character budget.
+
+## What is NOT proven
+
+- **No paid live model run was performed for this revision.** Live trigger results are parked and unrun in `results-2026-12-22.md`; static and outcome results are recorded there.
+- Static checks do not call a model, so they cannot prove that an agent will choose a skill or command. They are a schema/coverage/parity contract.
+- **Codex omits skill descriptions by default** in the initial model-visible list (names and locations only; see the 2026-12-22 primary-sources research finding 7-8). Descriptions and Cantonese phrases do not guarantee Codex auto-trigger; explicit `$skill-name` invocation and self-describing skill names matter there.
+- **Cantonese/mixed-language trigger rates are unverified/parked** (research finding 6). The held-out Cantonese/mixed prompts exist to measure this later on real harnesses/models.
+- Outcome cases verify repo kit-gate behavior, not skill lift or model outcomes; they do not run `install.py`, CI, or network calls.
+- Actual harness behavior on Codex, Claude Code, Antigravity and omp installations is not claimed until tested on target machines/models.

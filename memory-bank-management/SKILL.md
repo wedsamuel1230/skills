@@ -1,6 +1,6 @@
 ---
 name: memory-bank-management
-description: "Use for persistent cross-session knowledge in memory-bank/. Covers read/write order, lifecycle hooks, fail-closed checkpoint support, dedup/archive rules, and uv-run automation."
+description: "Use for persistent cross-session knowledge in memory-bank/: read/write order, lifecycle hooks, fail-closed checkpoints, dedup and archive. Use when recovering state or updating activeContext/SESSION. Do not use for one-off notes, kit setup, or feature planning. \u5ee3\u6771\u8a71\uff1a\u5beb memory bank\u3002"
 ---
 
 # Memory Bank Management

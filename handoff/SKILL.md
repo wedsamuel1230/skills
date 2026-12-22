@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Compact the current conversation into a handoff document for another agent to pick up.
+description: "Manual-only. Compact the current conversation into a handoff document for another agent, saved outside the workspace with state, next steps, and skills. Use when pausing for a fresh session. Do not use for memory-bank updates, specs, tickets, or review. \u5ee3\u6771\u8a71\uff1a\u5beb\u4efd handoff \u7540\u4e0b\u500b agent\u3002"
 argument-hint: "What will the next session be used for?"
 disable-model-invocation: true
 ---

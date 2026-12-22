@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "date": "2026-12-22",
+  "note": "Deterministic kit-gate outcome cases. Each case is executed in a temporary directory with sys.executable and repository scripts; no live model or network is used. Missing scripts report pending rather than pass.",
+  "cases": [
+    {
+      "id": "verify-feature-pending-fails-closed",
+      "description": "verify_feature.py exits non-zero when a gate has passes:false, preserving fail-closed semantics.",
+      "fixture": "verify_feature_pending",
+      "requires": ["scripts/verify_feature.py"],
+      "expected": {"exit": "nonzero"}
+    },
+    {
+      "id": "verify-feature-passing-list-check",
+      "description": "verify_feature.py accepts a list check with the {python} placeholder and executes it when passes:true.",
+      "fixture": "verify_feature_passing_list",
+      "requires": ["scripts/verify_feature.py"],
+      "expected": {"exit": "zero"}
+    },
+    {
+      "id": "verify-feature-missing-gate-fails-closed",
+      "description": "verify_feature.py exits non-zero when a feature item has no check gate.",
+      "fixture": "verify_feature_missing_gate",
+      "requires": ["scripts/verify_feature.py"],
+      "expected": {"exit": "nonzero"}
+    },
+    {
+      "id": "new-verification-skill-sections-and-evidence",
+      "description": "new_verification_skill.py generates verify-<app>/SKILL.md with Launch, Doctor, Drive, Evidence and Cleanup sections and distinguishes scripted from human/hardware evidence.",
+      "fixture": "generate_verification_skill",
+      "requires": ["scripts/new_verification_skill.py", "templates/verify-app.md"],
+      "expected": {
+        "exit": "zero",
+        "artifact": "verify-demo/SKILL.md",
+        "sections": ["Launch", "Doctor", "Drive", "Evidence", "Cleanup"],
+        "patterns": ["script(ed|able)", "human", "hardware"]
+      }
+    },
+    {
+      "id": "new-verification-skill-missing-app",
+      "description": "new_verification_skill.py exits non-zero when no app name is supplied.",
+      "fixture": "generate_verification_skill_missing_app",
+      "requires": ["scripts/new_verification_skill.py"],
+      "expected": {"exit": "nonzero"}
+    }
+  ]
+}

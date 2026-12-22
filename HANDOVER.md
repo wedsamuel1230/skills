@@ -2,7 +2,7 @@
 
 This repository is a working example of an AI-agent engineering setup. It has three parts:
 
-1. **18 portable skills** that teach an agent one job each.
+1. **17 portable skills** that teach an agent one job each.
 2. **A seven-stage pipeline** that tells the agent what to do next.
 3. **A memory bank** that keeps state across sessions.
 
@@ -13,22 +13,37 @@ The point is not to memorise the skills. The point is to see how a small, explic
 | Order | File | Why |
 |---|---|---|
 | 1 | `README.md` | What is in the repo and how to install it |
-| 2 | `PIPELINE.md` | The seven stages, their artifacts and gates |
-| 3 | `AGENTS.md` | The bootstrap an agent reads when it opens the repo |
-| 4 | `MANIFEST.md` | The 18 skills, their stage and upstream source |
-| 5 | `memory-bank/projectbrief.md` | The example project state |
+| 2 | `RULES.md` | Always-on hard rules |
+| 3 | `PIPELINE.md` | The seven stages, their artifacts and gates |
+| 4 | `AGENTS.md` | The slim bootstrap an agent reads when it opens the repo |
+| 5 | `MANIFEST.md` | The 17 skills, their stage and upstream source |
+| 6 | `memory-bank/projectbrief.md` | The example project state |
+| 7 | `GLOSSARY.md` | Repo terms |
 
-Read one skill only when its stage is active. Do not read all 18 at once.
+Read one skill only when its stage is active. Do not read all 17 at once.
 
 ## 2. Install for your agent
 
-From this directory:
+Python >= 3.9 is the only runtime prerequisite. Installation is copy-only. From this directory:
 
 ```bash
 ./install.sh --target omp          # OMP: ~/.omp/agent/skills + commands
 ./install.sh --target claude       # Claude Code: ~/.claude/skills + commands
-./install.sh --target codex        # Codex: ~/.codex/skills (command wrappers)
-./install.sh --target antigravity  # AntiGravity: skills (command wrappers)
+./install.sh --target codex        # Codex: ~/.agents/skills (legacy ~/.codex/skills deprecated)
+./install.sh --target antigravity  # AntiGravity: ~/.gemini/config/skills (legacy IDE-only path deprecated)
+./install.sh --target project      # .agents/skills + .agents/commands
+./install.sh --target all          # all five targets
+```
+
+On Windows PowerShell:
+
+```powershell
+.\install.ps1 --target omp
+# Browser-downloaded ZIP:
+Unblock-File .\install.ps1
+.\install.ps1 --target omp
+# Or a one-shot bypass without changing global policy:
+powershell -ExecutionPolicy Bypass -File .\install.ps1 --target omp
 ```
 
 The commands are the same ten in every target. Invocation differs:
@@ -56,14 +71,16 @@ Run one small feature through all seven stages. Do not skip a gate.
 | Stage | Command | Skill to read | Artifact |
 |---|---|---|---|
 | 0 Recover | `/recover` | `memory-bank-management` | `memory-bank/activeContext.md` |
-| 1 Discover | `/discover` | `grilling`, `research` | `discovery.md`, research notes |
+| 1 Discover | `/discover` | `grilling`, `research`, `domain-modeling` | `discovery.md`, research notes |
 | 2 Define | `/define` | `to-spec` | `spec.md` |
-| 3 Plan | `/plan` | `to-tickets`, `writing-plans` | `tickets.md`, `plan.md` |
+| 3 Plan | `/plan` | `to-tickets` | `tickets.md`, `plan.md` |
 | 4 Build | `/build` | `implement`, `tdd` | code + tests |
 | 5 Verify | `/verify` | `code-review` | `verification.md` |
 | 6 Learn | `/learn` | `retro`, `handoff` | `SESSION.md`, lessons |
 
-`/pipeline` routes the current task to the earliest unfinished stage.
+`/pipeline` routes the current task to the earliest unfinished stage. `/setup` configures the tracker, labels and domain docs.
+
+`optional/writing-plans/` is not bundled or installed; it requires external `superpowers:*` skills. The kit's `/plan` writes the authoritative plan under `memory-bank/plans/`.
 
 ## 4. First exercise
 
@@ -76,44 +93,69 @@ Run one small feature through all seven stages. Do not skip a gate.
 7. Run `/verify`. Do not mark a row done without command output.
 8. Run `/learn` and write one lesson.
 
-The exercise is complete when `scripts/verify-feature.sh memory-bank/plans/<feature>` passes and every acceptance row has evidence.
+The exercise is complete when `python scripts/verify_feature.py <feature>` passes and every acceptance row has evidence.
 
 ## 5. Check the kit
 
 ```bash
-./scripts/verify.sh
+python scripts/verify.py
+python scripts/verify.py --check docs  # categories: installer|verification|ci|supply-chain|bundle|context|mechanisms|docs|closure
+python scripts/verify_feature.py 2026-12-22-mega-improvement
+python scripts/validate_memory_bank.py
+python scripts/eval_skills.py --static
+python scripts/eval_skills.py --outcome
 ```
 
-Expected: the final line is `N passed, 0 failed`.
+On Windows run the same `python` commands from PowerShell or cmd. `./scripts/verify.sh` and `./scripts/verify-feature.sh` remain compatibility wrappers where Bash is installed. Expected: the final line reports `N passed, 0 failed` (the exact count is reported by the command, not hardcoded here).
 
-The verifier checks the skill count, installer, manifest, memory bank, command targets, source map, templates and feature gates. It is deliberately boring. Boring checks are the point.
+The verifier checks the skill count, installer, manifest, memory bank, command targets, source map, templates, supply chain, mechanisms, docs and feature gates. It uses the Python standard library and needs no `uv` or network access.
+
+The evals have a static coverage gate for all 17 skills and deterministic outcome checks. `--live` is an opt-in, paid 3-trial runner and is **parked**; it was not run for this improvement.
 
 ## 6. How updates work
 
-`sources.json` maps every bundled skill to its upstream repository and path. `scripts/sync-skills.py` sparse-clones those sources and replaces a skill folder only when its tree changed.
+`sources.json` maps every bundled skill to its upstream repository, path and pinned commit SHA. `sources.lock.json` records tree/body hashes (and any documented pending pin). `scripts/sync-skills.py` is symlink-safe, applies `overrides/descriptions.json` deterministically and can check parity. Skill bodies remain upstream snapshots; only the declared frontmatter descriptions differ.
 
-The `sync-skills` GitHub Actions workflow runs every Monday at 03:00 UTC and on manual dispatch. It runs `scripts/verify.sh` before it commits. Set `SKILLS_SYNC_TOKEN` to a token with read access to the private `memory-bank-management` source; without it, that source is skipped.
+The `sync-skills` GitHub Actions workflow runs every Monday at 03:00 UTC and on manual dispatch. It opens a reviewed pull request when the tree changed; it never pushes directly to `main`. Review the diff before merging.
 
 Local run:
 
 ```bash
-./scripts/sync-skills.py --dry-run
+python scripts/sync-skills.py --check
+python scripts/sync-skills.py --dry-run
+python scripts/sync-skills.py
+python scripts/verify.py --check supply-chain
 ```
 
 ## 7. Rules that keep the setup honest
 
-- A skill is a snapshot, not a fork. Refresh it from upstream; do not edit it silently.
+- Read `RULES.md`; the hard rules are always-on.
+- A skill is a snapshot, not a fork. Refresh it from upstream; do not edit bodies silently. Local description changes go in `overrides/descriptions.json`.
 - One repository has one `memory-bank/`.
 - Every stage writes an artifact. Every gate has a command.
 - Do not mark a task done without output.
 - Keep each skill short. Push detail into `references/`.
 - Delete skills you do not use. An unused skill still costs context.
+- Distribution is copy-only: no `npx`, no `skills.sh`, no auto-running skill scripts.
 
-## 8. Where to go next
+## 8. Current state and parked items (2026-12-22)
+
+The 2026-12-22 mega-improvement is built: `install.py` + `.sh`/`.ps1` wrappers; stdlib `scripts/verify.py`/`verify_feature.py`/`validate_memory_bank.py`; pinned sources and `sources.lock.json`; reviewed sync PR workflow; 17-skill evals with description overrides; `RULES.md`, `GLOSSARY.md`, ADRs 0004-0008; verification-skill generator and Learn ladder.
+
+Parked or pending — not claimed as done:
+
+- Fresh plain-agent rating after the improvement (T10 pending; no new score in `RATING.md`).
+- Live paid 3-trial eval run.
+- Live Codex/AntiGravity runtime verification.
+- CI matrix green on a remote.
+- Rebuilt release zip with `unzip -t` integrity evidence.
+- No remote push has been performed; that waits for Wed's confirmation.
+
+## 9. Where to go next
 
 - Read `RATING.md` and `RATING-EVIDENCE.md` to see how the kit is judged.
-- Read `docs/adr/` for the design decisions.
-- Read `evals/` for the trigger tests.
-- Compare with `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md`.
+- Read `docs/adr/` for the design decisions (0001-0008).
+- Read `evals/` for the trigger and outcome cases.
+- Compare with `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md` and `memory-bank/plans/2026-12-22-mega-improvement/research/`.
 
-Then change one thing. Run `./scripts/verify.sh`. Keep what survives.
+Then change one thing. Run `python scripts/verify.py`. Keep what survives.

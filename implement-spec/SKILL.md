@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
+description: "Manual-only. Implement an entire spec and its associated tickets in code on one integration branch. Use when the whole spec is the unit of work. Do not use for single-ticket work, writing specs or tickets, or code review. \u5ee3\u6771\u8a71\uff1a\u4e00\u6b21\u904e\u5be6\u4f5c\u6210\u500b spec\u3002"
 disable-model-invocation: true
 ---
 

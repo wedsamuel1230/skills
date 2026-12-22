@@ -4,15 +4,25 @@
 recover -> discover -> define -> plan -> build -> verify -> learn
 ```
 
+`RULES.md` is the always-on hard-rule layer. This file is the stage procedure.
+
 ## Operating principle
 
 One stage, one owner, one gate. A stage may write several artifacts; they live in the repo, so a fresh session resumes without replaying the chat.
 
+## Playbook-to-todo
+
+When a playbook or skill lists steps, copy them verbatim into the todo tool before starting. Never retype or reorder them from memory. If a step is omitted or unsupported, record it verbatim in the todo as:
+
+```text
+Skipped in <harness>: <step>. <reason>.
+```
+
 ## Entry points
 
-The commands live in `.opencode/commands/`: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`.
+The ten commands live in `.opencode/commands/`: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`.
 
-`/pipeline` chooses single-session or multi-session, then starts at the earliest unfinished stage.
+`/setup` configures the repo (tracker, triage labels, domain docs) before the pipeline runs. `/pipeline` chooses single-session or multi-session, copies the selected playbook's steps into the todo verbatim, then starts at the earliest unfinished stage.
 
 ## Stage mapping (old -> new)
 
@@ -27,8 +37,8 @@ Older artifacts use the previous names: Memory load = Recover, Grill = Discover,
 | 2 | Define | `to-spec` | Spec, published `ready-for-agent` | Seams confirmed; ambiguity clarified |
 | 3 | Plan | `to-tickets` | Vertical slices with blocking edges | Wed approves the graph |
 | 4 | Build | `implement` | Integration branch, commits | Frontier empty; suite green |
-| 5 | Verify | `code-review` | Findings + acceptance audit against `verification.md` | Findings fixed; criteria proved |
-| 6 | Learn | `memory-bank-management` | SESSION, logs, lessons | `Verified` has evidence |
+| 5 | Verify | `code-review` | Findings, fresh-context review, acceptance audit against `verification.md` | Findings fixed; criteria proved |
+| 6 | Learn | `memory-bank-management` | SESSION, logs, lessons, decisions | `Verified` has evidence |
 
 Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Define may use `writing-plans`; Build uses `tdd` or `implement-spec`; Learn uses `retro`.
 
@@ -49,6 +59,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 - Record unknowns, research questions with owners, alternatives and decisions in `discovery.md`.
 - `grill-with-docs` writes glossary terms and ADRs as they settle.
 - Do not define until the frontier is empty, research questions are answered or parked with an owner, and Wed confirms shared understanding.
+- Parked live questions stay parked with their owner; never claim them verified.
 
 ### 2 Define
 
@@ -56,7 +67,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 - Prefer the highest existing test seam; one seam is ideal.
 - Confirm the seams with Wed.
 - Publish to the configured tracker with `ready-for-agent`.
-- Add `writing-plans` only when an executor needs exact files, signatures and TDD steps.
+- Add `writing-plans` (optional install) only when an executor needs exact files, signatures and TDD steps.
 
 ### 3 Plan
 
@@ -70,7 +81,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 ### 4 Build
 
 - Work the frontier: any ticket whose blockers are done.
-- One ticket: `implement` with `tdd`, then `code-review`, then commit.
+- One ticket: one fresh context, `tdd` first (red, green, refactor), then `code-review`, then commit.
 - Whole spec: `implement-spec` on an integration branch, one fresh implementer per ticket.
 - Each implementer reads the ticket, not the chat.
 - End each session clean: suite green, descriptive commit, progress written to `activeContext.md`.
@@ -78,26 +89,33 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 ### 5 Verify
 
 - Two axes. Standards: `code-review` against the diff. Spec: acceptance audit against `verification.md` — every requirement row shows a check and recorded evidence.
+- Require a fresh-context reviewer (for example the omp `reviewer` subagent) against an exact commit SHA, and record its findings. Do not use self-review as sole evidence.
 - Run `/converge`; require `convergence.md` to say `Status: converged` before calling the work done.
-- Run `scripts/verify-feature.sh <feature>`; it executes every `features.json` gate and fails closed.
+- Run the feature gates cross-platform: `python scripts/verify_feature.py <feature>` (the `scripts/verify-feature.sh` wrapper delegates with the same exit code). It executes every `features.json` gate and fails closed on pending, missing or blank items.
+- For projects with a runtime surface, generate or refresh the project-local verification skill with `python scripts/new_verification_skill.py <app>` (`verify-<app>` with Launch, Doctor, Drive, Evidence, Cleanup). Evidence splits scripted checks from human/hardware checks; manual measurements, HIL, oscilloscope and visual checks must be labelled manual and never presented as automated proof.
 - Run the full check suite once, at the end.
-- Fix findings before claiming done. Flip a status only with recorded command output; never delete a check to make it pass.
+- Fix findings before claiming done. Flip a status only with recorded command output; never delete or edit a check to make it pass. Parked live questions are not verified evidence.
 
 ### 6 Learn
 
 - Update `activeContext.md` with the next action.
 - Append one SESSION entry: objective, actions, `Verified`, decisions, lessons, status.
 - Append `logs/YYYY-MM-DD.md` when detail matters.
+- Apply the correction ladder: architecture -> types -> lint -> test -> docs. Add the durable check at the layer that catches the bug; every new check must fail on the old bug before the fix lands.
+- Prune and mark staleness: mark stale notes with date and reason or move them to `memory-bank/archive/`; `activeContext.md` stays the single current state.
+- Record durable decisions as `Decision / Rejected / Why`; update glossary terms and ADRs where they live.
 - Distill 1-3 lessons; run `retro` for environment changes.
 - Archive when the SESSION index exceeds 20.
 
 ## Context hygiene
 
+- Copy playbook steps verbatim into the todo; record omitted steps as `Skipped in <harness>: <step>. <reason>.`
 - Keep stages 1-3 in one unbroken context until tickets are published.
 - Use a fresh context per ticket in stage 4.
 - At a phase boundary: continue, `/clear`, `/compact`, subagent or `/handoff`.
 - Use `/handoff` only for a new harness, a new directory, a colleague, or a mid-phase fork.
 - `pre-compact` is a hard rule: write `activeContext.md` first.
+- Read `RULES.md` on open so rules survive resets and subagent spawns.
 
 ## Concurrency
 
@@ -111,6 +129,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 
 | Artifact | Path |
 |---|---|
+| Hard rules | `RULES.md` |
 | Discovery | `memory-bank/plans/<date>-<feature>/discovery.md` |
 | Research note | `memory-bank/plans/<date>-<feature>/research/<topic>-<date>.md` |
 | Spec | `memory-bank/plans/<date>-<feature>/spec.md` |
@@ -131,6 +150,8 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 - Research uncited: findings are speculation.
 - Plan skipped: Build loses the frontier and repeats work.
 - One context for every ticket: context pressure degrades the build.
+- Playbook steps retyped or omitted silently: steps drift and skips are invisible.
 - Learn skipped: the next session replays the chat.
 - Verification without evidence: the score is decoration.
+- Self-review only: findings inherit the author's blind spots.
 - Rating without evidence: the score is decoration.

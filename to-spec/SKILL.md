@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Manual-only. Turn the current conversation into a spec, synthesizing what is already settled without another interview, and publish it to the tracker. Use after discovery. Do not use for interviews, fact-finding, tickets, or code. \u5ee3\u6771\u8a71\uff1a\u5c07\u50be\u597d\u5605\u5622\u5beb\u6210 spec\u3002"
 disable-model-invocation: true
 ---
 

@@ -1,66 +1,711 @@
 {
-  "version": 1,
-  "note": "Static trigger matrix: each case checks that the command exists, the expected skill exists, and the prompt contains a declared trigger. It does not call a model.",
-  "cases": [
+  "version": 2,
+  "date": "2026-12-22",
+  "note": "schema v2: routing_cases cover all 10 pipeline commands; trigger_cases cover all 17 bundled skills with English positives, near-miss negatives, Cantonese/mixed-language prompts, and train/held-out splits. Held-out cases are for scoring only and must not be edited to fit descriptions.",
+  "routing_cases": [
     {
+      "id": "route-recover",
       "prompt": "recover the state from the memory bank and tell me the next action",
       "command": "recover",
       "skill": "memory-bank-management",
-      "triggers": ["recover", "memory bank"]
+      "triggers": ["recover", "memory bank"],
+      "split": "train",
+      "language": "en"
     },
     {
+      "id": "route-discover",
       "prompt": "grill me on this idea and research primary sources; keep it in discovery, no spec yet",
       "command": "discover",
       "skill": "grill-with-docs",
-      "triggers": ["grill", "research"]
+      "triggers": ["grill", "research"],
+      "split": "train",
+      "language": "en"
     },
     {
+      "id": "route-define",
       "prompt": "turn the discovery notes into a spec with test seams",
       "command": "define",
       "skill": "to-spec",
-      "triggers": ["spec", "seams"]
+      "triggers": ["spec", "seams"],
+      "split": "train",
+      "language": "en"
     },
     {
+      "id": "route-plan",
       "prompt": "split the spec into tracer tickets with blocking edges",
       "command": "plan",
       "skill": "to-tickets",
-      "triggers": ["tickets", "blocking"]
+      "triggers": ["tickets", "blocking"],
+      "split": "train",
+      "language": "en"
     },
     {
+      "id": "route-build",
       "prompt": "build one ticket with TDD in a fresh context",
       "command": "build",
       "skill": "implement",
-      "triggers": ["build", "tdd"]
+      "triggers": ["build", "tdd"],
+      "split": "train",
+      "language": "en"
     },
     {
+      "id": "route-verify",
       "prompt": "audit the acceptance rows and review the diff",
       "command": "verify",
       "skill": "code-review",
-      "triggers": ["audit", "review"]
+      "triggers": ["audit", "review"],
+      "split": "train",
+      "language": "en"
     },
     {
+      "id": "route-converge",
       "prompt": "converge the code against the spec and append any gaps",
       "command": "converge",
       "skill": "code-review",
-      "triggers": ["converge", "gaps"]
+      "triggers": ["converge", "gaps"],
+      "split": "held-out",
+      "language": "en"
     },
     {
+      "id": "route-learn",
       "prompt": "write the session record, verified evidence and lessons",
       "command": "learn",
       "skill": "memory-bank-management",
-      "triggers": ["session", "lessons"]
+      "triggers": ["session", "lessons"],
+      "split": "held-out",
+      "language": "en"
     },
     {
+      "id": "route-pipeline",
       "prompt": "route this task through the pipeline and start at the earliest stage",
       "command": "pipeline",
       "skill": "grilling",
-      "triggers": ["pipeline", "stage"]
+      "triggers": ["pipeline", "stage"],
+      "split": "held-out",
+      "language": "en"
     },
     {
+      "id": "route-setup",
       "prompt": "set up the issue tracker, triage labels and domain docs for this repo",
       "command": "setup",
       "skill": "setup-matt-pocock-skills",
-      "triggers": ["set up", "tracker"]
+      "triggers": ["set up", "tracker"],
+      "split": "held-out",
+      "language": "en"
+    }
+  ],
+  "trigger_cases": [
+    {
+      "id": "grilling-pos-en-train",
+      "skill": "grilling",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Grill me hard on this rollout plan before I commit to it."
+    },
+    {
+      "id": "grilling-neg-en-train",
+      "skill": "grilling",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Research the official Stripe docs on webhook idempotency and save a cited note."
+    },
+    {
+      "id": "grilling-yue-held",
+      "skill": "grilling",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "廣東話：狠狠拷問我個計劃，挑戰晒我啲假設。"
+    },
+    {
+      "id": "grilling-pos-en-extra-train",
+      "skill": "grilling",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Stress-test this decision with me in rounds; challenge every assumption."
+    },
+    {
+      "id": "grill-with-docs-pos-en-train",
+      "skill": "grill-with-docs",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Interview me relentlessly about this design and write the ADRs and glossary as we go."
+    },
+    {
+      "id": "grill-with-docs-neg-en-train",
+      "skill": "grill-with-docs",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Update GLOSSARY.md with the term we already agreed on; no interview needed."
+    },
+    {
+      "id": "grill-with-docs-mixed-held",
+      "skill": "grill-with-docs",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "Interview me 到底，一路問一路寫 ADR 同 glossary。"
+    },
+    {
+      "id": "grill-with-docs-pos-en-extra-held",
+      "skill": "grill-with-docs",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Interview me about the caching design and record decisions as ADRs plus glossary entries."
+    },
+    {
+      "id": "domain-modeling-pos-en-train",
+      "skill": "domain-modeling",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Let's sharpen the domain vocabulary for billing and update GLOSSARY.md and ADRs."
+    },
+    {
+      "id": "domain-modeling-neg-en-train",
+      "skill": "domain-modeling",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Design the module interface and seam for the notification service."
+    },
+    {
+      "id": "domain-modeling-yue-held",
+      "skill": "domain-modeling",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "幫我整理 billing 嘅 domain 詞彙，更新 GLOSSARY.md 同 ADR。"
+    },
+    {
+      "id": "domain-modeling-pos-en-extra-train",
+      "skill": "domain-modeling",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "We keep saying 'account' and 'customer' interchangeably; fix the domain language and record an ADR."
+    },
+    {
+      "id": "research-pos-en-train",
+      "skill": "research",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Research the Stripe webhook signature verification details against official docs and save a cited note."
+    },
+    {
+      "id": "research-neg-en-train",
+      "skill": "research",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Grill me on the trade-offs for this deployment plan; I don't need external docs yet."
+    },
+    {
+      "id": "research-mixed-held",
+      "skill": "research",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "幫我 research Stripe webhook signature verification，用 primary sources 寫份 cited note。"
+    },
+    {
+      "id": "research-pos-en-extra-held",
+      "skill": "research",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Go read the official PostgreSQL docs on logical replication and write a cited findings file."
+    },
+    {
+      "id": "to-spec-pos-en-train",
+      "skill": "to-spec",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Synthesize our conversation into a spec and publish it to the tracker."
+    },
+    {
+      "id": "to-spec-neg-en-train",
+      "skill": "to-spec",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Split the agreed spec into tracer-bullet tickets with blocking edges."
+    },
+    {
+      "id": "to-spec-mixed-held",
+      "skill": "to-spec",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "幫我 grill 吓呢個 plan，唔好寫 spec 住。"
+    },
+    {
+      "id": "to-spec-pos-en-extra-train",
+      "skill": "to-spec",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Synthesize the discovery notes into the feature spec without interviewing me again."
+    },
+    {
+      "id": "to-tickets-pos-en-train",
+      "skill": "to-tickets",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Break the approved spec into tracer-bullet tickets with blocking edges."
+    },
+    {
+      "id": "to-tickets-neg-en-train",
+      "skill": "to-tickets",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Turn our conversation into a spec and publish it; don't make tickets yet."
+    },
+    {
+      "id": "to-tickets-yue-held",
+      "skill": "to-tickets",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "將個 spec 拆做 tracer tickets，寫埋 blocking edges。"
+    },
+    {
+      "id": "to-tickets-pos-en-extra-train",
+      "skill": "to-tickets",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Cut the spec into vertical slices that each declare their blocking edges."
+    },
+    {
+      "id": "implement-pos-en-train",
+      "skill": "implement",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Implement the approved ticket for the payment retry limit."
+    },
+    {
+      "id": "implement-neg-en-train",
+      "skill": "implement",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Review ticket #4's branch since main for standards and spec compliance."
+    },
+    {
+      "id": "implement-mixed-held",
+      "skill": "implement",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "照呢張 ticket 實作個 payment retry limit 落 code。"
+    },
+    {
+      "id": "implement-pos-en-extra-train",
+      "skill": "implement",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Take ticket #7 from the tracker and implement it; use TDD at the agreed seams."
+    },
+    {
+      "id": "implement-spec-pos-en-train",
+      "skill": "implement-spec",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Implement the entire approved spec and all its tickets on one integration branch."
+    },
+    {
+      "id": "implement-spec-neg-en-train",
+      "skill": "implement-spec",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Implement ticket #7 only from the approved ticket set."
+    },
+    {
+      "id": "implement-spec-mixed-held",
+      "skill": "implement-spec",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "一次過 implement 成個 spec 同所有 tickets 喺一個 integration branch。"
+    },
+    {
+      "id": "implement-spec-pos-en-extra-held",
+      "skill": "implement-spec",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Take spec 12 and all its linked tickets through to implementation on one integration branch."
+    },
+    {
+      "id": "tdd-pos-en-train",
+      "skill": "tdd",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Build this parser test-first using red-green-refactor."
+    },
+    {
+      "id": "tdd-neg-en-train",
+      "skill": "tdd",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Review the test changes in this PR against the coding standards."
+    },
+    {
+      "id": "tdd-mixed-held",
+      "skill": "tdd",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "用 TDD test-first 寫呢個 parser，red-green-refactor。"
+    },
+    {
+      "id": "tdd-pos-en-extra-train",
+      "skill": "tdd",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Write the failing test first, then make it pass with red-green-refactor."
+    },
+    {
+      "id": "code-review-pos-en-train",
+      "skill": "code-review",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Review my branch since main on standards and spec compliance."
+    },
+    {
+      "id": "code-review-neg-en-train",
+      "skill": "code-review",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Debug why this test fails on my branch after the latest commit."
+    },
+    {
+      "id": "code-review-mixed-held",
+      "skill": "code-review",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "幫我 review 呢個 branch since main，睇 standards 同 spec compliance。"
+    },
+    {
+      "id": "code-review-pos-en-extra-train",
+      "skill": "code-review",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Review this PR's diff since the merge-base for coding standards and spec gaps."
+    },
+    {
+      "id": "retro-pos-en-train",
+      "skill": "retro",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Run a retrospective on this coding session and suggest environment improvements."
+    },
+    {
+      "id": "retro-neg-en-train",
+      "skill": "retro",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Review this session's changes since yesterday against the spec and standards."
+    },
+    {
+      "id": "retro-mixed-held",
+      "skill": "retro",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "同我做個 session retro，睇下有咩 environment 可以改。"
+    },
+    {
+      "id": "retro-pos-en-extra-held",
+      "skill": "retro",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "What should we change in the agent environment after that session? Run a retro."
+    },
+    {
+      "id": "handoff-pos-en-train",
+      "skill": "handoff",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Compact this conversation into a handoff document for the next agent."
+    },
+    {
+      "id": "handoff-neg-en-train",
+      "skill": "handoff",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Append today's session entry and lessons to the memory bank."
+    },
+    {
+      "id": "handoff-mixed-held",
+      "skill": "handoff",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "寫份 handoff doc 畀下個 agent 接手。"
+    },
+    {
+      "id": "handoff-pos-en-extra-held",
+      "skill": "handoff",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Summarize where we are into a handoff doc for the next session so it can pick up."
+    },
+    {
+      "id": "memory-bank-management-pos-en-train",
+      "skill": "memory-bank-management",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Recover state from the memory bank and update activeContext after this task."
+    },
+    {
+      "id": "memory-bank-management-neg-en-train",
+      "skill": "memory-bank-management",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Write a handoff document for the next agent to pick up this work."
+    },
+    {
+      "id": "memory-bank-management-mixed-held",
+      "skill": "memory-bank-management",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "幫我 recover memory bank 嘅 state，再更新 activeContext。"
+    },
+    {
+      "id": "memory-bank-management-pos-en-extra-held",
+      "skill": "memory-bank-management",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Archive older SESSION entries and update the memory bank after this task."
+    },
+    {
+      "id": "setup-matt-pocock-skills-pos-en-train",
+      "skill": "setup-matt-pocock-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Set up this repo's issue tracker, triage labels, and domain doc layout for the engineering skills."
+    },
+    {
+      "id": "setup-matt-pocock-skills-neg-en-train",
+      "skill": "setup-matt-pocock-skills",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Triage issue #42 through the roles and write an agent-ready brief."
+    },
+    {
+      "id": "setup-matt-pocock-skills-mixed-held",
+      "skill": "setup-matt-pocock-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "幫呢個 repo 做一次 setup：issue tracker、triage labels、domain docs。"
+    },
+    {
+      "id": "setup-matt-pocock-skills-pos-en-extra-held",
+      "skill": "setup-matt-pocock-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Configure the repo once for the engineering skills: tracker choice, triage labels, domain docs."
+    },
+    {
+      "id": "triage-pos-en-train",
+      "skill": "triage",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Triage issue #42 through the triage roles and write an agent-ready brief."
+    },
+    {
+      "id": "triage-neg-en-train",
+      "skill": "triage",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Grill me relentlessly on whether we should build this feature at all."
+    },
+    {
+      "id": "triage-mixed-held",
+      "skill": "triage",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "幫我 triage 呢堆 issues，寫 agent-ready brief。"
+    },
+    {
+      "id": "triage-pos-en-extra-held",
+      "skill": "triage",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Move this external PR through the triage state machine and produce an agent-ready brief."
+    },
+    {
+      "id": "codebase-design-pos-en-train",
+      "skill": "codebase-design",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Design a deeper module interface for the cache and find a cleaner seam."
+    },
+    {
+      "id": "codebase-design-neg-en-train",
+      "skill": "codebase-design",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Update GLOSSARY.md and record an ADR for the billing bounded context."
+    },
+    {
+      "id": "codebase-design-yue-held",
+      "skill": "codebase-design",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "幫我寫 billing domain 嘅 GLOSSARY.md 同 ADR。"
+    },
+    {
+      "id": "codebase-design-pos-en-extra-held",
+      "skill": "codebase-design",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Find a deeper module seam and name the interface for the billing core."
+    },
+    {
+      "id": "writing-for-agents-pos-en-train",
+      "skill": "writing-for-agents",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Write an AGENTS.md for this repo that points agents to the right docs."
+    },
+    {
+      "id": "writing-for-agents-neg-en-train",
+      "skill": "writing-for-agents",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Write user-facing API documentation for the billing SDK in docs/api.md."
+    },
+    {
+      "id": "writing-for-agents-mixed-held",
+      "skill": "writing-for-agents",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "held-out",
+      "prompt": "幫我寫份 AGENTS.md，用 pointer 帶 agent 去啱嘅 docs。"
+    },
+    {
+      "id": "writing-for-agents-pos-en-extra-held",
+      "skill": "writing-for-agents",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Refactor this SKILL.md description and pointer so the agent reliably loads the reference."
     }
   ]
 }

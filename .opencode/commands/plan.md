@@ -2,7 +2,7 @@
 description: Cut tracer tickets with blocking edges
 ---
 
-Read `spec.md` and `discovery.md`.
+Read `RULES.md`, `spec.md` and `discovery.md`.
 
 Run `to-tickets`.
 

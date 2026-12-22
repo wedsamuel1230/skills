@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
+description: "Write documents an agent consumes: skills, AGENTS.md or CLAUDE.md, and context pointers, with predictable wording and structure. Use when creating or editing skills or agent steering files. Do not use for domain modeling, module architecture, code, or review. \u5ee3\u6771\u8a71\uff1a\u5beb agent \u6587\u4ef6\u6216 AGENTS.md\u3002"
 ---
 
 Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.

@@ -1,16 +1,23 @@
-.PHONY: verify eval install payload sync
+PYTHON ?= python3
+
+.PHONY: verify verify-all eval outcomes install payload sync
 
 verify:
-	./scripts/verify.sh
+	$(PYTHON) scripts/verify.py
+
+verify-all: verify
 
 eval:
-	./scripts/eval-skills.sh
+	$(PYTHON) scripts/eval_skills.py --static
+
+outcomes:
+	$(PYTHON) scripts/eval_skills.py --outcome
 
 install:
-	./install.sh --target omp
+	$(PYTHON) install.py --target omp
 
 payload:
-	./install.sh --target omp --payload .
+	$(PYTHON) install.py --target omp --payload .
 
 sync:
-	python3 scripts/sync-skills.py
+	$(PYTHON) scripts/sync-skills.py

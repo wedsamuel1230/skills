@@ -1,6 +1,6 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
+description: "Investigate a question against high-trust primary sources and capture cited findings as a Markdown file in the repo, via a background agent. Use for topic research, docs or API facts, or delegated reading. Do not use for interviewing, specs, tickets, or code review. \u5ee3\u6771\u8a71\uff1a\u6435 primary sources \u7814\u7a76\u3002"
 ---
 
 Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.

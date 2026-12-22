@@ -4,11 +4,79 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Verify kit
-        run: ./scripts/verify.sh
+        run: uv run --no-project python scripts/verify.py
+      - name: Unix installer smoke
+        if: runner.os != 'Windows'
+        shell: bash
+        run: ./install.sh --target all --home "$RUNNER_TEMP/fakehome"
+      - name: Windows PowerShell installer smoke
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\install.ps1 --target omp --home "$env:RUNNER_TEMP\fakehome"
+      - name: Normalized tree parity
+        shell: bash
+        run: |
+          uv run --no-project python - <<'PY'
+          import hashlib
+          import subprocess
+          import sys
+          import tempfile
+          from pathlib import Path
+
+
+          def installed_tree(root: Path) -> dict[str, str]:
+              hashes: dict[str, str] = {}
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  data = path.read_bytes().replace(b"\r\n", b"\n")
+                  rel = path.relative_to(root).as_posix()
+                  hashes[rel] = hashlib.sha256(data).hexdigest()
+              return hashes
+
+
+          with tempfile.TemporaryDirectory() as td:
+              base = Path(td)
+              home_a = base / "home-a"
+              home_b = base / "home-b"
+              for target, home in (("omp", home_a), ("claude", home_b)):
+                  result = subprocess.run(
+                      [sys.executable, "install.py", "--target", target, "--home", str(home)],
+                      capture_output=True,
+                      text=True,
+                  )
+                  if result.returncode != 0:
+                      print(result.stdout)
+                      print(result.stderr, file=sys.stderr)
+                      raise SystemExit(f"installer failed for {target}: exit {result.returncode}")
+
+              tree_a = installed_tree(home_a / ".omp" / "agent" / "skills")
+              tree_b = installed_tree(home_b / ".claude" / "skills")
+              if not tree_a or not tree_b:
+                  raise SystemExit("installed skill trees are empty")
+              missing = sorted(set(tree_a) - set(tree_b))
+              extra = sorted(set(tree_b) - set(tree_a))
+              changed = sorted(
+                  rel for rel in set(tree_a) & set(tree_b) if tree_a[rel] != tree_b[rel]
+              )
+              if missing or extra or changed:
+                  print(f"missing from claude: {missing}")
+                  print(f"extra in claude: {extra}")
+                  print(f"different content: {changed}")
+                  raise SystemExit("normalized installed trees differ")
+              print(f"normalized tree parity ok: {len(tree_a)} files")
+          PY

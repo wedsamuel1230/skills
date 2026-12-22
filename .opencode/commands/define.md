@@ -2,7 +2,7 @@
 description: Turn the conversation and research into a spec
 ---
 
-Read `discovery.md` and `research/`.
+Read `RULES.md`, `discovery.md` and `research/`.
 
 Run `to-spec`. Synthesize; do not interview again.
 

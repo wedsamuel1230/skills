@@ -1,7 +1,7 @@
 {
   "name": "skills",
   "displayName": "Skills Pipeline",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Seven-stage engineering pipeline with a memory bank, plan templates, commands and verification.",
   "author": {
     "name": "Wed"

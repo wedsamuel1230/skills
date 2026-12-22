@@ -2,11 +2,11 @@
 description: Run the seven-stage pipeline for the current task
 ---
 
-Read `AGENTS.md`, `memory-bank/activeContext.md` and `memory-bank/SESSION.md`.
+Read `RULES.md`, `AGENTS.md`, `memory-bank/activeContext.md` and `memory-bank/SESSION.md`.
 
 Read `PIPELINE.md` only when a gate is unclear.
 
-Choose single-session or multi-session from the size of the task.
+Choose single-session or multi-session from the size of the task. Copy the selected playbook's steps verbatim into the todo tool; record any omitted step as `Skipped in <harness>: <step>. <reason>.`
 
 Start at the earliest unfinished stage. Do not skip Verify or Learn.
 

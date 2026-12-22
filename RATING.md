@@ -1,8 +1,10 @@
 # Rating: engineering skill pipeline
 
-**Date:** 2026-11-30
+**Date:** 2026-11-30 (historical baseline); **2026-12-22 update**
 **Primary method:** fresh plain agents with no prior context. Each chose its own criteria, scored the repo, then compared with the written ratings.
-**Headline:** **76 / 100 (B)** from the latest plain agent. The seven plain-agent scores are 68, 70, 71, 72, 73, 75 and 76 as the tree improved.
+**Headline:** **76 / 100 (B)** from the latest plain agent, agent G. The seven plain-agent scores are 68, 70, 71, 72, 73, 75 and 76 as the tree improved. The criteria table below belongs to agent F's **PlainRateF = 75**, not to the 76 headline.
+
+> **2026-12-22 note.** The mega-improvement (T01-T09) has been built: cross-platform stdlib installer/verify scripts, pinned provenance and reviewed sync PRs, 17-skill trigger/outcome evals with description overrides, optional `writing-plans`, `RULES.md`, the verification-skill generator and the Learn ladder. No new score is claimed here. A fresh plain-agent rating is pending, and the live paid eval run remains parked.
 
 ## Plain-agent results
 
@@ -16,9 +18,11 @@
 | F | behavioural evidence | 75 | F6/F12 were tautological; self-rating stale |
 | G | payload safety | 76 | Payload clobbered existing files; clone lost plans; evals routing-only |
 
-The spread is 7 points. The latest score is the headline; earlier scores show which fix moved it.
+The spread is 7 points. The latest plain-agent score, **76 from agent G**, is the headline; earlier scores show which fix moved it.
 
-## Latest criteria (PlainRateF)
+## Latest criteria (PlainRateF = 75, agent F)
+
+This table is agent F's criteria breakdown. Its scores sum to **75** (13+11+15+12+8+7+7+2), not the 76 headline, which is agent G's overall score without this criteria table.
 
 | Criterion | Weight | Score |
 |---|---|---|
@@ -30,9 +34,9 @@ The spread is 7 points. The latest score is the headline; earlier scores show wh
 | Continuity and memory bank | 10 | 7 |
 | Documentation honesty and maintainability | 10 | 7 |
 | Eval realism | 5 | 2 |
-| **Total** | **100** | **75** |
+| **Total (PlainRateF)** | **100** | **75** |
 
-What it ran: `verify.sh` 54/54; fresh `git archive` 54/54; blank `discovery.md` -> 52/2 exit 1; delete ADR -> 53/1 exit 1; payload bank, eval and feature gate pass.
+What agent F ran: `verify.sh` 54/54; fresh `git archive` 54/54; blank `discovery.md` -> 52/2 exit 1; delete ADR -> 53/1 exit 1; payload bank, eval and feature gate pass.
 
 ## What changed after 75
 
@@ -46,9 +50,11 @@ What it ran: `verify.sh` 54/54; fresh `git archive` 54/54; blank `discovery.md` 
 ## Remaining gaps to A
 
 1. **Skill efficacy.** The evals prove command routing, not that a skill improves an outcome. No task-level A/B eval exists.
-3. **Dependency weight.** Bank validation needs `uv` and network access on a fresh machine.
-4. **Skill integration.** `writing-plans` is optional but depends on unbundled `superpowers:*` skills.
-5. **Gate realism.** Some principles and risks checks remain prose; only the mechanical ones run.
+2. **Dependency weight.** Bank validation needs `uv` and network access on a fresh machine.
+3. **Skill integration.** `writing-plans` is optional but depends on unbundled `superpowers:*` skills.
+4. **Gate realism.** Some principles and risks checks remain prose; only the mechanical ones run.
+
+The 2026-12-22 mega-improvement addresses the mechanisms behind gaps 2 and 3 (stdlib bank validation; `writing-plans` moved to `optional/`) and adds static/outcome evals for all 17 skills, but gap 1's task-level A/B outcome run remains parked and gap 4 still needs review. No score is raised until a fresh plain-agent rating.
 
 ## Structured rubric (appendix)
 
@@ -83,3 +89,4 @@ This scores the method, not the shipped deliverable. The plain-agent score is th
 - Behavioural eval: `evals/results-live-2026-11-30.md`
 - Grade path: `memory-bank/plans/2026-11-30-skill-pipeline/research/grade-a-2026-11-30.md`
 - Open-source comparison: `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md`
+- Current improvement: `memory-bank/plans/2026-12-22-mega-improvement/`

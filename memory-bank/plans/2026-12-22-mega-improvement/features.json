@@ -1,0 +1,73 @@
+{
+  "feature": "2026-12-22-mega-improvement",
+  "updated": "2026-12-22",
+  "rule": "Flip passes to true only with recorded evidence. Never delete or edit a check to make it pass.",
+  "items": [
+    {
+      "id": "F1",
+      "description": "R1 Cross-platform installer: canonical targets, flags, copy-only, 17 skills, payload",
+      "check": ["{python}", "scripts/verify.py", "--check", "installer"],
+      "passes": false
+    },
+    {
+      "id": "F2",
+      "description": "R2 Portable verification: stdlib verify/feature/bank, fail-closed features.json",
+      "check": ["{python}", "scripts/verify.py", "--check", "verification"],
+      "passes": false
+    },
+    {
+      "id": "F3",
+      "description": "R3 CI matrix ubuntu/macos/windows, SHA-pinned actions, smoke + tree parity",
+      "check": ["{python}", "scripts/verify.py", "--check", "ci"],
+      "passes": false
+    },
+    {
+      "id": "F4",
+      "description": "R4 Supply chain: pinned sources/lock, reviewed sync PR, symlink-safe, licenses, openai.yaml",
+      "check": ["{python}", "scripts/verify.py", "--check", "supply-chain"],
+      "passes": false
+    },
+    {
+      "id": "F5",
+      "description": "R5 Evals: all 17 skills, positives/negatives/Cantonese, train/held-out, outcome gates",
+      "check": ["{python}", "scripts/eval_skills.py", "--static"],
+      "passes": false
+    },
+    {
+      "id": "F6",
+      "description": "R6 Description overrides parity, negative/Cantonese triggers, budget <= 5000, bodies unchanged",
+      "check": ["{python}", "scripts/eval_skills.py", "--static"],
+      "passes": false
+    },
+    {
+      "id": "F7",
+      "description": "R7 writing-plans optional; bundled count 17; manifests/installers/docs updated",
+      "check": ["{python}", "scripts/verify.py", "--check", "bundle"],
+      "passes": false
+    },
+    {
+      "id": "F8",
+      "description": "R8 RULES.md, slim AGENTS.md/template, all targets, /setup in PIPELINE",
+      "check": ["{python}", "scripts/verify.py", "--check", "context"],
+      "passes": false
+    },
+    {
+      "id": "F9",
+      "description": "R9 Mechanisms: verification generator, Learn ladder, playbook-to-todo, fresh-context review",
+      "check": ["{python}", "scripts/verify.py", "--check", "mechanisms"],
+      "passes": false
+    },
+    {
+      "id": "F10",
+      "description": "R10 Release/docs aligned: dates 2026-12-22, counts 17, rating arithmetic, CHANGELOG 0.3.0, plugin 0.3.0",
+      "check": ["{python}", "scripts/verify.py", "--check", "docs"],
+      "passes": false
+    },
+    {
+      "id": "F11",
+      "description": "R11 Verify/Learn closure: acceptance audit, convergence, rating, zip integrity",
+      "check": ["{python}", "scripts/verify.py", "--check", "closure"],
+      "passes": false
+    }
+  ]
+}

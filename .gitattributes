@@ -1,0 +1,30 @@
+# Normalize text files to LF in the repository and on checkout.
+* text=auto eol=lf
+
+# Scripts and docs are always LF.
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+
+# PowerShell policy: explicit CRLF on checkout.
+*.ps1 text eol=crlf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.tgz binary
+*.woff binary
+*.woff2 binary

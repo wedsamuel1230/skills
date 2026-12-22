@@ -1,6 +1,6 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec or set of tickets."
+description: "Manual-only. Implement one approved piece of work from a spec or ticket set, starting from the ticket and using TDD at agreed seams. Do not use for authoring specs or tickets, standalone TDD reference, or diff review. \u5ee3\u6771\u8a71\uff1a\u7167 ticket \u5be6\u4f5c\u843d code\u3002"
 disable-model-invocation: true
 ---
 
