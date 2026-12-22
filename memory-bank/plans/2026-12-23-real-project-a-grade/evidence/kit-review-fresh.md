@@ -295,3 +295,42 @@ All commands were run from `D:/Github/skills` unless stated; Python commands use
 ### Updated verdict
 
 **blocked** for a new external rating until R2-07 and R2-06 are fixed (R2-08 should also be corrected). R2-01 through R2-05 are resolved and independently verified: the second-model count is corrected to 18/24 correct/2 parsed wrong/4 unparseable everywhere current, the missing `evals/` results file exists with matching sha and a real red/green verifier check, stale deferred rating/zip statuses are gone, rater prompt/metadata/raw-report sha/history are consistent, the rebuilt zip is a 0-diff LF commit-C export (only `.ps1` CRLF per attributes) with matching size/sha/entries/integrity, full gates pass **315/0** (feature 11/11, static 66/66, outcome 7/0/0, sync OK, bank 89/0), old-tree red checks reproduce, and Ledgerly/evidence pack remain clean and byte-identical. The remaining blockers are: (1) the shipped archive contains stale documentation claiming the old 673,173/`ed87be8e` working-tree build and a pending LF rebuild, contradicting the actual 689,077/`95037753` archive; and (2) current rating/verification docs still quote stale polish metrics and the final SESSION count is 14 entries, not 11/13. Fix these, re-run gates/zip verification, and re-freeze. No live/paid calls, external rating, or production/docs/Ledgerly edits were performed here.
+
+## Final re-review after R2 zip/metrics fixes
+
+- **Re-reviewed exact HEAD:** `3f7a399edf1d4004f9c3937d547c1f3ca545a5c4` (`docs: record final release zip checksum`), including commit E `c97f5e50df60ccfb6b782e940ed492eb03c6a584` (`fix: finalize round-2 evidence and release notes`) and commit F `3f7a399`. Review file preserved before append (`sha256 c5a07924b53f7d40b14cc679f8cf1079c13add163e4933a55e1edb09d3d54c6b`).
+- **Date:** 2026-12-23. **Reviewer:** fresh-context reviewer; read-only except this append; no commit/push, no paid calls, no production/docs/Ledgerly edits.
+- **Cleanliness:** no `__pycache__`/`.pyc`; `git status --porcelain --ignored` empty before append; `git diff --check 8db2cd5..HEAD` clean. Ledgerly `D:/Github/skills-e2e-project-2026-12-23` HEAD `43c208c8f0e1a600855480df851127c756bf5d07`, clean; evidence pack 24/24 plan files, 3/3 docs, generated skill byte-identical.
+
+### Commands run and outputs
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` | **315 passed, 0 failed** (evals + F1-F11 gates) | 0 |
+| `python scripts/verify_feature.py 2026-12-22-mega-improvement` | `F1`-`F11` **PASS** | 0 |
+| `python scripts/eval_skills.py --static` | **66/66** | 0 |
+| `python scripts/eval_skills.py --outcome` | **7 passed, 0 failed, 0 pending** | 0 |
+| `python scripts/sync-skills.py --check` | **OK** 17 bundled, 2 sources, 17 overrides, 0 pending pins | 0 |
+| `python scripts/validate_memory_bank.py .` | **90 passed, 0 failed** | 0 |
+| Current metrics (`wc -lc` + `grep -c '^## '`) | activeContext **35 lines / 3,930 B**; HANDOVER **127 / 9,324 B**; SESSION **16 entries / 332 lines / 46,332 B**; README 244 / 14,901 B; verify.py 3,702 / 137,007 B; install.py 600 / 21,803 B — matches RATING.md:29, RATING-EVIDENCE.md:24, verification.md:97, and kit-polish "Current actual at final HEAD F"; historical polish-pass values (7,079→2,594, 8,142, 11 entries) are explicitly labelled historical; no unlabeled old values remain. | 0 |
+| ActiveContext pointer | `activeContext.md:19` next step = fresh kit re-review of final R2 HEAD (commit F), then new external fresh-context rating; pending line matches; no commit-B/D or "commit D records" stale pointer. | 0 |
+| Zip verification | `unzip -t D:/Github/skills-2026-12-23.zip` → `No errors detected in compressed data` (exit 0); `testzip()` → `None`; size **693,546**; sha256 **`311242d4a85ad04a6e7b272fa3c154d6fa21533a82c2a84d593d5da58fc97ab5`**; **262/262** entries/files; **19** `SKILL.md`; no `.git`/caches/pyc/zips. Entry paths/bytes match commit E `git archive` export **0 diffs**; CRLF only `install.ps1` per `.gitattributes`; old 2026-12-22 zip sha `5f2650b3...` unchanged. | 0 |
+| Archive truthfulness | Archive member `evidence/zip-2026-12-23.md` describes build from frozen source commit E and points checksum metadata to post-build commit F; contains **no** old commit-A 673,173/258-file/`ed87be8e` or pending-LF claims. Archive `RATING-EVIDENCE.md`/`verification.md` "Current at frozen source commit E" values match E tree (activeContext 3,740 B; SESSION 15 entries/315 lines/43,805 B); no false zip claims. `evidence/zip-checksum-2026-12-23.md` is added in F outside the archive (cannot contain own checksum), as documented. | 0 |
+| Old/stale values grep | Current docs contain no `95037753`/`689,077`/`ed87be8e`/`673,173`, no old deferred-rating/zip phrases, and no unlabeled stale polish values; `SESSION.md`/logs preserve earlier entries as history and `kit-polish` labels its polish-pass table historical. | 0 |
+| Ledgerly pack / tree | `43c208c` clean; 24/24 plan files, 3/3 docs, generated `verify-ledgerly/SKILL.md` byte-identical. | 0 |
+
+### Per-finding status
+
+| Finding | Status | Evidence |
+|---|---|---|
+| R2-06 stale polish metrics/entry count | **Resolved** | RATING.md:29, RATING-EVIDENCE.md:24, verification.md:96-97 and kit-polish current table now separate labelled polish-pass values from current HEAD F values; all current values match actual `wc`/entry counts (activeContext 3,930 B, HANDOVER 9,324 B, SESSION 16 entries/46,332 B, etc.). |
+| R2-07 archive embeds superseded self-description | **Resolved** | Zip rebuilt from frozen source commit E (0 diffs vs E export, matching 693,546 B / `311242d4...` / 262 files / 19 SKILL); archive's zip evidence describes E generically with no old A numbers or pending caveat; checksum metadata added in post-build commit F and referenced as such. |
+| R2-08 activeContext stale commit-B/commit-D pointers | **Resolved** | activeContext next step and pending reference final R2 HEAD (commit F) then new external rating; no stale commit B/D wording. |
+| R2-01..R2-05 prior findings | **Resolved (no regression)** | Corrected 18/24/2 parsed wrong/4 unparseable throughout, evals copilot artifact present/matching, stale deferred claims gone, rater prompt/metadata/history consistent, zip LF parity (only `.ps1` per attributes). |
+| F-01..F-07 / N-01..N-03 / R2-01..R2-08 | **All resolved** | No open findings; current docs/evidence consistent. |
+
+### Updated verdict
+
+**ready for new external rating** — no open blockers at `3f7a399edf1d4004f9c3937d547c1f3ca545a5c4`. Full sensor **315/0**, feature gates **11/11**, static **66/66**, outcome **7/0/0**, sync **OK**, bank **90/0**; R2-06/R2-07/R2-08 are resolved and independently verified; current metrics and historical polish values are coherently separated; archive `D:/Github/skills-2026-12-23.zip` is a truthful 693,546-byte / sha `311242d4...` / 262-file commit-E export with matching checksum/integrity record in post-build commit F (archive's own evidence no longer claims the superseded build or pending LF rebuild); old 2026-12-22 zip unchanged; Ledgerly `43c208c` tree and evidence pack remain clean and byte-identical.
+
+All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/AntiGravity, manual human UI checks, further paid evaluations and new external re-rating) remain explicitly parked; the recorded rating remains **84.0/100 (B)** on `f95dfe4` (prior 85/B historical), with no Grade A or new score claimed. Commit this appended final review (only file changed) before freezing the snapshot for the new external rating. No live/paid calls, external rating, or production/docs/Ledgerly edits were performed here.
