@@ -1190,24 +1190,24 @@ html[data-theme="paper"] .am-md table { font-family: var(--font-sans); }
 <td>86.5</td>
 </tr>
 <tr>
-<td>K</td>
-<td>2026-12-23 final tree (eb5e88c; historical)</td>
+<td>88.0/B</td>
+<td>2026-12-23 final snapshot commit eb5e88c (historical)</td>
 <td>88.0</td>
 </tr>
 <tr>
-<td>L</td>
-<td>2026-12-23 frozen tree K (ecff964; historical)</td>
+<td>85.5/B</td>
+<td>2026-12-23 frozen snapshot commit K ecff964 (historical)</td>
 <td>85.5</td>
 </tr>
 <tr>
-<td>M</td>
-<td>2026-12-23 frozen snapshot M (45fe1bc; current)</td>
+<td>87.0/B</td>
+<td>2026-12-23 frozen snapshot commit M 45fe1bc (current)</td>
 <td>87.0</td>
 </tr>
 </tbody></table></div>
 <p><strong>Current external fresh-context verdict：87.0／100（B；信心 medium-high）。</strong> 評 2026-12-23 frozen snapshot M（commit <code>45fe1bc51ee4d6998d0243859bbc9c95a97c89a8</code>）；歷史 85.5／100（B，K ecff964）、88.0／100（B，eb5e88c）、86.5／100（B，4253dd7）、84.0／100（B，f95dfe4）、85／100（B，25a8f63）與更早 G=76、PlainRateF=75 只留作對照。</p>
 <p>Current fresh-context verdict criteria：Workflow 13.5/15、Install 14/15、Verification 17.5/20、Skill/provenance 13.5/15、Context 8/10、Continuity 8.5/10、Docs 8.5/10、Eval 3.5/5 → 87.0/100。Current recorded rating 已記錄（<code>RATING.md</code>／<code>raw-report-2026-12-23-final-verdict.md</code>）；歷史 85.5/B、88.0/B、86.5/B、84.0/B 與 85/B 只留作對照。</p>
-<p>本輪 current external fresh-context verdict 為 87.0/100（B）at frozen snapshot M <code>45fe1bc51ee4d6998d0243859bbc9c95a97c89a8</code>；prior 85.5/B（K ecff964）、88.0/B（eb5e88c）、86.5/B（4253dd7）、84.0/B（f95dfe4）、85/B（25a8f63）historical。Authoritative real-menu run 暴露 8 model-invocable skills：32／32 cases ≥0.5、96／96 trials，36 manual-only cases skipped for 9 <code>disable-model-invocation: true</code> command-driven skills（不宣稱 auto-trigger）；第二模型 real-menu copilot/gpt-4o-mini：32 cases ×3=96 trials，27／32 cases ≥0.5、69／96 trials passed；27 provider HTTP 400 prompt-token-limit failures，all 69 completed correct；provider-limited lower bound；36 manual-only skipped（<code>evals/results-live-2026-12-23-realmodel-copilot.md</code> sha256 8fc4fd06...；raw gzip 30ca64b5...）。Provenance：mattpocock/skills pinned commit online HTTP 200、16/16 folder trees+bodies match lock；wedsamuel1230/hook private/404/auth-blocked（1/17 remains credentialed; partial independent provenance；<code>evidence/provenance-2026-12-23.md</code>）。Bash 3.2.57 Linux、Docker Linux（Debian 13，bash 5.2.37，Python 3.11.14）、harness 286/294 parsed <code>&lt;skills&gt;</code> entries and 362/370 listing-section <code>- </code> bullet lines excluding 3 preamble bullets (total 365/373)、A/B 12 runs 0.0 pp lift、manifest <code>dfd6e525...</code>、Ledgerly <code>49c3cc0</code>（60 tests、10/10 gates、pack parity）均已記錄。Final release archive is built from this final post-round-6 frozen commit tree with external sidecar <code>D:/Github/skills-2026-12-23.zip.sha256</code>（archive 外部）；M archive historical/superseded，不宣稱舊 numbers current。Review chain recorded in <code>evidence/kit-review-fresh.md</code>；Next step new external fresh-context rating；剩餘 parked：remote CI／push、macOS、live Codex／AntiGravity、human manual UI checks、further paid／new external fresh-context rating；未宣稱 A／S。</p>
+<p>本輪 current external fresh-context verdict 為 87.0/100（B）at frozen snapshot M <code>45fe1bc51ee4d6998d0243859bbc9c95a97c89a8</code>；prior 85.5/B（commit K ecff964）、88.0/B（eb5e88c）、86.5/B（4253dd7）、84.0/B（f95dfe4）、85/B（25a8f63）historical。Authoritative real-menu run 暴露 8 model-invocable skills：32／32 cases ≥0.5、96／96 trials，36 manual-only cases skipped for 9 <code>disable-model-invocation: true</code> command-driven skills（不宣稱 auto-trigger）；第二模型 real-menu copilot/gpt-4o-mini：32 cases ×3=96 trials，27／32 cases ≥0.5、69／96 trials passed；27 provider HTTP 400 prompt-token-limit failures，all 69 completed correct；provider-limited lower bound；36 manual-only skipped（<code>evals/results-live-2026-12-23-realmodel-copilot.md</code> sha256 8fc4fd06...；raw gzip 30ca64b5...）。Provenance：mattpocock/skills pinned commit online HTTP 200、16/16 folder trees+bodies match lock；wedsamuel1230/hook private/404/auth-blocked（1/17 remains credentialed; partial independent provenance；<code>evidence/provenance-2026-12-23.md</code>）。Bash 3.2.57 Linux、Docker Linux（Debian 13，bash 5.2.37，Python 3.11.14）、harness 286/294 parsed <code>&lt;skills&gt;</code> entries and 362/370 listing-section <code>- </code> bullet lines excluding 3 preamble bullets (control 365 / kit 373)、A/B 12 runs 0.0 pp lift、manifest <code>bdb2714ff05217f6b7c085598d661bbe91acec910b9d4850e0d7d225f3da35a9</code>、Ledgerly <code>49c3cc0</code>（60 tests、10/10 gates、pack parity）均已記錄。Final release archive is built from this final post-round-6 frozen commit tree with external sidecar <code>D:/Github/skills-2026-12-23.zip.sha256</code>（archive 外部）；M archive historical/superseded，不宣稱舊 numbers current。Review chain recorded in <code>evidence/kit-review-fresh.md</code>；Next step new external fresh-context rating；剩餘 parked：remote CI／push、macOS、live Codex／AntiGravity、human manual UI checks、further paid／new external fresh-context rating；未宣稱 A／S。</p>
 <ul>
 <li>歷史已修：payload 不再覆蓋現有檔案；clone 後 bank 仍有效。</li>
 <li>2026-12-22：copy-only Python installer、pinned sources／lockfile、description overrides、verify.py、ADRs 0004-0008；fresh review 關閉 F1-F7。</li>
@@ -1451,15 +1451,15 @@ templates/
 | H | 2026-12-22 tree | 85 |
 | I | 2026-12-23 tree (f95dfe4) | 84.0 |
 | J | 2026-12-23 tree (4253dd7) | 86.5 |
-| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |
-| L | 2026-12-23 frozen tree K (ecff964; historical) | 85.5 |
-| M | 2026-12-23 frozen snapshot M (45fe1bc; current) | 87.0 |
+| 88.0/B | 2026-12-23 final snapshot commit eb5e88c (historical) | 88.0 |
+| 85.5/B | 2026-12-23 frozen snapshot commit K ecff964 (historical) | 85.5 |
+| 87.0/B | 2026-12-23 frozen snapshot commit M 45fe1bc (current) | 87.0 |
 
 **Current external fresh-context verdict：87.0／100（B；信心 medium-high）。** 評 2026-12-23 frozen snapshot M（commit `45fe1bc51ee4d6998d0243859bbc9c95a97c89a8`）；歷史 85.5／100（B，K ecff964）、88.0／100（B，eb5e88c）、86.5／100（B，4253dd7）、84.0／100（B，f95dfe4）、85／100（B，25a8f63）與更早 G=76、PlainRateF=75 只留作對照。
 
 Current fresh-context verdict criteria：Workflow 13.5/15、Install 14/15、Verification 17.5/20、Skill/provenance 13.5/15、Context 8/10、Continuity 8.5/10、Docs 8.5/10、Eval 3.5/5 → 87.0/100。Current recorded rating 已記錄（`RATING.md`／`raw-report-2026-12-23-final-verdict.md`）；歷史 85.5/B、88.0/B、86.5/B、84.0/B 與 85/B 只留作對照。
 
-本輪 current external fresh-context verdict 為 87.0/100（B）at frozen snapshot M `45fe1bc51ee4d6998d0243859bbc9c95a97c89a8`；prior 85.5/B（K ecff964）、88.0/B（eb5e88c）、86.5/B（4253dd7）、84.0/B（f95dfe4）、85/B（25a8f63）historical。Authoritative real-menu run 暴露 8 model-invocable skills：32／32 cases ≥0.5、96／96 trials，36 manual-only cases skipped for 9 `disable-model-invocation: true` command-driven skills（不宣稱 auto-trigger）；第二模型 real-menu copilot/gpt-4o-mini：32 cases ×3=96 trials，27／32 cases ≥0.5、69／96 trials passed；27 provider HTTP 400 prompt-token-limit failures，all 69 completed correct；provider-limited lower bound；36 manual-only skipped（`evals/results-live-2026-12-23-realmodel-copilot.md` sha256 8fc4fd06...；raw gzip 30ca64b5...）。Provenance：mattpocock/skills pinned commit online HTTP 200、16/16 folder trees+bodies match lock；wedsamuel1230/hook private/404/auth-blocked（1/17 remains credentialed; partial independent provenance；`evidence/provenance-2026-12-23.md`）。Bash 3.2.57 Linux、Docker Linux（Debian 13，bash 5.2.37，Python 3.11.14）、harness 286/294 parsed `<skills>` entries and 362/370 listing-section `- ` bullet lines excluding 3 preamble bullets (total 365/373)、A/B 12 runs 0.0 pp lift、manifest `dfd6e525...`、Ledgerly `49c3cc0`（60 tests、10/10 gates、pack parity）均已記錄。Final release archive is built from this final post-round-6 frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`（archive 外部）；M archive historical/superseded，不宣稱舊 numbers current。Review chain recorded in `evidence/kit-review-fresh.md`；Next step new external fresh-context rating；剩餘 parked：remote CI／push、macOS、live Codex／AntiGravity、human manual UI checks、further paid／new external fresh-context rating；未宣稱 A／S。
+本輪 current external fresh-context verdict 為 87.0/100（B）at frozen snapshot M `45fe1bc51ee4d6998d0243859bbc9c95a97c89a8`；prior 85.5/B（commit K ecff964）、88.0/B（eb5e88c）、86.5/B（4253dd7）、84.0/B（f95dfe4）、85/B（25a8f63）historical。Authoritative real-menu run 暴露 8 model-invocable skills：32／32 cases ≥0.5、96／96 trials，36 manual-only cases skipped for 9 `disable-model-invocation: true` command-driven skills（不宣稱 auto-trigger）；第二模型 real-menu copilot/gpt-4o-mini：32 cases ×3=96 trials，27／32 cases ≥0.5、69／96 trials passed；27 provider HTTP 400 prompt-token-limit failures，all 69 completed correct；provider-limited lower bound；36 manual-only skipped（`evals/results-live-2026-12-23-realmodel-copilot.md` sha256 8fc4fd06...；raw gzip 30ca64b5...）。Provenance：mattpocock/skills pinned commit online HTTP 200、16/16 folder trees+bodies match lock；wedsamuel1230/hook private/404/auth-blocked（1/17 remains credentialed; partial independent provenance；`evidence/provenance-2026-12-23.md`）。Bash 3.2.57 Linux、Docker Linux（Debian 13，bash 5.2.37，Python 3.11.14）、harness 286/294 parsed `<skills>` entries and 362/370 listing-section `- ` bullet lines excluding 3 preamble bullets (control 365 / kit 373)、A/B 12 runs 0.0 pp lift、manifest `bdb2714ff05217f6b7c085598d661bbe91acec910b9d4850e0d7d225f3da35a9`、Ledgerly `49c3cc0`（60 tests、10/10 gates、pack parity）均已記錄。Final release archive is built from this final post-round-6 frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`（archive 外部）；M archive historical/superseded，不宣稱舊 numbers current。Review chain recorded in `evidence/kit-review-fresh.md`；Next step new external fresh-context rating；剩餘 parked：remote CI／push、macOS、live Codex／AntiGravity、human manual UI checks、further paid／new external fresh-context rating；未宣稱 A／S。
 
 - 歷史已修：payload 不再覆蓋現有檔案；clone 後 bank 仍有效。
 - 2026-12-22：copy-only Python installer、pinned sources／lockfile、description overrides、verify.py、ADRs 0004-0008；fresh review 關閉 F1-F7。

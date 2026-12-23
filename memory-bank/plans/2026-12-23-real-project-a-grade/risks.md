@@ -19,7 +19,7 @@
 | R12 | Docs/evidence drift after runs | Medium | Medium | Current-state docs aligned to 87/B at M, harness/date wording, Ledgerly `49c3cc0`, SESSION 12 current (<20) + 11 older archived; docs/closure checks green |
 | R13 | Release zip omits artifacts or leaks caches/secrets | Medium | Medium | M archive parity/sha uploaded in sidecar/historical evidence; final release archive built from this final post-round-6 frozen commit tree with exclusions/sidecar; no in-repo checksum authoritative |
 | R14 | Review-chain process gap | Medium | Medium | Review chain/appends recorded in `evidence/kit-review-fresh.md`; L `dabdd97` append blocked R5-01/R5-04; M fixed and independently rated 87.0/B; final release archive from this final frozen tree + new external rating next |
-| R15 | Provenance offline/self-referential | Medium | Medium | Pinned SHAs/lockfile/overrides/sync checks; upstream live provenance unavailable offline; runtime-evidence provenance note under `evidence/provenance-2026-12-23.md` when present; limits recorded |
+| R15 | Provenance partial independent | Medium | Low | Post-87.0 online check: 16/17 sources verified (`mattpocock/skills` HTTP 200; 16/16 folder trees + 16/16 `SKILL.md` bodies match lock; local 17/17 body hashes match); `wedsamuel1230/hook` private/404/auth-blocked (1/17 credentialed); no full provider-independent provenance claim |
 | R16 | Context economy / monolith checks | Medium | Medium | ActiveContext/SESSION/README trimmed or kept compact; `verify.py` still large lexical/regex surface; limits recorded |
 
 ## Parked / dependencies

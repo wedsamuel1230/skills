@@ -470,6 +470,52 @@ def verification_table_problems(text: str) -> List[str]:
     return problems
 
 
+def stale_rating_segment_problems(text: str) -> List[str]:
+    pattern = re.compile(
+        r"\brating\b[^.;\n]{0,80}\b(?:is\s+)?(?:still\s+)?pending\b|"
+        r"\b(?:fresh\s+plain-agent|plain-agent)\s+rating\b[^.;\n]{0,60}\bpending\b|"
+        r"\bno new score\b",
+        re.IGNORECASE,
+    )
+    hits: List[str] = []
+    for line in text.splitlines():
+        for segment in re.split(r"(?<=\.)\s+", line):
+            if not pattern.search(segment):
+                continue
+            if re.search(
+                r"\b(?:historical|historically|prior|previously)\b",
+                segment,
+                re.IGNORECASE,
+            ):
+                continue
+            hits.append(segment.strip()[:100])
+    return hits
+
+
+def handover_zip_parked_problems(handover: str, zip_evidenced: bool) -> List[str]:
+    if not zip_evidenced:
+        return []
+    parked_lines: List[str] = []
+    in_parked = False
+    for line in handover.splitlines():
+        if re.match(r"^\s*(?:#+\s*)?(?:\*\*)?Parked\b", line, re.IGNORECASE):
+            in_parked = True
+            parked_lines.append(line)
+            continue
+        if in_parked:
+            if re.match(r"^\s*#", line):
+                in_parked = False
+            else:
+                parked_lines.append(line)
+    parked_block = "\n".join(parked_lines)
+    problems: List[str] = []
+    if re.search(r"\bzip\b", parked_block, re.IGNORECASE):
+        problems.append("HANDOVER parked block still lists the zip")
+    if re.search(r"(?im)^\s*-\s*Rebuilt release zip\b", handover):
+        problems.append("HANDOVER still lists the rebuilt release zip as parked")
+    return problems
+
+
 def detail_of(result: subprocess.CompletedProcess) -> str:
     text = (result.stderr or result.stdout or "").strip()
     if not text:
@@ -3471,12 +3517,6 @@ def check_docs(c: Checker) -> None:
     rating_report = PLANS / "2026-12-22-mega-improvement" / "rating-2026-12-22.md"
     stale_rating_hits: List[str] = []
     if rating_report.is_file():
-        stale_pattern = re.compile(
-            r"\brating\b[^.;\n]{0,80}\b(?:is\s+)?(?:still\s+)?pending\b|"
-            r"\b(?:fresh\s+plain-agent|plain-agent)\s+rating\b[^.;\n]{0,60}\bpending\b|"
-            r"\bno new score\b",
-            re.IGNORECASE,
-        )
         for rel in (
             "HANDOVER.md",
             "RATING.md",
@@ -3485,22 +3525,31 @@ def check_docs(c: Checker) -> None:
             "memory-bank/activeContext.md",
         ):
             for line_no, line in enumerate(read_file(ROOT / rel).splitlines(), 1):
-                for segment in re.split(r"(?<=\.)\s+", line):
-                    if not stale_pattern.search(segment):
-                        continue
-                    if re.search(
-                        r"\b(?:new|further|additional|subsequent|round-3|historical|prior)\b",
-                        segment,
-                        re.IGNORECASE,
-                    ):
-                        continue
-                    stale_rating_hits.append(
-                        f"{rel}:{line_no}: {segment.strip()[:100]}"
-                    )
+                for hit in stale_rating_segment_problems(line):
+                    stale_rating_hits.append(f"{rel}:{line_no}: {hit}")
     c.check(
         not stale_rating_hits,
         "docs do not claim the fresh rating is pending when the rating report exists",
         f"stale={stale_rating_hits}",
+    )
+    rating_pending_negative_probes = (
+        "Fresh plain-agent rating is pending.",
+        "Fresh plain-agent rating is pending; no new score recorded.",
+        "The external rating is still pending after the report.",
+    )
+    rating_pending_allowed_probes = (
+        "Historical note: prior fresh plain-agent rating was pending at that snapshot.",
+        "Next step is a new external fresh-context rating of the corrected tree.",
+    )
+    c.check(
+        all(stale_rating_segment_problems(probe) for probe in rating_pending_negative_probes),
+        "fresh-rating pending probes flag stale pending claims despite new-score wording",
+        f"probes={[bool(stale_rating_segment_problems(p)) for p in rating_pending_negative_probes]}",
+    )
+    c.check(
+        not any(stale_rating_segment_problems(probe) for probe in rating_pending_allowed_probes),
+        "historical and next-step rating wording is not flagged as pending",
+        f"allowed={[bool(stale_rating_segment_problems(p)) for p in rating_pending_allowed_probes]}",
     )
 
     session_for_zip = read_file(ROOT / "memory-bank" / "SESSION.md")
@@ -3509,26 +3558,39 @@ def check_docs(c: Checker) -> None:
         and ("unzip -t" in session_for_zip or "testzip" in session_for_zip)
     )
     handover = read_file(ROOT / "HANDOVER.md")
-    parked_match = re.search(
-        r"(?ms)^Parked or pending[^\n]*\n(?:\s*\n)?((?:[-*][^\n]*\n?)+)",
-        handover,
-    )
-    parked_block = parked_match.group(1) if parked_match else ""
-    zip_stale: List[str] = []
-    if zip_evidenced:
-        if "zip" in parked_block.lower():
-            zip_stale.append("HANDOVER parked block still lists the zip")
-        if re.search(r"(?im)^\s*-\s*Rebuilt release zip\b", handover):
-            zip_stale.append("HANDOVER still lists the rebuilt release zip as parked")
+    zip_stale = handover_zip_parked_problems(handover, zip_evidenced)
     c.check(
         not zip_stale,
         "HANDOVER does not list the release zip as parked when unzip/testzip evidence exists",
         f"stale={zip_stale}",
     )
+    zip_parked_negative_probes = (
+        "Parked — not claimed as done:\n\n- Live Codex runtime — parked.\n- Rebuilt release zip.\n",
+        "Parked or pending:\n- Rebuilt release zip\n",
+        "Parked:\n\n- Rebuilt release zip\n",
+    )
+    zip_parked_allowed_probes = (
+        "Parked — not claimed as done:\n\n- Live Codex runtime — parked.\n",
+        "Historical snapshot: the rebuilt release zip was parked at that earlier date.",
+    )
+    c.check(
+        all(handover_zip_parked_problems(probe, True) for probe in zip_parked_negative_probes),
+        "zip-parked probes flag current and legacy parked headings containing the zip",
+        f"probes={[bool(handover_zip_parked_problems(p, True)) for p in zip_parked_negative_probes]}",
+    )
+    c.check(
+        not any(handover_zip_parked_problems(probe, True) for probe in zip_parked_allowed_probes),
+        "zip-parked probes allow parked lists without the zip and historical records",
+        f"allowed={[bool(handover_zip_parked_problems(p, True)) for p in zip_parked_allowed_probes]}",
+    )
 
     active = read_file(ROOT / "memory-bank" / "activeContext.md")
     active_problems: List[str] = []
-    if re.search(r"omp[`'\"]?\s+absent", active, re.IGNORECASE):
+    if re.search(
+        r"omp[`'\"]?\s*(?:is\s+)?(?:absent|missing|unavailable|not\s+(?:on|in)\s+PATH)",
+        active,
+        re.IGNORECASE,
+    ):
         active_problems.append("still claims omp is absent")
     if not re.search(r"(?:paid|approval|pinned model|model pin)", active, re.IGNORECASE):
         active_problems.append("missing paid-approval/model parking reason")
