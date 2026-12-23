@@ -1,0 +1,4 @@
+* exercise/implement-spec 00f5b77 Merge T2 (CLI count) into integration branch
+  main                    49c3cc0 docs: correct stale plan re-review status
+  ticket/1-count-service  7e7405e T1: add LedgerService.count_transactions with shared filter validation
+  ticket/2-cli-count      492424c T2: add CLI count command with list filters and JSON output

@@ -103,12 +103,90 @@ Per-skill tree matches (all `kind=tree`, all upstream and local body hashes matc
 
 ## 3. `wedsamuel1230/hook` (`memory-bank-management`)
 
-- Local kit `memory-bank-management/SKILL.md` body hash matches lock: `9c80c1027552af48d9925e03376c7b05c217844998441af042e7f5efda85118d` (local snapshot vs lock OK).
-- Upstream verification **blocked**: repo/commit API returns HTTP 404 anonymously; anonymous git requires credentials; raw file returns 404; `SKILLS_SYNC_TOKEN` is unset. Locked `upstream_tree` `f09772565187be7264fd3d8df936a11add35faad` could not be independently checked.
-- Per instructions, no stored credentials or fork were used.
+### Authenticated access via existing `gh` CLI
+
+Anonymous access remains blocked (API 404, anonymous git auth prompt, raw 404), as recorded above. Existing `gh` authentication was then used read-only; no token value was printed.
+
+```text
+gh auth status
+  -> github.com: logged in to account wedsamuel1230 (keyring), active account: true,
+     git operations protocol: https, token masked by gh, scopes: gist, read:org, repo, workflow
+     (no token printed)
+
+gh api repos/wedsamuel1230/hook/commits/7c437cee9a6ece5b0a745d777260439018b87ee9 \
+  --jq '{sha:.sha,tree:.commit.tree.sha,date:.commit.committer.date,message:(.commit.message|split("\n")[0])}'
+  -> {"date":"2026-04-22T16:33:26Z","message":"commit",
+      "sha":"7c437cee9a6ece5b0a745d777260439018b87ee9",
+      "tree":"18f8bb6730e701dc0004eb768619cd45e7b2fa3b"}   (exit 0)
+
+gh api repos/wedsamuel1230/hook --jq '{full_name,private,size,default_branch}'
+  -> {"default_branch":"main","full_name":"wedsamuel1230/hook","private":true,"size":22723}
+
+gh api repos/wedsamuel1230/hook/commits/main --jq .sha
+  -> 7c437cee9a6ece5b0a745d777260439018b87ee9   (pinned == main HEAD)
+
+gh repo clone wedsamuel1230/hook "<temp Windows path>\repo" -- --depth 1
+  -> exit 0; git -C <temp>\repo rev-parse HEAD
+     -> 7c437cee9a6ece5b0a745d777260439018b87ee9
+```
+
+Note: clone destination needed a Windows path; an MSYS `/c/...` destination did not produce a usable checkout. Temp clone was deleted after verification.
+
+### Upstream tree/body hash comparison
+
+Same logic as `mattpocock/skills`: `git rev-parse <ref>:<path>` for the folder tree, and `body_sha256` imported from `scripts/sync-skills.py` for upstream and local `SKILL.md`.
+
+```text
+ref=7c437cee9a6ece5b0a745d777260439018b87ee9
+HEAD=7c437cee9a6ece5b0a745d777260439018b87ee9 match=True
+path=.agents/skills/memory-bank-management
+upstream_tree=f09772565187be7264fd3d8df936a11add35faad kind=tree
+  match lock=True (lock=f09772565187be7264fd3d8df936a11add35faad)
+upstream_body=cbaa059ee680f9b59e24a57de636224a1a259b3a7678355348da2bc448369b91
+  match lock=False (lock=9c80c1027552af48d9925e03376c7b05c217844998441af042e7f5efda85118d)
+local_body=9c80c1027552af48d9925e03376c7b05c217844998441af042e7f5efda85118d
+  match lock=True
+```
+
+Local lock consistency check:
+
+```text
+python scripts/sync-skills.py --check
+  -> OK: 17 bundled skills, 2 sources, 17 description overrides, 0 pending pin(s);
+     lockfile bodies and descriptions match   (exit 0)
+```
+
+File-level comparison of the upstream folder vs local snapshot (normalized LF):
+
+```text
+upstream files=27 local files=25
+only upstream: scripts/__pycache__/{archive_sessions,init_memory_bank,sync_context,validate_memory_bank}.cpython-314.pyc
+only local: LICENSE, agents/openai.yaml   (documented preserve files)
+normalized differing shared files (6):
+  SKILL.md
+  references/file-formats.md
+  references/lifecycle-hooks.md
+  scripts/archive_sessions.py
+  scripts/distill_lessons.py
+  templates/SESSION.md
+```
+
+The `SKILL.md` body diff is substantive, not just the description override (description line is removed by `body_sha256`): local adds a canonical-schema note, expands the `SESSION.md` heading-block rule, and references `distill_lessons.py` / `meditate_sessions.py` where upstream references `reduce_sessions.py` / `reflect.py` / `reweave.py` / `rethink.py`. Thus the pinned commit and upstream folder tree are verified, but the local hook snapshot body is not identical to upstream at the pinned commit.
+
+## 4. Hook upstream diff investigation
+
+Full recursive comparison, hashes, unified diffs, lock/sync behavior, and fix options are in `evidence/hook-upstream-diff-2026-12-23.md`.
+
+Summary:
+- Path matches (`.agents/skills/memory-bank-management`); not a path mismatch. Upstream folder tree `f09772565187be7264fd3d8df936a11add35faad` matches the lock.
+- Upstream 27 files vs local 25: only local `LICENSE` + `agents/openai.yaml` (preserve files); only upstream 4 committed `scripts/__pycache__/*.pyc`; 17 shared files differ only by CRLF vs LF; **6 shared files differ in content** (`SKILL.md`, `references/file-formats.md`, `references/lifecycle-hooks.md`, `scripts/archive_sessions.py`, `scripts/distill_lessons.py`, `templates/SESSION.md`).
+- Local changes are coherent intentional edits, not accidental drift: upstream references four scripts that do not exist upstream (`reduce_sessions.py`, `reflect.py`, `reweave.py`, `rethink.py`); local replaces them with existing `distill_lessons.py` / `meditate_sessions.py`, standardizes SESSION heading/Verified format, fixes `archive_sessions.py` pattern/date/archive-slice behavior, and defaults bare `[LESSON]` to P2.
+- Both upstream and local reference `templates.obsidian/`, which exists in neither tree (shared pre-existing gap).
+- `sync-skills.py --check` is offline/self-consistency only: `run_check()` compares local `SKILL.md` body hashes to the lock and validates `upstream_tree` format, but never fetches upstream or verifies upstream body/tree values. `run_sync()` records `upstream_tree` from upstream and `body_sha256` from the local snapshot. So passing `--check` does not prove upstream body identity.
+- Fix options: **(A)** restore upstream files verbatim, preserve `LICENSE`/`agents/openai.yaml`, exclude caches if desired, regenerate lock via `sync-skills.py --update-lock`, and accept reverting local fixes (or upstream them and re-pin); **(B)** document an intentional local fork in NOTICE/MANIFEST/README with the six-file diff/rationale and clarify that `body_sha256` is local-snapshot-only. Recommended: **B** if the local fixes are intended (they fix real upstream defects), paired with upstreaming/re-pinning when possible; **A** only if strict verbatim-snapshot policy is non-negotiable.
 
 ## Conclusion
 
 - **`mattpocock/skills` provenance: fully verified online** for the pinned commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`: commit exists (API 200), shallow fetch at pinned SHA succeeds, all 16 upstream folder tree IDs and all 16 upstream `SKILL.md` body hashes match `sources.lock.json`, and all 16 local snapshot body hashes match the lock.
-- **`wedsamuel1230/hook` provenance: blocked without credentials** (private/inaccessible anonymously; HTTP 404, anonymous git auth required, token unset). Local body hash matches lock, but upstream tree/body cannot be independently confirmed.
-- **Overall provenance: partially independently confirmed** (16/17 skill folders fully verified against upstream; 1/17 blocked by private source). This resolves the offline-only concern for the public `mattpocock/skills` source, while the hook source remains credentialed/private by design.
+- **`wedsamuel1230/hook` provenance: commit/tree verified via existing `gh` auth; local snapshot is a modified fork.** Commit `7c437cee9a6ece5b0a745d777260439018b87ee9` and root tree `18f8bb6730e701dc0004eb768619cd45e7b2fa3b` exist (private repo, gh API 200); shallow clone HEAD matches; upstream folder tree `f09772565187be7264fd3d8df936a11add35faad` matches the lock. However upstream `SKILL.md` body hash `cbaa059e...` does **not** match the lock/local body hash `9c80c102...`; six shared files differ substantively from upstream (17 more differ only in line endings), upstream has committed `__pycache__/*.pyc` absent locally, and local has preserved `LICENSE`/`agents/openai.yaml`. `sync-skills.py --check` still passes because it compares local snapshot bodies to the lock, not upstream. See `evidence/hook-upstream-diff-2026-12-23.md` for full diffs and fix options.
+- **Overall provenance: commit/tree identity 17/17 verified; upstream body identity 16/17.** The anonymous auth blocker for the hook source is resolved using existing `gh` auth, but the hook snapshot body is not upstream-identical at the pinned commit. No secrets printed, no kit/Ledgerly edits, no commit or push.

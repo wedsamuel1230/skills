@@ -1,0 +1,102 @@
+diff --git a/ledgerly/service.py b/ledgerly/service.py
+index cb66bcc373a4af43fb93f0363b26bb9cb43723ce..729aafca290c1daa62400418d8180aeb7d1e1fad 100644
+--- a/ledgerly/service.py
++++ b/ledgerly/service.py
+@@ -124,6 +124,45 @@ class LedgerService:
+         end_date: str | date | None = None,
+     ) -> list[Transaction]:
+         """Return transactions matching optional filters, newest first."""
++        results = self._filter_transactions(
++            account_id=account_id,
++            category=category,
++            kind=kind,
++            start_date=start_date,
++            end_date=end_date,
++        )
++        results.sort(key=lambda transaction: (transaction.date, transaction.id), reverse=True)
++        return results
++
++    def count_transactions(
++        self,
++        *,
++        account_id: str | None = None,
++        category: str | None = None,
++        kind: str | None = None,
++        start_date: str | date | None = None,
++        end_date: str | date | None = None,
++    ) -> int:
++        """Return the number of transactions matching optional filters."""
++        return len(
++            self._filter_transactions(
++                account_id=account_id,
++                category=category,
++                kind=kind,
++                start_date=start_date,
++                end_date=end_date,
++            )
++        )
++
++    def _filter_transactions(
++        self,
++        *,
++        account_id: str | None,
++        category: str | None,
++        kind: str | None,
++        start_date: str | date | None,
++        end_date: str | date | None,
++    ) -> list[Transaction]:
+         if kind is not None and kind not in KINDS:
+             raise ValidationError("kind filter must be 'income' or 'expense'")
+         category_key = None
+@@ -151,7 +190,6 @@ class LedgerService:
+                 if end is not None and transaction.date > end:
+                     continue
+                 results.append(transaction)
+-        results.sort(key=lambda transaction: (transaction.date, transaction.id), reverse=True)
+         return results
+ 
+     # -- summaries -------------------------------------------------------
+diff --git a/tests/test_service.py b/tests/test_service.py
+index 0e431ece90087b09193115ad5f419671720b5955..7bda2aa6062aa72d0948fb393d02b9f15c8df4b7 100644
+--- a/tests/test_service.py
++++ b/tests/test_service.py
+@@ -73,6 +73,39 @@ class LedgerServiceTests(unittest.TestCase):
+         with self.assertRaises(ValidationError):
+             self.service.list_transactions(category="   ")
+ 
++    def test_count_transactions_matches_filters(self):
++        self.add("50.00", "Transport", "Train pass", day="2026-12-10")
++        self.add("12.50", "Food", "Lunch", day="2026-12-05")
++        self.add("500.00", "Salary", "Paycheck", kind="income", day="2026-12-01")
++        self.add("7.50", "Food", "Coffee", day="2026-12-08")
++
++        self.assertEqual(self.service.count_transactions(), 4)
++        self.assertEqual(self.service.count_transactions(category="food"), 2)
++        self.assertEqual(self.service.count_transactions(kind="income"), 1)
++        self.assertEqual(
++            self.service.count_transactions(start_date="2026-12-02", end_date="2026-12-08"), 2
++        )
++        self.assertEqual(
++            self.service.count_transactions(
++                category="Food", kind="expense", start_date="2026-12-05", end_date="2026-12-08"
++            ),
++            2,
++        )
++        self.assertEqual(self.service.count_transactions(account_id="acc-other"), 0)
++        self.assertEqual(
++            self.service.count_transactions(account_id=LedgerService.DEFAULT_ACCOUNT_ID), 4
++        )
++
++    def test_count_transactions_rejects_invalid_filters(self):
++        with self.assertRaises(ValidationError):
++            self.service.count_transactions(kind="transfer")
++        with self.assertRaises(ValidationError):
++            self.service.count_transactions(start_date="2026-12-10", end_date="2026-12-01")
++        with self.assertRaises(ValidationError):
++            self.service.count_transactions(category="   ")
++        with self.assertRaises(ValidationError):
++            self.service.count_transactions(start_date="2026-02-30")
++
+     def test_add_rejects_unknown_account_without_writing(self):
+         with self.assertRaises(NotFoundError):
+             self.add("10.00", "Food", "Lunch", account_id="acc-missing")

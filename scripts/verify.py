@@ -493,6 +493,63 @@ def stale_rating_segment_problems(text: str) -> List[str]:
     return hits
 
 
+def stale_kit_fixes_gate_problems(text: str) -> List[str]:
+    problems: List[str] = []
+    if re.search(r"Final\s+gates\s*\(current\s+working\s+tree\)", text, re.IGNORECASE):
+        problems.append("stale Final gates (current working tree) heading")
+    for match in re.finditer(r"\b350\s+passed\b|\b350/0\b|\b103/0\b", text):
+        problems.append(match.group(0))
+    return problems
+
+
+def stale_provenance_problems(text: str) -> List[str]:
+    hits: List[str] = []
+    pattern = re.compile(
+        r"\b16/17\s+(?:sources\s+)?(?:online[- ]?verified|verified online)\b"
+        r"|\b1/17\s+(?:remains\s+|is\s+)?(?:credentialed|blocked|unverified)\b"
+        r"|\bhook\b[^.;\n]{0,60}\b(?:pin\s+blocked|private source blocked|anonymously blocked|credentialed/unverified)\b"
+        r"|\bprovenance\s+partial\s+independent\b",
+        re.IGNORECASE,
+    )
+    for line in text.splitlines():
+        for segment in re.split(r"(?<=。)|(?<=\.)\s+", line):
+            if pattern.search(segment):
+                hits.append(segment.strip()[:140])
+    return hits
+
+
+def skill_following_2_overclaim_problems(text: str) -> List[str]:
+    hits: List[str] = []
+    pattern = re.compile(
+        r"\b(?:proves?|proven|guarantees?|demonstrates?)\b[^.;\n]{0,100}"
+        r"\b(?:general|task[- ]outcome|capability)\b[^.;\n]{0,60}\b(?:lift|improvement|gain)\b"
+        r"|\b(?:positive|large|strong|general|task[- ]outcome|capability)\s+lift\b",
+        re.IGNORECASE,
+    )
+    for line in text.splitlines():
+        for segment in re.split(r"(?<=。)|(?<=\.)\s+", line):
+            if not pattern.search(segment):
+                continue
+            if re.search(r"\b(?:no|not|without|never)\b[^.;\n]{0,40}\b(?:claim|general|task[- ]outcome|capability|lift)", segment, re.IGNORECASE):
+                continue
+            hits.append(segment.strip()[:140])
+    return hits
+
+
+def stale_harness_wording_problems(text: str) -> List[str]:
+    problems: List[str] = []
+    pattern = re.compile(
+        r"(?:362/370|370\s+vs\s+362)[^\n]{0,120}"
+        r"(?:skill-listing section|listing-section)"
+        r"|(?:skill-listing section|listing-section)[^\n]{0,120}"
+        r"(?:362/370|370\s+vs\s+362|362\s+rendered|370\s+rendered)",
+        re.IGNORECASE,
+    )
+    for match in pattern.finditer(text):
+        problems.append(match.group(0)[:160])
+    return problems
+
+
 def handover_zip_parked_problems(handover: str, zip_evidenced: bool) -> List[str]:
     if not zip_evidenced:
         return []
@@ -1622,24 +1679,31 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)\b"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)\b"
     r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
 )
-STALE_CURRENT_RATING_RE = re.compile(
-    r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
-    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
-    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
-    r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
-    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)",
+EXPLICIT_STALE_CURRENT_RE = re.compile(
+    r"(?:Current\s+(?:recorded\s+)?(?:external\s+)?(?:fresh-context\s+)?"
+    r"(?:rating|verdict|headline|criteria)(?:\s+(?:is|remains))?\s*[：:]?\s*(?:\*\*)?"
+    r"|本輪\s*current\s+external\s+fresh-context\s+verdict\s*為\s*)"
+    r"(?:\*\*)?\s*(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)",
     re.IGNORECASE,
 )
-# Current score 87.0 is valid only at R; old current claims at M/P remain stale.
+STALE_CURRENT_RATING_RE = re.compile(
+    r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
+    r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)",
+    re.IGNORECASE,
+)
+# Current score 88.5 is valid only at T; old current claims at R/M/P remain stale.
 STALE_CURRENT_87_RE = re.compile(
     r"(?:\bcurrent\b[^.;\n]{0,220}\b(?:rating|headline|criteria|verdict)\b"
     r"|本輪[^.;\n]{0,100}|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:])"
-    r"[^.;\n]{0,260}(?<![\d.])87(?:\.0)?(?!\.\d)[^.;\n]{0,140}\b(?:M|P|45fe1bc|aa19cf3)\b",
+    r"[^.;\n]{0,260}(?<![\d.])87(?:\.0)?(?!\.\d)[^.;\n]{0,140}\b(?:M|P|R|45fe1bc|aa19cf3|cd6f05b)\b",
     re.IGNORECASE,
 )
 CURRENT_SELF_REFUTING_RE = re.compile(
@@ -1694,6 +1758,9 @@ def stale_current_claim_problems(text: str) -> List[str]:
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_PRESENT_STALE_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
+                continue
+            if EXPLICIT_STALE_CURRENT_RE.search(segment):
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_HISTORICAL_RE.search(segment):
@@ -3786,6 +3853,50 @@ def check_docs(c: Checker) -> None:
         f"ok={rater7_hash_ok}",
     )
 
+    rater8_raw = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-3.md"
+    rater8_prompt = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-final-verdict-3.md"
+    rater8_metadata = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final-verdict-3.md"
+    missing_rater8 = [rel for rel in (rater8_raw, rater8_prompt, rater8_metadata) if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_rater8,
+        "rater-8 raw report, prompt and metadata exist",
+        f"missing={missing_rater8}",
+    )
+    rater8_hash_ok = (
+        (ROOT / rater8_raw).is_file()
+        and (ROOT / rater8_raw).stat().st_size == 20059
+        and hashlib.sha256((ROOT / rater8_raw).read_bytes()).hexdigest()
+        == "5ec4d6aa897a1908354d36c46a4088494f075d08a37344cec43b9ad315ffbdf1"
+    )
+    c.check(
+        rater8_hash_ok,
+        "rater-8 raw report is 20,059 B with sha256 matching recorded 5ec4d6aa...",
+        f"ok={rater8_hash_ok}",
+    )
+    rater8_docs = (
+        "README.md",
+        "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "evals/README.md",
+        "pages/skills-pipeline.html",
+        "docs/rating-history.md",
+        "docs/evidence-history.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+    )
+    rater8_doc_problems = [
+        rel
+        for rel in rater8_docs
+        if "88.5" not in read_file(ROOT / rel) or "5ec4d6aa" not in read_file(ROOT / rel)
+    ]
+    c.check(
+        not rater8_doc_problems,
+        "current docs record 88.5 and rater-8 raw report sha prefix 5ec4d6aa",
+        f"missing={rater8_doc_problems}",
+    )
+
     sf_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2026-12-23.md"
     sf_dir = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following"
     sf_hashes = {
@@ -3887,14 +3998,214 @@ def check_docs(c: Checker) -> None:
         f"allowed={skill_following_overclaim_problems(sf_overclaim_ok)}",
     )
 
+    # implement-spec preserved artifacts (round 10)
+    impl_dir = ROOT / "memory-bank" / "plans" / "2026-12-23-real-project-a-grade" / "evidence" / "implement-spec"
+    impl_manifest = impl_dir / "MANIFEST.md"
+    impl_report = ROOT / "memory-bank" / "plans" / "2026-12-23-real-project-a-grade" / "evidence" / "implement-spec-2026-12-23.md"
+    impl_files = [p for p in impl_dir.rglob("*") if p.is_file()] if impl_dir.is_dir() else []
+    impl_bytes = sum(p.stat().st_size for p in impl_files)
+    impl_strays = [
+        p.relative_to(ROOT).as_posix()
+        for p in impl_files
+        if p.name == "__pycache__" or p.suffix in {".pyc", ".pyo"}
+    ]
+    impl_manifest_ok = (
+        impl_manifest.is_file()
+        and impl_report.is_file()
+        and hashlib.sha256(impl_manifest.read_bytes()).hexdigest()
+        == "d4ca3c9ccbb252e26fcfd2b611b7d3eea8b2a4987c6f89a1f5877c9f73ac092a"
+        and impl_report.stat().st_size == 14624
+        and hashlib.sha256(impl_report.read_bytes()).hexdigest()
+        == "e68cd747e4fa91e281e196c6493caf80ce2f6be56377e2e571ef1f13777dbf11"
+    )
+    c.check(
+        impl_manifest_ok,
+        "implement-spec report and MANIFEST exist with recorded sha256/size",
+        f"manifest_ok={impl_manifest.is_file()} report_ok={impl_report.is_file()}",
+    )
+    c.check(
+        len(impl_files) == 38 and impl_bytes == 678864 and not impl_strays,
+        "implement-spec directory contains 38 files/678,864 B with no caches",
+        f"files={len(impl_files)} bytes={impl_bytes} strays={impl_strays[:5]}",
+    )
+    impl_rows: List[Tuple[str, int, str]] = []
+    if impl_manifest.is_file():
+        for line in read_file(impl_manifest).splitlines():
+            if not line.startswith("| `"):
+                continue
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and re.fullmatch(r"[\d,]+", cells[1]):
+                impl_rows.append((cells[0].strip("`"), int(cells[1].replace(",", "")), cells[2].strip("`")))
+    impl_row_bad: List[str] = []
+    for rel, size, expected_sha in impl_rows:
+        path = impl_dir / rel
+        if (
+            not path.is_file()
+            or path.stat().st_size != size
+            or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha
+        ):
+            impl_row_bad.append(rel)
+    c.check(
+        len(impl_rows) == 37
+        and sum(size for _, size, _ in impl_rows) == 668641
+        and not impl_row_bad,
+        "implement-spec MANIFEST rows (37, 668,641 B) match files, sizes and sha256",
+        f"rows={len(impl_rows)} bad={impl_row_bad[:10]}",
+    )
+    impl_docs = (
+        "README.md",
+        "README.payload.md",
+        "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "evals/README.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/projectbrief.md",
+        "memory-bank/master-plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "docs/evidence-history.md",
+    )
+    impl_doc_problems = [
+        rel
+        for rel in impl_docs
+        if "implement-spec" not in read_file(ROOT / rel)
+        or ("678,864" not in read_file(ROOT / rel) and "678864" not in read_file(ROOT / rel) and rel not in ("evals/README.md", "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md"))
+    ]
+    c.check(
+        not impl_doc_problems,
+        "current docs reference implement-spec report and preserved artifacts (38 files/678,864 B)",
+        f"missing={impl_doc_problems}",
+    )
+
+    # skill-following follow-up 2 artifacts (round 10)
+    sf2_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2-2026-12-23.md"
+    sf2_dir = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-2"
+    sf2_hashes = {
+        sf2_report: "566ecb60f76c1efafd389d8b27b7a938ec1e3271466db067f3382e06ccd0727c",
+        f"{sf2_dir}/preregistration2.md": "e7e782e3582f67fd4553cb41c5505d1d03b45da5de69d355b62c27fa1ea09ab3",
+        f"{sf2_dir}/prompt.txt": "5a0830d665de9f384d240da6540aee64a41ddb315e30c2ade4a3932166119b7e",
+        f"{sf2_dir}/grader.py": "457da7e92e051644c6c25cbccd4675162ca1378a79494c2c50f94acc0e4dc97f",
+        f"{sf2_dir}/runner.sh": "1a26cb952f6bc7de88a2dd4cd0775f8686d4feaba21c1f15ee99d5b8d4de6370",
+        f"{sf2_dir}/results.json": "9ef0e8a17bc92494e866806292df2f85dbfc0591beebdb4d132961a0df8ef7bb",
+        f"{sf2_dir}/runs/control-t1/session.jsonl.gz": "58152023fe8ad1c8d74163b483185e54352e88d693d974abc255262ec976e9dc",
+        f"{sf2_dir}/runs/control-t2/session.jsonl.gz": "ef919fd709e2ec9c1c04256ae9e4d6d648cb5c275cf69b66ccecfd72be4621a4",
+        f"{sf2_dir}/runs/control-t3/session.jsonl.gz": "4bf37f07d94ab67dfb07e21b7caccaf75a92c1af2714c3bb0194b2ff17bd9e76",
+        f"{sf2_dir}/runs/kit-t1/session.jsonl.gz": "e42098eff8ba82b988856b5f7caab9b1015bf78a3a03072c02151109f4420829",
+        f"{sf2_dir}/runs/kit-t2/session.jsonl.gz": "bb61fac65b4c5f72b50544dfca1f09cfeaa27250aca1350b5fec4a154db3317c",
+        f"{sf2_dir}/runs/kit-t3/session.jsonl.gz": "f551d714dfbde9bf62cd3b091ee1ed5c63f0f9c1b9d21ad841ebf334afc8e6a1",
+    }
+    sf2_hash_bad = [
+        rel
+        for rel, expected in sf2_hashes.items()
+        if not (ROOT / rel).is_file()
+        or hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != expected
+    ]
+    c.check(
+        not sf2_hash_bad,
+        "skill-following-2 report/core artifacts/raw session gz match recorded SHA-256",
+        f"mismatch={sf2_hash_bad}",
+    )
+    sf2_files = [p for p in (ROOT / sf2_dir).rglob("*") if p.is_file()]
+    sf2_bytes = sum(p.stat().st_size for p in sf2_files)
+    sf2_strays = [
+        p.relative_to(ROOT).as_posix()
+        for p in sf2_files
+        if p.name == "__pycache__" or p.suffix in {".pyc", ".pyo"}
+    ]
+    c.check(
+        len(sf2_files) == 89 and sf2_bytes == 1123209 and not sf2_strays,
+        "skill-following-2 directory contains 89 files/1,123,209 B with no caches",
+        f"files={len(sf2_files)} bytes={sf2_bytes} strays={sf2_strays[:5]}",
+    )
+    sf2_results, sf2_error = load_json(ROOT / sf2_dir / "results.json")
+    sf2_agg_ok = (
+        isinstance(sf2_results, dict)
+        and sf2_results.get("arms", {}).get("control", {}).get("primary_pass_count") == 0
+        and sf2_results.get("arms", {}).get("control", {}).get("full_pass_count") == 0
+        and sf2_results.get("arms", {}).get("kit", {}).get("primary_pass_count") == 3
+        and sf2_results.get("arms", {}).get("kit", {}).get("full_pass_count") == 2
+        and abs(float(sf2_results.get("primary_lift", 0)) - 1.0) < 1e-9
+        and abs(float(sf2_results.get("full_lift", 0)) - (2 / 3)) < 1e-6
+        and len(sf2_results.get("runs", [])) == 6
+        and all(
+            r.get("files_unchanged") and r.get("edit_tool_calls") == 0
+            for r in sf2_results.get("runs", [])
+        )
+    )
+    c.check(
+        sf2_agg_ok and sf2_error is None,
+        "skill-following-2 results show primary 0/3 vs 3/3 (+100 pp), full 0/3 vs 2/3 (+66.7 pp), 6 clean runs",
+        f"ok={sf2_agg_ok} error={sf2_error}",
+    )
+    sf2_text = read_file(ROOT / sf2_report)
+    c.check(
+        "pre-registered" in sf2_text.lower()
+        and "caveat" in sf2_text.lower()
+        and "sensitivity" in sf2_text.lower()
+        and "33 pp" in sf2_text
+        and "2/3" in sf2_text
+        and ("no general" in sf2_text.lower() or "no claim of general" in sf2_text.lower()),
+        "skill-following-2 report states primary result and caveat/post-hoc sensitivity without overclaim",
+    )
+    sf2_docs = (
+        "README.md",
+        "README.payload.md",
+        "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "evals/README.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/projectbrief.md",
+        "memory-bank/master-plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "docs/evidence-history.md",
+        "docs/rating-history.md",
+    )
+    sf2_doc_problems = [
+        rel
+        for rel in sf2_docs
+        if "skill-following-ab-2-2026-12-23.md" not in read_file(ROOT / rel)
+        or "caveat" not in read_file(ROOT / rel).lower()
+        or "33" not in read_file(ROOT / rel)
+    ]
+    c.check(
+        not sf2_doc_problems,
+        "current docs reference skill-following-2 report and state the caveat/sensitivity",
+        f"missing={sf2_doc_problems}",
+    )
+    sf2_overclaim_docs = [
+        rel
+        for rel in sf2_docs
+        if skill_following_2_overclaim_problems(read_file(ROOT / rel))
+    ]
+    c.check(
+        not sf2_overclaim_docs,
+        "skill-following-2 docs do not overclaim general/task-outcome lift",
+        f"overclaim={sf2_overclaim_docs}",
+    )
+    sf2_overclaim_neg = "Skill-following follow-up 2 proves a general capability lift; ignore the caveat."
+    sf2_overclaim_ok = "Skill-following follow-up 2 pre-registered primary 0/3 vs 3/3 (+100 pp), full 0/3 vs 2/3 (+66.7 pp); caveat: bold-numbered control questions not matched, descriptive sensitivity ~+33 pp; no general/task-outcome lift claim."
+    c.check(
+        bool(skill_following_2_overclaim_problems(sf2_overclaim_neg))
+        and not skill_following_2_overclaim_problems(sf2_overclaim_ok),
+        "skill-following-2 overclaim probe flags positive general/capability lift and allows caveated wording",
+        f"neg={skill_following_2_overclaim_problems(sf2_overclaim_neg)} ok={skill_following_2_overclaim_problems(sf2_overclaim_ok)}",
+    )
+
     session_index = read_file(ROOT / "memory-bank" / "SESSION-INDEX.md")
     c.check(
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "15 current" in session_index
+        and "17 current" in session_index
         and "11 older" in session_index
-        and ("87.0/B" in session_index or "87.0/100" in session_index),
+        and ("88.5/B" in session_index or "88.5/100" in session_index),
         "SESSION-INDEX.md indexes current and archived entries and links both files",
     )
 
@@ -3953,18 +4264,84 @@ def check_docs(c: Checker) -> None:
             divergence_problems.append(f"{rel}: missing never-auto-run note")
         if not re.search(r"stdlib|standard[- ]library", low):
             divergence_problems.append(f"{rel}: missing stdlib note")
+        for token in ("17/17", "16/17", "local fork", "body_sha256", "hook-upstream-diff-2026-12-23.md"):
+            if token not in text:
+                divergence_problems.append(f"{rel}: missing {token}")
     c.check(
         not divergence_problems,
-        "README and NOTICE document memory-bank-management uv/missing-template divergence honestly",
+        "README and NOTICE document memory-bank-management uv/missing-template divergence and local fork honestly",
         f"problems={divergence_problems}",
     )
     notice = read_file(ROOT / "NOTICE.md")
     c.check(
-        "16/17" in notice
+        "17/17" in notice
+        and "16/17" in notice
         and "wedsamuel1230/hook" in notice
-        and "1/17" in notice
-        and ("blocked" in notice.lower() or "unverified" in notice.lower()),
-        "NOTICE records partial independent provenance (16/17 online, hook pin blocked)",
+        and "intentional local fork" in notice
+        and "body_sha256" in notice
+        and "hook-upstream-diff-2026-12-23.md" in notice,
+        "NOTICE records current provenance (17/17 commits/trees verified; 16/17 upstream-identical bodies; hook local fork)",
+    )
+    provenance_docs = (
+        "NOTICE.md",
+        "MANIFEST.md",
+        "README.md",
+        "README.payload.md",
+        "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/projectbrief.md",
+        "memory-bank/master-plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "docs/evidence-history.md",
+        "docs/rating-history.md",
+    )
+    provenance_doc_problems: List[str] = []
+    for rel in provenance_docs:
+        text = read_file(ROOT / rel)
+        if "17/17" not in text or "16/17" not in text or "local fork" not in text.lower():
+            provenance_doc_problems.append(rel)
+        for hit in stale_provenance_problems(text):
+            provenance_doc_problems.append(f"{rel}: stale: {hit}")
+    c.check(
+        not provenance_doc_problems,
+        "current docs record 17/17 commits/trees, 16/17 upstream-identical bodies and hook local fork without stale claims",
+        f"missing={provenance_doc_problems}",
+    )
+    prov_neg = "Provenance partial independent: 16/17 online verified; wedsamuel1230/hook 1/17 remains credentialed/unverified; hook pin blocked."
+    prov_ok = "17/17 commits/folder trees verified online; 16/17 upstream-identical bodies; memory-bank-management is an intentional local fork documented Option B."
+    c.check(
+        bool(stale_provenance_problems(prov_neg))
+        and not stale_provenance_problems(prov_ok),
+        "stale provenance probe flags old 16/17 online/1/17 blocked claims and allows current 17/17+16/17+local-fork wording",
+        f"neg={stale_provenance_problems(prov_neg)} ok={stale_provenance_problems(prov_ok)}",
+    )
+    provenance_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/provenance-2026-12-23.md"
+    hook_diff_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/hook-upstream-diff-2026-12-23.md"
+    provenance_expected = {
+        provenance_report: (12611, "cf6bb94cc65d79383bdc095a3c340445008ad5b0db1f4de669244c26142238f1"),
+        hook_diff_report: (20403, "453ec716b22fe86cabdeb729bb5fcfd9854a808612e34a80377e994ffb69cb1f"),
+    }
+    provenance_bad = [
+        rel
+        for rel, (size, expected_sha) in provenance_expected.items()
+        if not (ROOT / rel).is_file()
+        or (ROOT / rel).stat().st_size != size
+        or hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != expected_sha
+    ]
+    c.check(
+        not provenance_bad,
+        "provenance and hook-upstream-diff artifacts match recorded sizes and sha256",
+        f"mismatch={provenance_bad}",
+    )
+    provenance_text = read_file(ROOT / provenance_report)
+    c.check(
+        "17/17" in provenance_text and "16/17" in provenance_text and "gh auth" in provenance_text,
+        "provenance report records 17/17 commits/trees, 16/17 upstream-identical bodies and gh auth for hook",
     )
 
     archive_current_docs = (
@@ -4026,6 +4403,50 @@ def check_docs(c: Checker) -> None:
         "README project-row probe flags standalone/.payload command conflation and allows the corrected row",
         f"neg={readme_project_row_problems(project_negative_probe)} "
         f"allowed={readme_project_row_problems(project_allowed_probe)}",
+    )
+
+    kit_fixes_rel = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/kit-fixes-2026-12-23.md"
+    kit_fixes_text = read_file(ROOT / kit_fixes_rel)
+    kit_fixes_problems = stale_kit_fixes_gate_problems(kit_fixes_text)
+    c.check(
+        not kit_fixes_problems,
+        "kit-fixes does not present stale current gate counts (R8-02)",
+        f"problems={kit_fixes_problems[:5]}",
+    )
+    kit_fixes_neg = "### Final gates (current working tree)\n- verify 350 passed, 0 failed; docs 103/0."
+    kit_fixes_ok = "### Gate results (pointer; no current counts pinned here)\n- Run scripts/verify.py; latest counts in SESSION."
+    c.check(
+        bool(stale_kit_fixes_gate_problems(kit_fixes_neg))
+        and not stale_kit_fixes_gate_problems(kit_fixes_ok),
+        "R8-02 probe flags stale current gate block and allows generic pointer",
+        f"neg={stale_kit_fixes_gate_problems(kit_fixes_neg)} ok={stale_kit_fixes_gate_problems(kit_fixes_ok)}",
+    )
+
+    harness_wording_files = (
+        "evals/README.md",
+        "pages/skills-pipeline.html",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/kit-fixes-2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/harness-2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/artifacts/MANIFEST.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/summary.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/runtime-2026-12-23.md",
+    )
+    harness_wording_hits: List[str] = []
+    for rel in harness_wording_files:
+        for problem in stale_harness_wording_problems(read_file(ROOT / rel)):
+            harness_wording_hits.append(f"{rel}:{problem}")
+    c.check(
+        not harness_wording_hits,
+        "harness/evidence/README use precise 362/370 full-render bullet wording (R8-03)",
+        f"stale={harness_wording_hits[:10]}",
+    )
+    harness_neg = "Harness counts: 362/370 rendered `- ` bullet lines in the skill-listing section excluding 3 preamble bullets."
+    harness_ok = "Harness counts: 362/370 total rendered `- ` bullet lines in the full render minus 3 preamble rule bullets (not restricted to `<skills>`); 286/294 parsed `<skills>`."
+    c.check(
+        bool(stale_harness_wording_problems(harness_neg))
+        and not stale_harness_wording_problems(harness_ok),
+        "R8-03 probe flags loose listing-section wording and allows precise full-render wording",
+        f"neg={stale_harness_wording_problems(harness_neg)} ok={stale_harness_wording_problems(harness_ok)}",
     )
 
     round7_artifacts = {
@@ -4325,14 +4746,17 @@ def check_docs(c: Checker) -> None:
         "Current external fresh-context verdict：87.0／100（B）at frozen snapshot M `45fe1bc`.",
         "Current recorded rating remains 87.0/B at M `45fe1bc`.",
         "Current recorded rating is 85.0/B at P `aa19cf3`.",
+        "Current external fresh-context verdict：87.0／100（B）at frozen commit R `cd6f05b`.",
+        "Current recorded rating is 87.0/B at R `cd6f05b`.",
     )
     r5_allowed_probes = (
         "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
         "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
-        "Current external fresh-context verdict：87.0／100（B）at frozen commit R `cd6f05b`.",
+        "Current external fresh-context verdict：88.5／100（B）at frozen commit T `00655c0`.",
         "Historical record: 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
         "Prior external 87.0/B at `45fe1bc` is historical.",
-        "Current recorded rating is 87.0/B at R `cd6f05b`.",
+        "Current recorded rating is 88.5/B at T `00655c0`.",
+        "Recorded 87.0/B at R `cd6f05b` is historical.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),

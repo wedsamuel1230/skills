@@ -1,0 +1,10 @@
+Working...
+Implemented T2: CLI `ledgerly count`.
+
+Changed files:
+- `ledgerly/cli.py` — added `count` subcommand mirroring `list` filters plus `--json`, calling `LedgerService.count_transactions(...)`; human output prints `Count: N`, JSON emits `{"count": N}` via `_emit_json`.
+- `tests/test_cli.py` — added tests for unfiltered human/JSON count, all filters and combined filter matching `list --json` length, and exit-code-2 invalid filter handling (invalid kind, bad dates, `from` after `to`, blank category). Written first and observed failing before implementation.
+- `README.md` — documented `count` in the CLI reference/table and updated test count.
+- `docs/SECTIONS.md` — updated service ownership, CLI/test coverage notes, and counts.
+
+Verification: `python -m unittest discover -s tests` → 44 tests ran, OK. Also verified `python -m ledgerly --help` lists the `count` command. No commits or pushes performed.

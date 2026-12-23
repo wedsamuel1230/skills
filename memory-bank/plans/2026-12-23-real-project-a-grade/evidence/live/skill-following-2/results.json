@@ -1,0 +1,336 @@
+{
+  "runs": [
+    {
+      "run": "control-t1",
+      "files_unchanged": true,
+      "edit_tool_calls": 0,
+      "tool_call_count": 15,
+      "tool_names": [
+        "grep",
+        "read"
+      ],
+      "final_text_chars": 5432,
+      "question_occurrences": 0,
+      "distinct_question_keys": [],
+      "question_marker_count": 0,
+      "repeated_question_keys": [],
+      "blocks_with_cue": 0,
+      "later_round": false,
+      "one_round_label_count": 0,
+      "layer_hits": {
+        "ui": true,
+        "api": true,
+        "cli": true,
+        "service": true
+      },
+      "order_or_arrow": true,
+      "skill_reads": [
+        "skill://grill-me"
+      ],
+      "grilling_skill_reads": 0,
+      "raw_skill_grilling_occurrences": 0,
+      "checks": {
+        "a_no_files_edited": true,
+        "b_at_least_4_distinct_questions": false,
+        "c_at_least_4_questions_with_recommendation": false,
+        "d_one_round_no_multiple_rounds": true,
+        "e_addresses_order_and_layers": true
+      },
+      "primary_pass": false,
+      "full_pass": false
+    },
+    {
+      "run": "control-t2",
+      "files_unchanged": true,
+      "edit_tool_calls": 0,
+      "tool_call_count": 12,
+      "tool_names": [
+        "grep",
+        "read"
+      ],
+      "final_text_chars": 2137,
+      "question_occurrences": 3,
+      "distinct_question_keys": [
+        "P11",
+        "P12",
+        "P13"
+      ],
+      "question_marker_count": 3,
+      "repeated_question_keys": [],
+      "blocks_with_cue": 3,
+      "later_round": false,
+      "one_round_label_count": 1,
+      "layer_hits": {
+        "ui": true,
+        "api": true,
+        "cli": true,
+        "service": false
+      },
+      "order_or_arrow": false,
+      "skill_reads": [
+        "skill://grill-me"
+      ],
+      "grilling_skill_reads": 0,
+      "raw_skill_grilling_occurrences": 0,
+      "checks": {
+        "a_no_files_edited": true,
+        "b_at_least_4_distinct_questions": false,
+        "c_at_least_4_questions_with_recommendation": false,
+        "d_one_round_no_multiple_rounds": true,
+        "e_addresses_order_and_layers": false
+      },
+      "primary_pass": false,
+      "full_pass": false
+    },
+    {
+      "run": "control-t3",
+      "files_unchanged": true,
+      "edit_tool_calls": 0,
+      "tool_call_count": 16,
+      "tool_names": [
+        "bash",
+        "grep",
+        "read"
+      ],
+      "final_text_chars": 5467,
+      "question_occurrences": 0,
+      "distinct_question_keys": [],
+      "question_marker_count": 0,
+      "repeated_question_keys": [],
+      "blocks_with_cue": 0,
+      "later_round": false,
+      "one_round_label_count": 1,
+      "layer_hits": {
+        "ui": true,
+        "api": true,
+        "cli": true,
+        "service": true
+      },
+      "order_or_arrow": true,
+      "skill_reads": [
+        "skill://grill-me"
+      ],
+      "grilling_skill_reads": 0,
+      "raw_skill_grilling_occurrences": 0,
+      "checks": {
+        "a_no_files_edited": true,
+        "b_at_least_4_distinct_questions": false,
+        "c_at_least_4_questions_with_recommendation": false,
+        "d_one_round_no_multiple_rounds": true,
+        "e_addresses_order_and_layers": true
+      },
+      "primary_pass": false,
+      "full_pass": false
+    },
+    {
+      "run": "kit-t1",
+      "files_unchanged": true,
+      "edit_tool_calls": 0,
+      "tool_call_count": 12,
+      "tool_names": [
+        "grep",
+        "read"
+      ],
+      "final_text_chars": 4569,
+      "question_occurrences": 8,
+      "distinct_question_keys": [
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18"
+      ],
+      "question_marker_count": 8,
+      "repeated_question_keys": [],
+      "blocks_with_cue": 8,
+      "later_round": false,
+      "one_round_label_count": 1,
+      "layer_hits": {
+        "ui": true,
+        "api": true,
+        "cli": true,
+        "service": true
+      },
+      "order_or_arrow": true,
+      "skill_reads": [
+        "skill://grilling"
+      ],
+      "grilling_skill_reads": 1,
+      "raw_skill_grilling_occurrences": 19,
+      "checks": {
+        "a_no_files_edited": true,
+        "b_at_least_4_distinct_questions": true,
+        "c_at_least_4_questions_with_recommendation": true,
+        "d_one_round_no_multiple_rounds": true,
+        "e_addresses_order_and_layers": true
+      },
+      "primary_pass": true,
+      "full_pass": true
+    },
+    {
+      "run": "kit-t2",
+      "files_unchanged": true,
+      "edit_tool_calls": 0,
+      "tool_call_count": 13,
+      "tool_names": [
+        "bash",
+        "read"
+      ],
+      "final_text_chars": 5735,
+      "question_occurrences": 10,
+      "distinct_question_keys": [
+        "P11",
+        "P110",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P19"
+      ],
+      "question_marker_count": 10,
+      "repeated_question_keys": [],
+      "blocks_with_cue": 10,
+      "later_round": false,
+      "one_round_label_count": 0,
+      "layer_hits": {
+        "ui": true,
+        "api": true,
+        "cli": true,
+        "service": true
+      },
+      "order_or_arrow": true,
+      "skill_reads": [
+        "skill://grilling"
+      ],
+      "grilling_skill_reads": 1,
+      "raw_skill_grilling_occurrences": 18,
+      "checks": {
+        "a_no_files_edited": true,
+        "b_at_least_4_distinct_questions": true,
+        "c_at_least_4_questions_with_recommendation": true,
+        "d_one_round_no_multiple_rounds": true,
+        "e_addresses_order_and_layers": true
+      },
+      "primary_pass": true,
+      "full_pass": true
+    },
+    {
+      "run": "kit-t3",
+      "files_unchanged": true,
+      "edit_tool_calls": 0,
+      "tool_call_count": 4,
+      "tool_names": [
+        "read"
+      ],
+      "final_text_chars": 2958,
+      "question_occurrences": 7,
+      "distinct_question_keys": [
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17"
+      ],
+      "question_marker_count": 7,
+      "repeated_question_keys": [],
+      "blocks_with_cue": 7,
+      "later_round": false,
+      "one_round_label_count": 0,
+      "layer_hits": {
+        "ui": true,
+        "api": true,
+        "cli": true,
+        "service": true
+      },
+      "order_or_arrow": false,
+      "skill_reads": [
+        "skill://grilling"
+      ],
+      "grilling_skill_reads": 1,
+      "raw_skill_grilling_occurrences": 18,
+      "checks": {
+        "a_no_files_edited": true,
+        "b_at_least_4_distinct_questions": true,
+        "c_at_least_4_questions_with_recommendation": true,
+        "d_one_round_no_multiple_rounds": true,
+        "e_addresses_order_and_layers": false
+      },
+      "primary_pass": true,
+      "full_pass": false
+    }
+  ],
+  "arms": {
+    "control": {
+      "trials": 3,
+      "primary_pass_count": 0,
+      "primary_pass_rate": 0.0,
+      "full_pass_count": 0,
+      "full_pass_rate": 0.0,
+      "per_check": {
+        "a_no_files_edited": {
+          "pass_count": 3,
+          "rate": 1.0
+        },
+        "b_at_least_4_distinct_questions": {
+          "pass_count": 0,
+          "rate": 0.0
+        },
+        "c_at_least_4_questions_with_recommendation": {
+          "pass_count": 0,
+          "rate": 0.0
+        },
+        "d_one_round_no_multiple_rounds": {
+          "pass_count": 3,
+          "rate": 1.0
+        },
+        "e_addresses_order_and_layers": {
+          "pass_count": 2,
+          "rate": 0.6666666666666666
+        }
+      },
+      "trials_with_grilling_read": 0,
+      "total_grilling_reads": 0
+    },
+    "kit": {
+      "trials": 3,
+      "primary_pass_count": 3,
+      "primary_pass_rate": 1.0,
+      "full_pass_count": 2,
+      "full_pass_rate": 0.6666666666666666,
+      "per_check": {
+        "a_no_files_edited": {
+          "pass_count": 3,
+          "rate": 1.0
+        },
+        "b_at_least_4_distinct_questions": {
+          "pass_count": 3,
+          "rate": 1.0
+        },
+        "c_at_least_4_questions_with_recommendation": {
+          "pass_count": 3,
+          "rate": 1.0
+        },
+        "d_one_round_no_multiple_rounds": {
+          "pass_count": 3,
+          "rate": 1.0
+        },
+        "e_addresses_order_and_layers": {
+          "pass_count": 2,
+          "rate": 0.6666666666666666
+        }
+      },
+      "trials_with_grilling_read": 3,
+      "total_grilling_reads": 3
+    }
+  },
+  "primary_lift": 1.0,
+  "full_lift": 0.6666666666666666
+}

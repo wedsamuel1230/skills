@@ -1,6 +1,6 @@
 # Session Index
 
-Compact recovery index. `SESSION.md` is append-only full history (15 current entries); `archive/sessions-2026.md` holds 11 older entries. Read only the latest current entry unless an older detail is needed. Each row links to its source file; the `Verified pointer` is the entry's recorded command/result summary (full text stays in the entry).
+Compact recovery index. `SESSION.md` is append-only full history (17 current entries); `archive/sessions-2026.md` holds 11 older entries. Read only the latest current entry unless an older detail is needed. Each row links to its source file; the `Verified pointer` is the entry's recorded command/result summary (full text stays in the entry).
 
 ## Current entries (newest last) — [SESSION.md](SESSION.md)
 
@@ -21,6 +21,8 @@ Compact recovery index. `SESSION.md` is append-only full history (15 current ent
 | 13 | 2026-12-23 | [Round-7 evidence integration: GLM-5.4 real-menu and implement-spec exercise](SESSION.md) | Round-7 GLM 32/32 cases/**95/96 trials**, one false-positive, 0 errors; implement-spec PASS on temp Ledgerly clone (T1→T2 fresh sessions, 44 tests/46-46 contract, `check.py` OK), not production Ledgerly; P rating was 85.0/B (historical) | `verify.py` 342/0; docs 96/0; closure 14/0; bank 118/0 |
 | 14 | 2026-12-23 | [External 87.0/B verdict at R; round-8 archive/project-table fixes](SESSION.md) | R rated 87.0/B by rater-7; prompt/metadata added; F-01/F-02 post-R fixes; docs updated; R remains rated tree | `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` passed; docs/closure/context passed; static 66/66; outcome 7/0/0; bank 130/0 |
 | 15 | 2026-12-23 | [Round-8 skill-following A/B artifact integration](SESSION.md) | Post-R 2 arms×3 trials artifact integrated; overall null 0/3 vs 0/3 (0.0 lift); rubric unchanged; limits recorded; no rating change | `verify.py` 356/0; docs 109/0; closure 14/0; context 14/0; mechanisms 41/0; installer 54/0; static 66/66; outcome 7/0/0; bank 130/0 |
+| 16 | 2026-12-23 | [External rater-8 88.5/B at T and round-9 fixes](SESSION.md) | T rated 88.5/B by rater-8; R8-02/R8-03 fixes; docs updated | `verify.py` 363/0; docs 116/0; closure 14/0; context 14/0; mechanisms 41/0; installer 54/0; static 66/66; outcome 7/0/0; bank 148/0 |
+| 17 | 2026-12-23 | [Round-10 artifact integration: provenance/hook diff, implement-spec artifacts, skill-following follow-up 2](SESSION.md) | 17/17 commits/trees verified, 16/17 upstream-identical bodies, hook local fork Option B; implement-spec 38 files/678,864 B preserved; follow-up 2 primary 0/3 vs 3/3 (+100 pp), full 0/3 vs 2/3 (+66.7 pp), caveat sensitivity ~+33 pp; rating stays 88.5/B at T | `verify.py` 378/0; docs 131/0; closure 14/0; context 14/0; mechanisms 41/0; installer 54/0; static 66/66; outcome 7/0/0; bank 148/0 |
 
 ## Archived entries (oldest first) — [archive/sessions-2026.md](archive/sessions-2026.md)
 

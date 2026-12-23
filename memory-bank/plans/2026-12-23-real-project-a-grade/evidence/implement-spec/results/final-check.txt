@@ -1,0 +1,55 @@
+Checking Ledgerly at C:\Users\samue\AppData\Local\Temp\implement-spec-exercise-2026-12-23-a\repo
+Compiled 13 Python files in memory.
+Running unittest suite...
+test_budget_set_and_status (test_cli.CliTests.test_budget_set_and_status) ... ok
+test_corrupt_ledger_returns_storage_error (test_cli.CliTests.test_corrupt_ledger_returns_storage_error) ... ok
+test_count_filters_match_list_length (test_cli.CliTests.test_count_filters_match_list_length) ... ok
+test_count_invalid_filters_exit_2 (test_cli.CliTests.test_count_invalid_filters_exit_2) ... ok
+test_count_unfiltered_human_and_json (test_cli.CliTests.test_count_unfiltered_human_and_json) ... ok
+test_empty_human_output (test_cli.CliTests.test_empty_human_output) ... ok
+test_export_to_file_and_stdout (test_cli.CliTests.test_export_to_file_and_stdout) ... ok
+test_init_add_list_and_summary_flow (test_cli.CliTests.test_init_add_list_and_summary_flow) ... ok
+test_init_is_idempotent (test_cli.CliTests.test_init_is_idempotent) ... ok
+test_invalid_input_returns_errors (test_cli.CliTests.test_invalid_input_returns_errors) ... ok
+test_roundtrip_and_validation (test_models.AccountTests.test_roundtrip_and_validation) ... ok
+test_parse_and_format_amounts (test_models.MoneyTests.test_parse_and_format_amounts) ... ok
+test_parse_date_is_strict (test_models.MoneyTests.test_parse_date_is_strict) ... ok
+test_rejects_malformed_amounts (test_models.MoneyTests.test_rejects_malformed_amounts) ... ok
+test_validate_month (test_models.MoneyTests.test_validate_month) ... ok
+test_from_dict_requires_fields (test_models.TransactionTests.test_from_dict_requires_fields) ... ok
+test_rejects_invalid_fields (test_models.TransactionTests.test_rejects_invalid_fields) ... ok
+test_roundtrip_dictionary (test_models.TransactionTests.test_roundtrip_dictionary) ... ok
+test_signed_amount_and_normalization (test_models.TransactionTests.test_signed_amount_and_normalization) ... ok
+test_concurrent_posts_do_not_lose_writes (test_server.ServerTests.test_concurrent_posts_do_not_lose_writes) ... ok
+test_health_accounts_and_static_ui (test_server.ServerTests.test_health_accounts_and_static_ui) ... ok
+test_post_and_list_transactions_with_filters (test_server.ServerTests.test_post_and_list_transactions_with_filters) ... ok
+test_post_validation_and_unknown_account (test_server.ServerTests.test_post_validation_and_unknown_account) ... ok
+test_static_traversal_and_unknown_routes (test_server.ServerTests.test_static_traversal_and_unknown_routes) ... ok
+test_summary_and_budget_endpoints (test_server.ServerTests.test_summary_and_budget_endpoints) ... ok
+test_unsupported_methods_and_body_limit (test_server.ServerTests.test_unsupported_methods_and_body_limit) ... ok
+test_add_and_filter_transactions (test_service.LedgerServiceTests.test_add_and_filter_transactions) ... ok
+test_add_defaults_to_today_and_default_account (test_service.LedgerServiceTests.test_add_defaults_to_today_and_default_account) ... ok
+test_add_rejects_unknown_account_without_writing (test_service.LedgerServiceTests.test_add_rejects_unknown_account_without_writing) ... ok
+test_add_validation_failures_do_not_persist (test_service.LedgerServiceTests.test_add_validation_failures_do_not_persist) ... ok
+test_budget_status_and_case_insensitive_update (test_service.LedgerServiceTests.test_budget_status_and_case_insensitive_update) ... ok
+test_count_transactions_matches_filters (test_service.LedgerServiceTests.test_count_transactions_matches_filters) ... ok
+test_count_transactions_rejects_invalid_filters (test_service.LedgerServiceTests.test_count_transactions_rejects_invalid_filters) ... ok
+test_export_snapshot_is_isolated_copy (test_service.LedgerServiceTests.test_export_snapshot_is_isolated_copy) ... ok
+test_initialize_is_idempotent (test_service.LedgerServiceTests.test_initialize_is_idempotent) ... ok
+test_list_rejects_invalid_filters (test_service.LedgerServiceTests.test_list_rejects_invalid_filters) ... ok
+test_set_budget_validates_input (test_service.LedgerServiceTests.test_set_budget_validates_input) ... ok
+test_summary_all_and_by_month (test_service.LedgerServiceTests.test_summary_all_and_by_month) ... ok
+test_corrupt_json_raises_storage_error (test_storage.JsonStoreTests.test_corrupt_json_raises_storage_error) ... ok
+test_failed_replace_preserves_original_and_cleans_temp_file (test_storage.JsonStoreTests.test_failed_replace_preserves_original_and_cleans_temp_file) ... ok
+test_invalid_documents_raise_storage_error (test_storage.JsonStoreTests.test_invalid_documents_raise_storage_error) ... ok
+test_missing_file_returns_default_without_creating_file (test_storage.JsonStoreTests.test_missing_file_returns_default_without_creating_file) ... ok
+test_rejects_invalid_state_before_touching_disk (test_storage.JsonStoreTests.test_rejects_invalid_state_before_touching_disk) ... ok
+test_save_and_load_roundtrip_is_atomic (test_storage.JsonStoreTests.test_save_and_load_roundtrip_is_atomic) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 4.569s
+
+OK
+Unit tests passed.
+CLI --help smoke check passed.
+All checks passed.

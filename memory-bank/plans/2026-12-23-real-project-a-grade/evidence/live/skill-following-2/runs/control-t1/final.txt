@@ -1,0 +1,48 @@
+The docs fix most of the contract. These are the decisions most likely to cause cross-surface inconsistency or rework.
+
+## Web UI
+
+**1. Is the browser strictly a thin client?**  
+Recommendation: yes — the browser must never construct CSV. It only builds the query string and downloads the server-generated response. Otherwise quoting, money formatting, and filtering rules could diverge across three implementations. Trade-off: export requires a reachable server, which the UI already requires.
+
+**2. Which filters does **Export CSV** use?**  
+Today, category applies on form submit, kind applies on change, and the month selector affects only summary/budgets. Recommendation: export exactly the **last applied table filters** — category and kind — not unsubmitted category text, and not the selected month. Track applied filters explicitly so the table and export cannot disagree. Allow a header-only download when zero rows match.  
+Challenge: if the intended behavior is “export whatever is typed,” the click should first apply those filters to the table so visible rows and exported rows match. Trade-off: explicit applied state adds one variable; exporting unseen rows is more surprising.
+
+**3. Download mechanism and failure behavior?**  
+Recommendation: use `fetch`, check `response.ok`, parse JSON errors into the existing transactions error area, then create a Blob download using the `Content-Disposition` filename with a fixed fallback. Disable the button until completion and revoke the object URL. Do not navigate directly to the endpoint: browser error pages bypass the accessible error UI. No browser-test dependency is needed; use a manual browser check plus `node --check web/app.js`.
+
+## HTTP API
+
+**4. Does export have exact filter parity with `GET /api/transactions`?**  
+Recommendation: yes — same query names, `_first_param` handling, service call, validation, and sorting. Consequences: blank parameters mean absent, unknown extra parameters are ignored as they are today, and an unknown `account_id` returns `200` with a header-only CSV rather than `404`. Invalid kind/date/range returns the existing JSON `400`; storage failure returns JSON `500`. Only `GET` is supported; other methods remain `405`. Making export stricter would create surface-specific rules.
+
+**5. Fixed filename and buffered response?**  
+Recommendation: fixed attachment filename `ledgerly-transactions.csv`. No filter- or date-derived suffix, avoiding header-injection concerns and extra parsing. Send buffered UTF-8 bytes with exact `Content-Length`, `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="..."`, `Cache-Control: no-store`, and no BOM. Streaming would commit to `200` before later failures and complicate consistent-snapshot guarantees; buffering is acceptable for a local single-user ledger.
+
+## CLI
+
+**6. What happens to filter flags without `--format csv`?**  
+Recommendation: reject `--account`, `--category`, `--kind`, `--from`, and `--to` unless `--format csv` is explicit — exit `2` with `error:` on stderr. Do not ignore them or implicitly switch formats. Plain `export` and `export --format json` must remain byte-identical JSON snapshots. Trade-off: stricter than `list`, but prevents silent loss of intent.
+
+**7. Exact stdout/stderr and encoding contract?**  
+Recommendation:
+- CSV to stdout: pure CSV only, with no confirmation message.
+- CSV with `-o`: UTF-8 and LF line endings; one confirmation on **stderr**, e.g. `Exported CSV to <path>`. Avoid a row count because descriptions may contain newlines, making line counts misleading.
+- JSON `-o`: retain the existing stdout confirmation to avoid a regression.
+- On Windows, write UTF-8 bytes through `sys.stdout.buffer` when available, with a text-stream fallback for captured tests. Otherwise non-ASCII descriptions depend on the console code page.
+
+## Service
+
+**8. Reuse `list_transactions` or duplicate its filtering?**  
+Recommendation: `export_transactions_csv()` calls `self.list_transactions(...)` once and formats the returned immutable `Transaction` objects. That guarantees identical validation, case-insensitive category matching, date behavior, and ordering with one consistent load under the lock. Release the lock before string formatting or boundary I/O. Return `str`; no streaming or new filter types in scope. Trade-off: list plus CSV string exist in memory briefly, which is fine for this ledger.
+
+**9. Should spreadsheet formula injection be sanitized?**  
+Recommendation: preserve stored text exactly, including descriptions beginning with `=`, `+`, `-`, or `@`. The requirement explicitly says not to mutate descriptions, and sanitizing would break round-trip fidelity. Document that formula execution in spreadsheet software is out of scope for this local, user-controlled export; a safe-export mode would be a separate feature.
+
+## Sequencing
+
+**10. Is the stated order for discussion or implementation?**  
+If web UI → HTTP API → CLI → service is the implementation order, challenge it: it reverses the documented dependency direction and export recipe. Recommendation: ask and resolve decisions in your requested order, but implement **service contract + service tests first**, then CLI/HTTP boundaries, then the UI. Building the UI first would require mocking an unsettled contract and risks rework.
+
+Reply with your decisions on these, and I’ll base the next round on them. No files were changed.

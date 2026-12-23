@@ -1,0 +1,8 @@
+commit 00f5b77cf679a07aa15838d74c57fb8fd94b685c
+Merge: 10a3e1b 492424c
+Author:     implement-spec exercise <exercise@example.invalid>
+AuthorDate: Wed Dec 23 10:48:24 2026 +0800
+Commit:     implement-spec exercise <exercise@example.invalid>
+CommitDate: Wed Dec 23 10:48:24 2026 +0800
+
+    Merge T2 (CLI count) into integration branch

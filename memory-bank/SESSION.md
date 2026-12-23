@@ -310,3 +310,48 @@
 - [DEC] No commit/push; raw files/rater reports/review appends/Ledgerly untouched.
 
 **Status:** ✅ Round-8 skill-following A/B artifact integrated; docs/checks green; no cache; no commit/push.
+
+---
+
+## 2026-12-23 — Round-9 external rater-8 88.5/B at T and post-T fixes
+
+**Objective:** Record rater-8 external verdict at frozen commit T `00655c01ae657267f1864c98f11d1e4e5fcc29c0` (88.5/B), preserve raw report/prompt/metadata, fix R8-02 stale `kit-fixes` current gate block and R8-03 loose harness bullet wording, update current docs/rating/evidence; no commit/push; raw reports/review appends/Ledgerly untouched; no paid calls.
+
+**Actions:**
+- Verified rater-8 raw report `evidence/rater/raw-report-2026-12-23-final-verdict-3.md` (20,059 B sha256 `5ec4d6aa897a1908354d36c46a4088494f075d08a37344cec43b9ad315ffbdf1`); session `external-rater-8` one turn/113 records; created prompt/metadata `final-verdict-3` from `history://external-rater-8`; criteria W14.0/I14.0/V17.5/S13.5/C8.5/Cont9.0/Docs8.5/Eval3.5; high confidence ~0.85; no P0; no Grade A claim.
+- Updated current docs/rating/evidence to 88.5/B at T: README, README.payload, HANDOVER, RATING, RATING-EVIDENCE, evals/README, activeContext, projectbrief, master-plan, plan/tickets/risks/verification, docs histories, page (rendered + hidden source), SESSION-INDEX, logs; historical R 87/P 85/R-M etc labelled; archive generic sidecar.
+- R8-02 fixed: removed stale current gate block from kit-fixes Round-8, replaced with pointer to current run/latest SESSION; added `stale_kit_fixes_gate_problems` check/probes. R8-03 fixed: precise full-render minus 3 preamble wording in harness/MANIFEST/summaries/runtime/evals README/page/docs; added `stale_harness_wording_problems` check/probes. MANIFEST rows updated -> new sha256 `dba1a591fb354ebd62c6d73834c912a18b362d1530cc528044416de58e60ed99` (194 files); current citations updated; old hashes historical in raw reports/review appends.
+- Added rater-8 artifact/hash/size + doc token check (88.5, 5ec4d6aa), updated rating stale detector (old 87 R/M/P current flagged; 88.5/T allowed), page expectations, SESSION-INDEX 16 current + 11 archived, probes.
+- Raw reports/review appends/Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **363 passed, 0 failed** (exit 0; F1-F11); `--check docs` **116 passed, 0 failed**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **148/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating is **88.5/B at T `00655c0`**; prior R/P/M etc historical; no Grade A claim; post-T R8-02/R8-03 fixes not self-scored.
+- [DEC] Current manifest hash `dba1a591...`; old `bdb2714f...` historical in raw reports/review appends.
+- [DEC] No commit/push; raw reports/review appends/Ledgerly untouched; parked items unchanged.
+
+**Status:** ✅ Round-9 rater-8 verdict and R8-02/R8-03 fixes integrated; checks green; no cache/commit/push.
+
+---
+
+## 2026-12-23 — Round-10 artifact integration (provenance/hook diff, implement-spec artifacts, skill-following follow-up 2)
+
+**Objective:** Integrate the three new post-T artifacts without changing the current rating (**88.5/B at T**; no new external rating): provenance/hook local-fork update, preserved implement-spec artifacts + updated report, and skill-following follow-up 2 primary+caveat report; kit repo only; raw reports/artifacts/Ledgerly untouched; no commit/push.
+
+**Actions:**
+- **Provenance/hook diff:** `evidence/provenance-2026-12-23.md` + `evidence/hook-upstream-diff-2026-12-23.md` — **17/17 commits/folder trees verified online** (16 `mattpocock/skills` + private `wedsamuel1230/hook` commit/root tree `18f8bb67...`/folder tree `f0977256...` via existing authenticated `gh`, no credentials recorded); **16/17 upstream-identical bodies**; `memory-bank-management` intentional local fork Option B: 6 shared content diffs (`SKILL.md`, `references/file-formats.md`, `references/lifecycle-hooks.md`, `scripts/archive_sessions.py`, `scripts/distill_lessons.py`, `templates/SESSION.md`), 17 CRLF/LF-only, local preserved `LICENSE`/`agents/openai.yaml`, upstream 4 committed `.pyc`, both absent `templates.obsidian/`; local fixes missing scripts/behavior; `body_sha256` local snapshot; `sync-skills.py --check` offline/local-only. Updated NOTICE/MANIFEST/README/README.payload/RATING/RATING-EVIDENCE/verification/tickets/risks/activeContext/docs histories/HANDOVER/etc; link hook diff.
+- **Implement-spec artifacts:** `evidence/implement-spec/` 38 files/678,864 B incl `MANIFEST.md` sha256 `d4ca3c9c...` + 37 preserved artifacts (raw session JSONLs/change logs, prompts, prereg/briefs, contract test, patches, git logs, gate outputs); report `evidence/implement-spec-2026-12-23.md` sha256 `e68cd747...`; temp-clone exercise PASS 44 tests/46-46 contract/`check.py` OK, not production; tracker/PR/code-review skipped. Integrated references/checks into docs/evidence/verification.
+- **Skill-following follow-up 2:** `evidence/live/skill-following-ab-2-2026-12-23.md` sha256 `566ecb60...`; `evidence/live/skill-following-2/` 89 files/1,123,209 B (prereg `e7e782e3...`, prompt `5a0830d6...`, grader `457da7e9...`, runner `1a26cb95...`, results `9ef0e8a1...`; 6 raw session gz). Pre-registered primary (a+b+c+d) **control 0/3 vs kit 3/3 (+100 pp)**; full (a–e) **control 0/3 vs kit 2/3 (+66.7 pp)**; all 6 exit 0/no edits/one round; kit `skill://grilling` 3/3, control bundled `skill://grill-me` 3/3; **caveat** control-t1/t3 wrote 10/9 bold-numbered questions not matched by pre-registered marker regex; post-hoc descriptive sensitivity ~2/3 control primary (~+33 pp), not primary grade; single model/task/n=3/structural regex/adjacent control skill; no general/task-outcome lift claim. First A/B remains historical/null under old rubric.
+- **Checks:** `scripts/verify.py` adds provenance docs checks (17/17, 16/17, local fork, `body_sha256`, hook diff), provenance/hook-diff size+sha256, implement-spec directory 38/678,864 B + MANIFEST 37 rows/668,641 B + report hash/size, skill-following-2 dir 89/1,123,209 B + core/session hashes + JSON aggregates + primary/caveat/report docs checks + overclaim helper/probe; updated SESSION-INDEX check to 17 current; docs-trim metrics refreshed.
+- Raw reports/artifacts/Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **378 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **131/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **148/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **88.5/B at T `00655c0`**; post-T artifact integration is not self-scored and adds no external rating; next external fresh-context rating follows this final frozen tree; no Grade A claim.
+- [DEC] Provenance is 17/17 commits/trees verified with 16/17 upstream-identical bodies; hook is an intentional local fork documented Option B (NOTICE/MANIFEST/README + hook diff); `body_sha256` local snapshot; sync check offline/local-only.
+- [DEC] Implement-spec artifacts are preserved and auditable but remain a bounded temp-clone exercise, not production Ledgerly; skill-following follow-up 2 records primary pre-registered result plus marker-formatting caveat/post-hoc sensitivity and makes no general/task-outcome lift claim.
+- [DEC] Raw reports/artifacts/review appends/Ledgerly untouched; no commit/push; parked items unchanged.
+
+**Status:** ✅ Round-10 artifacts integrated; docs/checks green; no cache/commit/push.

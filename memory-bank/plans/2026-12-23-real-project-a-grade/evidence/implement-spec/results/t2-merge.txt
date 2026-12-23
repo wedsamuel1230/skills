@@ -1,0 +1,6 @@
+Merge made by the 'ort' strategy.
+ README.md         |  6 +++--
+ docs/SECTIONS.md  |  8 +++---
+ ledgerly/cli.py   | 24 +++++++++++++++++
+ tests/test_cli.py | 81 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 113 insertions(+), 6 deletions(-)

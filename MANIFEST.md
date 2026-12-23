@@ -1,6 +1,6 @@
 # Skill manifest
 
-Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23. **17 bundled skills**: 16 from `mattpocock/skills` at commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`, and 1 (`memory-bank-management`) from `wedsamuel1230/hook` at commit `7c437cee9a6ece5b0a745d777260439018b87ee9` (`.agents/skills/memory-bank-management`).
+Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23. **17 bundled skills**: 16 from `mattpocock/skills` at commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`, and 1 (`memory-bank-management`) from `wedsamuel1230/hook` at commit `7c437cee9a6ece5b0a745d777260439018b87ee9` (`.agents/skills/memory-bank-management`; intentional local fork, commit/tree verified — see provenance note below).
 
 Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cross-stage roles: Setup, Intake, Boundary, Cross-stage.
 
@@ -18,7 +18,7 @@ Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cro
 | `code-review` | 5 Verify | Matt Pocock, MIT (`mattpocock/skills`) | Standards + Spec, parallel subagents |
 | `retro` | 6 Learn | Matt Pocock, MIT (`mattpocock/skills`) | Improve the agent environment |
 | `handoff` | Boundary | Matt Pocock, MIT (`mattpocock/skills`) | Portable handoff to a fresh agent |
-| `memory-bank-management` | 0 and 6 | `wedsamuel1230/hook` at `7c437cee9a6ece5b0a745d777260439018b87ee9` | Cross-session memory bank |
+| `memory-bank-management` | 0 and 6 | `wedsamuel1230/hook` at `7c437cee9a6ece5b0a745d777260439018b87ee9` (intentional local fork; 6 shared content diffs) | Cross-session memory bank |
 | `setup-matt-pocock-skills` | Setup | Matt Pocock, MIT (`mattpocock/skills`) | Per-repo tracker, labels, domain docs |
 | `triage` | Intake | Matt Pocock, MIT (`mattpocock/skills`) | Categorize incoming bugs and requests into agent-ready briefs |
 | `codebase-design` | Cross-stage | Matt Pocock, MIT (`mattpocock/skills`) | Module interfaces, seams, deep modules |
@@ -26,7 +26,11 @@ Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cro
 
 Old stage names (Memory load, Grill, Spec, Tickets, Implement, Review, Memory write-back) map one-to-one onto the new names; see `PIPELINE.md`.
 
-Frontmatter `description` values are adapted locally through `overrides/descriptions.json` (applied deterministically by `scripts/sync-skills.py`); skill bodies remain upstream snapshots. `NOTICE.md` documents this adaptation.
+Frontmatter `description` values are adapted locally through `overrides/descriptions.json` (applied deterministically by `scripts/sync-skills.py`); the 16 Matt skill bodies remain upstream snapshots verbatim, while `memory-bank-management` is an intentional local fork. `NOTICE.md` documents this adaptation and the fork.
+
+## Provenance note (2026-12-23)
+
+**17/17 commits and folder trees verified online** (16 `mattpocock/skills`; `wedsamuel1230/hook` private commit/root tree/folder tree verified via existing authenticated `gh`, no credentials recorded). **16/17 upstream-identical bodies**: `memory-bank-management` local snapshot is an intentional fork (6 shared files differ in content, 17 differ only CRLF/LF; local adds preserved `LICENSE` + `agents/openai.yaml`; upstream has 4 committed `.pyc`; both reference absent `templates.obsidian/`). `sources.lock.json` `body_sha256` for this skill records the local snapshot; `scripts/sync-skills.py --check` is offline/local consistency only. Details: `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/provenance-2026-12-23.md` and `hook-upstream-diff-2026-12-23.md`; option B documented in `NOTICE.md`.
 
 ## Optional / not bundled
 

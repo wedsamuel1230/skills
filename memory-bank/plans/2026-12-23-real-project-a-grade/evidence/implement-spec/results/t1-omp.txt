@@ -1,0 +1,8 @@
+Working...
+Implemented ticket T1.
+
+Changed files:
+- `ledgerly/service.py`: added `LedgerService.count_transactions(...)` with the same signature, validation, and filter semantics as `list_transactions`; extracted shared `_filter_transactions` helper so both methods reuse filter logic. `list_transactions` behavior and sorting unchanged.
+- `tests/test_service.py`: added tests for unfiltered count, each filter, combined filters, account filtering/unknown account returning 0, and invalid filters (`kind`, date range, blank category, invalid date) raising `ValidationError`.
+
+Verification: `python -m unittest discover -s tests` — 41 tests, all passing. No commit/push performed.

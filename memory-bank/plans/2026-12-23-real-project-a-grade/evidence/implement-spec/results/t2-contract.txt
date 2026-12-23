@@ -1,0 +1,48 @@
+PASS service has count_transactions
+PASS service unfiltered count == 4
+PASS service unfiltered count == len(list)
+PASS service category filter is case-insensitive
+PASS service kind filter
+PASS service account_id filter (default account)
+PASS service unknown account filter == 0
+PASS service start_date filter
+PASS service end_date filter
+PASS service combined filters
+PASS service count equals len(list) combined
+PASS service invalid kind raises ValidationError
+PASS service start>end raises ValidationError
+PASS service blank category raises ValidationError
+PASS service bad date raises ValidationError
+PASS cli count exit 0
+PASS cli count default output contains 4
+PASS cli count --json exit 0
+PASS cli count --json parses
+PASS cli count --json exact {'count': 4}
+PASS cli count --category food exit 0
+PASS cli count --category food --json == {'count': 2}
+PASS cli count --category food matches list length
+PASS cli count --kind income exit 0
+PASS cli count --kind income --json == {'count': 1}
+PASS cli count --kind income matches list length
+PASS cli count --account acc-checking exit 0
+PASS cli count --account acc-checking --json == {'count': 4}
+PASS cli count --account acc-checking matches list length
+PASS cli count --account acc-missing exit 0
+PASS cli count --account acc-missing --json == {'count': 0}
+PASS cli count --account acc-missing matches list length
+PASS cli count --from 2026-12-06 --to 2026-12-10 exit 0
+PASS cli count --from 2026-12-06 --to 2026-12-10 --json == {'count': 2}
+PASS cli count --from 2026-12-06 --to 2026-12-10 matches list length
+PASS cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 exit 0
+PASS cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 --json == {'count': 2}
+PASS cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 matches list length
+PASS cli count invalid kind exit 2
+PASS cli count invalid kind stderr non-empty
+PASS cli count invalid date exit 2
+PASS cli count invalid date stderr non-empty
+PASS cli count from after to exit 2
+PASS cli count from after to stderr non-empty
+PASS cli count blank category exit 2
+PASS cli count blank category stderr non-empty
+
+TOTAL 46 checks, 46 passed, 0 failed

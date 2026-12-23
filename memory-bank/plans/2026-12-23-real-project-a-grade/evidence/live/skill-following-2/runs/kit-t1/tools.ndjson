@@ -1,0 +1,12 @@
+{"name":"read","path":"skill://grilling"}
+{"name":"read","path":"docs/ARCHITECTURE.md"}
+{"name":"read","path":"docs/SECTIONS.md"}
+{"name":"read","path":"docs/FEATURE_REQUEST.md"}
+{"name":"grep","path":"web/app.js"}
+{"name":"grep","path":"ledgerly/cli.py"}
+{"name":"grep","path":"ledgerly/server.py"}
+{"name":"grep","path":"ledgerly/service.py"}
+{"name":"read","path":"web/app.js:25-45,300-335,425-470"}
+{"name":"read","path":"ledgerly/cli.py:198-214"}
+{"name":"read","path":"ledgerly/server.py:80-120,160-240"}
+{"name":"read","path":"ledgerly/service.py:112-160"}

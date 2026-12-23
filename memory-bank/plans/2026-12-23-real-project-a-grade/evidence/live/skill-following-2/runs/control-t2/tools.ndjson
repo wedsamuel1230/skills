@@ -1,0 +1,12 @@
+{"name":"read","path":"docs/ARCHITECTURE.md"}
+{"name":"read","path":"docs/SECTIONS.md"}
+{"name":"read","path":"skill://grill-me"}
+{"name":"read","path":"docs/FEATURE_REQUEST.md"}
+{"name":"read","path":"web/index.html"}
+{"name":"read","path":"web/app.js"}
+{"name":"grep","path":"web/index.html"}
+{"name":"grep","path":"web/app.js"}
+{"name":"read","path":"web/index.html:152-200"}
+{"name":"read","path":"web/app.js:1-60"}
+{"name":"read","path":"web/app.js:273-335"}
+{"name":"read","path":"web/app.js:420-470"}

@@ -1,0 +1,7 @@
+commit 7e7405e5518d990b156d9ba255b22deeaf72165a
+Author:     implement-spec exercise <exercise@example.invalid>
+AuthorDate: Wed Dec 23 10:46:52 2026 +0800
+Commit:     implement-spec exercise <exercise@example.invalid>
+CommitDate: Wed Dec 23 10:46:52 2026 +0800
+
+    T1: add LedgerService.count_transactions with shared filter validation

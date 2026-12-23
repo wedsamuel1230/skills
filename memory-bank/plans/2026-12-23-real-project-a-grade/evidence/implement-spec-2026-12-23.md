@@ -127,3 +127,16 @@ Skipped / adapted (honest):
 - Tests and independent contract script were authored in this exercise (pre-registered before ticket runs), not by an external rater; hidden-contract generality is limited to the documented T1/T2 contract.
 - Only CLI/service/doc scope tested; no HTTP API or web UI count surface was requested or changed.
 - Evidence references temp paths/hashes rather than copying session JSONLs into the kit; temp artifacts remain under the OS temp root for local inspection.
+
+## Auditable artifacts
+
+Preserved from the temp exercise root `C:/Users/samue/AppData/Local/Temp/implement-spec-exercise-2026-12-23-a` into [`evidence/implement-spec/`](implement-spec/) on 2026-12-23 (kit evidence only; no source/kit edits, no commit/push):
+
+- **Manifest:** [`implement-spec/MANIFEST.md`](implement-spec/MANIFEST.md) — per-file bytes, SHA-256, source temp path/derivation, and what each artifact proves. **37 files, 668,641 bytes** (excluding `MANIFEST.md`).
+- **Briefs:** `implement-spec/briefs/00-preregistration.md`, `T1-count-service.md`, `T2-cli-count.md` (pre-registration sha256 `a28ae493…`, T1 `496e729b…`, T2 `04e4fc34…`).
+- **Contract + prompts + runbook:** `implement-spec/contract_test.py` (`a9b81a7d…`), `implement-spec/prompts/T1-prompt.txt` (`d340d138…`), `T2-prompt.txt` (`989e8cce…`), `implement-spec/RUNBOOK.md` (`7292e30e…`, labelled reconstruction of executed commands because no runner script existed).
+- **Raw fresh-session evidence:** `implement-spec/sessions/t1/2026-12-23T02-46-05-241Z_01a2a0ca-a6b9-73a9-8dd6-64bc163c4b7d.jsonl` (187,740 B, sha256 `914054e6…`, + `*.changes.jsonl` 3,696 B `1510f9ca…`) and `implement-spec/sessions/t2/2026-12-23T02-46-58-447Z_01a2a0cb-768f-74ba-a52a-f6bd70641360.jsonl` (388,689 B, sha256 `790bc7e1…`, + `*.changes.jsonl` 7,376 B `dad60525…`).
+- **Diffs/git data:** `implement-spec/patches/{t1-count-service,t2-cli-count,integration-4174309-00f5b77}.patch` (4,398 / 10,274 / 14,672 B; sha256 `1cb2fd3c…` / `40b4ed15…` / `b7710c93…`); `implement-spec/git/{log-integration,commits,branches,worktrees,t*-meta}.txt` and empty `status.txt` (clean tree).
+- **Gate outputs:** `implement-spec/results/{contract-baseline,t1-unittest,t1-contract,t2-unittest,t2-contract,final-unittest,final-contract,final-check,t1-omp,t2-omp,t1-commit,t1-merge,t2-commit,t2-merge}.txt`.
+- **Verification:** original temp files and kit copies hashes verified identical after copy; secret scan of all staged files (OpenAI/GitHub/AWS/Slack/private-key/Bearer/generic secret patterns + `rg` cross-check) found **0 hits**. Temp `home/` (copied omp auth/config), session `blobs/`, and repo `.git` internals were **not** copied. No requested artifact was missing; `RUNBOOK.md` is reconstructed (no original runner file existed), and session JSONLs were kept uncompressed (largest 388,689 B).
+- **Limits:** artifacts are local exercise records, single model/trial; `MANIFEST.md` captures all derived-at-preservation files; no independent external verification is claimed beyond the recorded commands and hashes.
