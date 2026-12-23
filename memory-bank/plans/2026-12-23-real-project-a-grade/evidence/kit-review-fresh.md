@@ -552,3 +552,51 @@ All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/An
 ### Round-6 verdict
 
 **blocked** on **R6-01** for a clean ready verdict: the round-6 manifest edit changed the actual file hash to **`f28a4bf...`**, but current docs, evidence, page, harness/AB links still claim **`dfd6e525...`** is current. Artifact rows are intact (193/193 verify, 194 files), so this is a hash-reference drift/blocker, not corrupted evidence. Everything else requested is independently verified: verify **326/0**, docs **80/0**, closure **14/0**, feature **11/11**, static **66/66**, outcome **7/0/0**, sync OK, bank **111/0**; second-model real-menu raw **96 records / 32 cases / 27/32 cases / 69/96 trials**, 27 token-limit failures, 69/69 completed correct, 0 secrets, table parity 0; primary real-menu 32/32/96/96 intact; original/raw rerun documented historical; verdict report sha matches metadata, 87.0/B arithmetic correct; 16/17 online provenance documented with hook 1/17 honestly blocked; page updated to 87.0 and stale 88/85.5 probes fixed; SESSION 12 current/11 archived, validator 111/0; Ledgerly `49c3cc0` clean, 60 tests/static 48/48/outcome 7/0/0/bank 31/0, pack byte-identical; old M archive correctly historical/not current. After fixing R6-01 (and ideally R6-02/R6-03/R6-05), committing O, and rebuilding zip/sidecar from O (R6-04), the tree is ready for commit O + final archive + new external rating. No paid/live calls, no push, and only this review append changed.
+
+## Final re-review after round-6 hash/wording fixes
+
+- **Exact HEAD:** `afcdf680601e9c5e11f32848a256b708d4dfe08b` (commit O; `docs: finalize round-6 provenance and evidence fixes`); clean tree; no caches/strays in kit or Ledgerly.
+- **Scope:** read-only verification plus this append. No paid/live calls, no push, no repo/skill/Ledgerly edits, no archive rebuild.
+- **Round-7 target:** R6-01 manifest hash references, R6-02 harness wording, R6-03 provenance risk, R6-04 neutral final archive architecture, R6-05 label collision, current 87.0/B verdict consistency, and no stale pending/old-hash claims.
+
+### Commands and observed results
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `git rev-parse HEAD`; `git status --porcelain --ignored` | `afcdf680601e9c5e11f32848a256b708d4dfe08b`; clean; no caches | 0 |
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` | **330 passed, 0 failed** (includes F1-F11) | 0 |
+| `verify.py --check docs` / `--check closure` / `--check mechanisms` | **84 passed, 0 failed** / **14 passed, 0 failed** / **41 passed, 0 failed** | 0 |
+| `verify_feature.py 2026-12-22-mega-improvement` | **11/11 PASS** | 0 |
+| `eval_skills.py --static` / `--outcome` | **66/66** / **7 passed, 0 failed, 0 pending** | 0 |
+| `sync-skills.py --check` / `validate_memory_bank.py .` | OK (17 skills, 2 sources, 17 overrides, 0 pending pins); **111 passed, 0 failed** | 0 |
+| Manifest actual hash/rows | actual `MANIFEST.md` sha256 **`bdb2714ff05217f6b7c085598d661bbe91acec910b9d4850e0d7d225f3da35a9`**; **193/193** listed rows match size+SHA; **194** files incl manifest; no missing/bad rows | 0 |
+| Manifest hash references | current docs/evidence/page/harness/AB (`RATING.md:69`, `RATING-EVIDENCE.md:34,65`, `README.payload.md:63`, `HANDOVER.md:113`, `activeContext.md:14`, `plan.md:22`, `verification.md:22`, `harness:189`, `ab:233`, `page:1210,1462`) all cite `bdb2714f...`; old `dfd6e525`/`f28a4bf`/`cd62b902` appear only in historical raw reports/review history, not current docs | 0 |
+| Harness wording | Harness doc and manifest rows now distinguish **286/294** parsed `<skills>` entries, **362/370** listing `- ` bullets excluding 3 preamble bullets, control total **365** and kit total **373**; no ambiguous `total 365/373` pair remains | 0 |
+| Provenance risk/docs | `risks.md:22` R15 updated to partial independent provenance (16/17 online-verified, hook 1/17 private/auth-blocked, local 17/17 match); provenance doc present; no stale “offline/self-referential” current claim | 0 |
+| Labels/page/stale probes | Page table now uses score labels `88.0/B`, `85.5/B`, `87.0/B` with commits/dates; RATING historical table identifies rows by score/date/commit; `stale_current_claim_problems(page)` returns `[]`; old current 85.5/86.5/88.0 probes return True, current 87.0 returns False; live recorded-but-never probes True | 0 |
+| Raw/evidence artifacts | Round-6 raw primary (`f252bc7f...`), copilot (`30ca64b5...`), results (`8fc4fd06...`/`82c1ce32...`), and verdict report (`59ef7cc8...`) unchanged from round-6 verification and still match docs; manifest rows cover 193 verified artifacts | 0 |
+| Archive state | disk zip/sidecar remain M source `45fe1bc` / sha `ee79d925...` (3,343,790 B, 475 files); M is labelled historical/superseded and old hash is not claimed current; final post-round-6 archive must be built from commit P after this append (R7-02 condition) | 0 |
+| Ledgerly `49c3cc0...` | clean, no caches; `check.py` **60 tests OK**; static **48/48**; outcome **7/0/0**; bank **31/0**; pack 24/24 plan files + 3/3 docs subset + generated `verify-ledgerly/SKILL.md` byte-identical | 0 |
+
+### R6 finding closure
+
+| Finding | Status at HEAD O | Evidence |
+|---|---|---|
+| R6-01 manifest hash drift | **Resolved** | actual hash `bdb2714f...`; 193/193 rows valid, 194 files; all current docs/page/harness/AB refs updated to `bdb2714f...`; old hashes only in historical raw reports/review appends |
+| R6-02 `365/373` pair wording | **Resolved** | harness control/kit rows and manifest rows now give control 365 / kit 373 separately (pair 365/373 documented consistently) |
+| R6-03 provenance risk stale | **Resolved** | `risks.md:22` R15 now partial independent provenance (16/17 online, 1/17 blocked, local 17/17) |
+| R6-04 archive architecture | **Resolved as neutral architecture** | docs name final post-round-6 frozen tree + external sidecar; old M `ee79d925...` and K `5d0355...` labelled historical/superseded; no old hash claimed current; final archive from P is the planned finalization step |
+| R6-05 K/L label collision | **Resolved** | page table uses `88.0/B`/`85.5/B`/`87.0/B` score labels; RATING identifies rows by score/date/commit and distinguishes commit letters |
+| Current 87.0/B at M / prior historical | **Resolved** | RATING/RATING-EVIDENCE/README/HANDOVER/page/bank agree 87.0/B at M `45fe1bc`; prior 85.5/88.0/86.5/84.0/85 historical; raw report sha matches metadata |
+| F-01/F-07/F-08/F-05-second-model from rater-5 | **Resolved/retained** | L blocked/M fixed pointers neutral; F-07/F-08 wording fixed; provenance and second-model artifacts integrated with honest limits; no stale pending-M or old-hash claims in current docs |
+
+### New findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| R7-01 | **Low (optional guardrail)** | `scripts/verify.py` | Current manifest hash references are all correct and actual rows verify, but the verifier still has no automated check that binds the current `MANIFEST.md` digest to its citations; this exact drift occurred twice (f28a4bf, then bdb2714f). | Add a docs/closure check hashing `evidence/live/artifacts/MANIFEST.md`, asserting current docs cite that digest, while allowing historical raw reports/review appends to cite older hashes; add a mutation probe. |
+| R7-02 | **Low (finalization condition)** | `evidence/zip-2026-12-23.md`; `D:/Github/skills-2026-12-23.zip.sha256` | On-disk archive/sidecar are still M `ee79d925...` (labelled historical), and the final post-round-6 archive from commit P does not exist yet. | After committing P (this review append), rebuild archive from P, update external sidecar source P/hash/size/entries/parity, verify 0 diffs vs P export; keep M/K hashes historical only. |
+
+### Round-7 verdict
+
+**ready for commit P + final archive + new external rating** — no blockers remain at exact HEAD `afcdf680601e9c5e11f32848a256b708d4dfe08b`. All R6 blockers and loose ends are resolved: manifest actual/current refs are `bdb2714f...` with 193/193 rows valid and 194 files; R6-02 wording, R6-03 risk, R6-04 neutral archive wording, and R6-05 labels are fixed; current 87.0/B at M is consistently recorded with historical prior ratings; provenance partial (16/17 online, 1/17 blocked) and second-model real-menu artifacts are integrated with honest limits; stale-claim probes reject old 84/85.5/86.5/88 current claims and accept current 87.0; page has no stale hits; full gates are **330/0**, docs **84/0**, closure **14/0**, mechanisms **41/0**, feature **11/11**, static **66/66**, outcome **7/0/0**, sync OK, bank **111/0**; Ledgerly `49c3cc0` is clean with 60 tests/static 48/48/outcome 7/0/0/bank 31/0 and byte-identical pack. Before publishing the new external rating, execute the planned finalization: commit P, rebuild the archive from P with updated external sidecar (M `ee79d925...` remains historical), and optionally add the R7-01 manifest-hash guardrail. No paid/live calls, no push, and only this review append changed.
