@@ -3900,9 +3900,9 @@ def check_docs(c: Checker) -> None:
     sf_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2026-12-23.md"
     sf_dir = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following"
     sf_hashes = {
-        sf_report: "6c53253c1031017125f9552f1e26c0092cc076813461f14729bed73f2bbfa314",
+        sf_report: "962bc29ccdf465cf41984d4faf1c980fe2643c6910a55cdb50e3b64b441c3897",
         f"{sf_dir}/preregistration.md": "6f22866471ba10087c74c4fa09d9c63c0fbc74df6ba326f4211b8b4771368177",
-        f"{sf_dir}/results.json": "4222189e70d57b953ce196863f21544d09469092d08e1ac6ca7cd2440413dd41",
+        f"{sf_dir}/results.json": "d129aaa40c71cbcae4a2d1c6d856c44fda6790a2e34fec87755e5dd9d52491f1",
         f"{sf_dir}/grader.py": "c5090f38e19cd94bd6e05983a083a8afe289e708b4f275022d33da07f4a32082",
         f"{sf_dir}/prompt.txt": "11871df7598b65fedaf1870184bffd2d391d87063fa42420b0c4cc18dac69a1c",
         f"{sf_dir}/runner.sh": "39d7b04481da8048cf23dd04ec02144d3f52efefa09501fd4c5540fb53826d1b",
@@ -3932,8 +3932,8 @@ def check_docs(c: Checker) -> None:
         if p.name == "__pycache__" or p.suffix in {".pyc", ".pyo"}
     ]
     c.check(
-        len(sf_files) == 89 and sf_bytes == 1449941 and not sf_strays,
-        "skill-following artifact contains 89 files/1,449,941 bytes with no caches",
+        len(sf_files) == 89 and sf_bytes == 1449381 and not sf_strays,
+        "skill-following artifact contains 89 files/1,449,381 bytes with no caches",
         f"files={len(sf_files)} bytes={sf_bytes} strays={sf_strays[:5]}",
     )
     sf_docs = (
@@ -4013,10 +4013,10 @@ def check_docs(c: Checker) -> None:
         impl_manifest.is_file()
         and impl_report.is_file()
         and hashlib.sha256(impl_manifest.read_bytes()).hexdigest()
-        == "d4ca3c9ccbb252e26fcfd2b611b7d3eea8b2a4987c6f89a1f5877c9f73ac092a"
+        == "9c2bee77d73052d3a1b112b313ce769a9a5738b640fc2223720ef06b76313b2b"
         and impl_report.stat().st_size == 14624
         and hashlib.sha256(impl_report.read_bytes()).hexdigest()
-        == "e68cd747e4fa91e281e196c6493caf80ce2f6be56377e2e571ef1f13777dbf11"
+        == "cc3e790dece20f9a51fe1345eadca8957947178e16f4e596c8bdb3ca43c1d3a2"
     )
     c.check(
         impl_manifest_ok,
@@ -4024,8 +4024,8 @@ def check_docs(c: Checker) -> None:
         f"manifest_ok={impl_manifest.is_file()} report_ok={impl_report.is_file()}",
     )
     c.check(
-        len(impl_files) == 38 and impl_bytes == 678864 and not impl_strays,
-        "implement-spec directory contains 38 files/678,864 B with no caches",
+        len(impl_files) == 38 and impl_bytes == 678598 and not impl_strays,
+        "implement-spec directory contains 38 files/678,598 B with no caches",
         f"files={len(impl_files)} bytes={impl_bytes} strays={impl_strays[:5]}",
     )
     impl_rows: List[Tuple[str, int, str]] = []
@@ -4047,9 +4047,9 @@ def check_docs(c: Checker) -> None:
             impl_row_bad.append(rel)
     c.check(
         len(impl_rows) == 37
-        and sum(size for _, size, _ in impl_rows) == 668641
+        and sum(size for _, size, _ in impl_rows) == 668375
         and not impl_row_bad,
-        "implement-spec MANIFEST rows (37, 668,641 B) match files, sizes and sha256",
+        "implement-spec MANIFEST rows (37, 668,375 B) match files, sizes and sha256",
         f"rows={len(impl_rows)} bad={impl_row_bad[:10]}",
     )
     impl_docs = (
@@ -4072,11 +4072,11 @@ def check_docs(c: Checker) -> None:
         rel
         for rel in impl_docs
         if "implement-spec" not in read_file(ROOT / rel)
-        or ("678,864" not in read_file(ROOT / rel) and "678864" not in read_file(ROOT / rel) and rel not in ("evals/README.md", "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md"))
+        or ("678,598" not in read_file(ROOT / rel) and "678598" not in read_file(ROOT / rel) and rel not in ("evals/README.md", "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md"))
     ]
     c.check(
         not impl_doc_problems,
-        "current docs reference implement-spec report and preserved artifacts (38 files/678,864 B)",
+        "current docs reference implement-spec report and preserved artifacts (38 files/678,598 B)",
         f"missing={impl_doc_problems}",
     )
 
@@ -4084,12 +4084,12 @@ def check_docs(c: Checker) -> None:
     sf2_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2-2026-12-23.md"
     sf2_dir = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-2"
     sf2_hashes = {
-        sf2_report: "566ecb60f76c1efafd389d8b27b7a938ec1e3271466db067f3382e06ccd0727c",
+        sf2_report: "91bc0fc0d73330c1eaeb352c8aa2c95ee6f6da3aa1a557dd2f697d21313d2307",
         f"{sf2_dir}/preregistration2.md": "e7e782e3582f67fd4553cb41c5505d1d03b45da5de69d355b62c27fa1ea09ab3",
         f"{sf2_dir}/prompt.txt": "5a0830d665de9f384d240da6540aee64a41ddb315e30c2ade4a3932166119b7e",
         f"{sf2_dir}/grader.py": "457da7e92e051644c6c25cbccd4675162ca1378a79494c2c50f94acc0e4dc97f",
         f"{sf2_dir}/runner.sh": "1a26cb952f6bc7de88a2dd4cd0775f8686d4feaba21c1f15ee99d5b8d4de6370",
-        f"{sf2_dir}/results.json": "9ef0e8a17bc92494e866806292df2f85dbfc0591beebdb4d132961a0df8ef7bb",
+        f"{sf2_dir}/results.json": "d845920629e18b0e0870fd4fe5026275c90a373b86d09e6fd0bf76625d1d2324",
         f"{sf2_dir}/runs/control-t1/session.jsonl.gz": "58152023fe8ad1c8d74163b483185e54352e88d693d974abc255262ec976e9dc",
         f"{sf2_dir}/runs/control-t2/session.jsonl.gz": "ef919fd709e2ec9c1c04256ae9e4d6d648cb5c275cf69b66ccecfd72be4621a4",
         f"{sf2_dir}/runs/control-t3/session.jsonl.gz": "4bf37f07d94ab67dfb07e21b7caccaf75a92c1af2714c3bb0194b2ff17bd9e76",
@@ -4116,8 +4116,8 @@ def check_docs(c: Checker) -> None:
         if p.name == "__pycache__" or p.suffix in {".pyc", ".pyo"}
     ]
     c.check(
-        len(sf2_files) == 89 and sf2_bytes == 1123209 and not sf2_strays,
-        "skill-following-2 directory contains 89 files/1,123,209 B with no caches",
+        len(sf2_files) == 89 and sf2_bytes == 1122448 and not sf2_strays,
+        "skill-following-2 directory contains 89 files/1,122,448 B with no caches",
         f"files={len(sf2_files)} bytes={sf2_bytes} strays={sf2_strays[:5]}",
     )
     sf2_results, sf2_error = load_json(ROOT / sf2_dir / "results.json")

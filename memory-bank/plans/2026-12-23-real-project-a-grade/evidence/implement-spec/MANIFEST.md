@@ -2,7 +2,7 @@
 
 Preserved from the temp exercise root `C:/Users/samue/AppData/Local/Temp/implement-spec-exercise-2026-12-23-a` on 2026-12-23 into `D:/Github/skills/memory-bank/plans/2026-12-23-real-project-a-grade/evidence/implement-spec/`.
 
-- **Files:** 37 artifacts below, total **668,641 bytes** (MANIFEST.md itself excluded from that count).
+- **Files:** 37 artifacts below, total **668,375 bytes** (MANIFEST.md itself excluded from that count).
 - **Excluded deliberately:** temp `home/` (contains copied `~/.omp/agent/{config.yml,agent.db*,models.db*}` credentials/config — never copied), `repo/.git` internals, session `blobs/` (binary tool payloads; only `changes.jsonl` change records preserved), `worktrees/` (removed after merges), and `/tmp` stage.
 - **Secret scan:** all 37 staged files scanned before copy for common provider key prefixes, GitHub/AWS/Slack token formats, private-key headers, Bearer tokens, and generic API-key/secret/password/token assignments: **0 hits** (Python regex scan + `rg` cross-check). No auth/credential files copied.
 - **Missing artifacts:** none of the requested categories were missing from temp. Extra honesty notes: (1) no standalone runner script existed during the run; `RUNBOOK.md` is a labelled reconstruction from the driver's executed shell commands and saved prompts; (2) session change `blobs/` referenced by `*.changes.jsonl` were not copied, but diffs are captured in `patches/`; (3) session JSONLs were stored uncompressed (187,740 B and 388,689 B, small enough that gzip was unnecessary); (4) `git/` and `patches/` files were generated from the still-present temp repo at preservation time.
@@ -22,14 +22,14 @@ Preserved from the temp exercise root `C:/Users/samue/AppData/Local/Temp/impleme
 | `sessions/t1/2026-12-23T02-46-05-241Z_01a2a0ca-a6b9-73a9-8dd6-64bc163c4b7d.changes.jsonl` | 3696 | `1510f9cad02d95a720d7b9594a7f3a223a4c491accb0917d456281bf0182419a` | `.../sessions/t1/<same-id>/changes.jsonl` | Raw T1 edit change records (2 changes: test_service.py, service.py) |
 | `sessions/t2/2026-12-23T02-46-58-447Z_01a2a0cb-768f-74ba-a52a-f6bd70641360.jsonl` | 388689 | `790bc7e1f01b03b7fb38280500906db82ca6ece5216676b249d3579918614bd9` | `.../sessions/t2/2026-12-23T02-46-58-447Z_01a2a0cb-768f-74ba-a52a-f6bd70641360.jsonl` | Raw T2 omp session transcript: distinct session id/cwd, same model, prompt, tool calls, final summary |
 | `sessions/t2/2026-12-23T02-46-58-447Z_01a2a0cb-768f-74ba-a52a-f6bd70641360.changes.jsonl` | 7376 | `dad6052550dbca3c821be4cbcacaba3e147e6fe30e700ec54b4c990526bd0604` | `.../sessions/t2/<same-id>/changes.jsonl` | Raw T2 edit change records (6 changes: test_cli.py, cli.py, README.md, SECTIONS.md) |
-| `results/contract-baseline.txt` | 6398 | `6aa0fc6835a61a7d8d1370f74743a38e893cb192023fd3c6e8fbd29cf5583869` | `.../results/contract-baseline.txt` | Red baseline: contract 8/32 checks, 24 fail before feature |
-| `results/t1-unittest.txt` | 145 | `5019ba9e70f5a8e14fad61d662b1fb61504eac994d310fb83db896633f8caf35` | `.../results/t1-unittest.txt` | T1 worktree unittest: 41 tests OK |
-| `results/t1-contract.txt` | 6949 | `16eb8292fc285d95f36a41ade5af76c1c79fa5bebf178765dfb1b8c4ead6cebb` | `.../results/t1-contract.txt` | T1 worktree contract: 23/46 (all service checks pass; CLI pending T2) |
-| `results/t2-unittest.txt` | 148 | `eff64e95c83da97df69bd97639515b03f518d2d0aaa2f51492e717ee275ba6a3` | `.../results/t2-unittest.txt` | T2 worktree unittest: 44 tests OK |
-| `results/t2-contract.txt` | 2270 | `b06c8f8a4a226fca4e5bc9c24d1a8af1c4abe683bed17369952c4d2edc0b9911` | `.../results/t2-contract.txt` | T2 worktree contract: 46/46 checks pass |
-| `results/final-unittest.txt` | 148 | `e17a2be0ceea1e92713518f69f1a19e803420d2718959f77b4a7e2bbdc700095` | `.../results/final-unittest.txt` | Final integration branch unittest: 44 tests OK |
-| `results/final-contract.txt` | 2270 | `b06c8f8a4a226fca4e5bc9c24d1a8af1c4abe683bed17369952c4d2edc0b9911` | `.../results/final-contract.txt` | Final integration branch independent contract: 46/46 checks pass |
-| `results/final-check.txt` | 5149 | `e2f52baa221ab3b26ac6d8297b29963560feae8a2e5c00aa158d8d9bee85ce39` | `.../results/final-check.txt` | `scripts/check.py` on integration: 44 tests OK, unit tests + CLI smoke passed |
+| `results/contract-baseline.txt` | 6355 | `73a1860841dda589ddb0e8b5a8bba0b303577fe7b219d3415a34e731b64aeb6e` | `.../results/contract-baseline.txt` | Red baseline: contract 8/32 checks, 24 fail before feature |
+| `results/t1-unittest.txt` | 140 | `29905c71ea341677a60b762194b34d22f236040a3642846e91d2db77c555e188` | `.../results/t1-unittest.txt` | T1 worktree unittest: 41 tests OK |
+| `results/t1-contract.txt` | 6892 | `9f84639a8390471a006c3fad440dd45579535fec15722810f4124af427b896a9` | `.../results/t1-contract.txt` | T1 worktree contract: 23/46 (all service checks pass; CLI pending T2) |
+| `results/t2-unittest.txt` | 143 | `dfbb7b348ac092e7139b92413569c6622e73c06fbb886daf9d1d62200aeaa1d8` | `.../results/t2-unittest.txt` | T2 worktree unittest: 44 tests OK |
+| `results/t2-contract.txt` | 2222 | `66cabad6c19d7d1da8381c71e4473cc61cb25d50952d412a0636bf3822d16b99` | `.../results/t2-contract.txt` | T2 worktree contract: 46/46 checks pass |
+| `results/final-unittest.txt` | 143 | `8d2c19780b11ff22a74d7b742f6a9630e2e890d2871b53df0b679c9688a5c83f` | `.../results/final-unittest.txt` | Final integration branch unittest: 44 tests OK |
+| `results/final-contract.txt` | 2222 | `66cabad6c19d7d1da8381c71e4473cc61cb25d50952d412a0636bf3822d16b99` | `.../results/final-contract.txt` | Final integration branch independent contract: 46/46 checks pass |
+| `results/final-check.txt` | 5094 | `7701c3084402dc40fd0024f20fb0ce50a9bf7c8d2946fab4292aac7e64265785` | `.../results/final-check.txt` | `scripts/check.py` on integration: 44 tests OK, unit tests + CLI smoke passed |
 | `results/t1-omp.txt` | 682 | `4df25d03f959511117d23afc251159302cde3cfed5de8078b4c5b8c9fb747b24` | `.../results/t1-omp.txt` | T1 omp stdout/stderr and final summary |
 | `results/t2-omp.txt` | 927 | `204733b09308383153a280c68a63fe3bf79a4cd9f8fcf1a59e008e4c5fa0b3e8` | `.../results/t2-omp.txt` | T2 omp stdout/stderr and final summary |
 | `results/t1-commit.txt` | 154 | `554c39197ad334f19387024d0c157f330d2ff348d8ef5fc99c1e0b6a9029583b` | `.../results/t1-commit.txt` | T1 ticket commit output (`7e7405e`) |

@@ -133,7 +133,7 @@ coding lift.
 - `runner.sh` sha256
   `1a26cb952f6bc7de88a2dd4cd0775f8686d4feaba21c1f15ee99d5b8d4de6370`
 - `results.json` sha256
-  `9ef0e8a17bc92494e866806292df2f85dbfc0591beebdb4d132961a0df8ef7bb`
+  `d845920629e18b0e0870fd4fe5026275c90a373b86d09e6fd0bf76625d1d2324`
 - `runs/<arm>-t<n>/` for all 6 runs: `prompt.txt`, `meta.txt`, `start`, `end`,
   `elapsed`, `exit_code`, `session.err`, `session.jsonl.gz` (lossless raw
   `--mode json`), `final.txt`, `tools.ndjson`, `before.sha`, `after.sha`,

@@ -132,7 +132,7 @@ Skipped / adapted (honest):
 
 Preserved from the temp exercise root `C:/Users/samue/AppData/Local/Temp/implement-spec-exercise-2026-12-23-a` into [`evidence/implement-spec/`](implement-spec/) on 2026-12-23 (kit evidence only; no source/kit edits, no commit/push):
 
-- **Manifest:** [`implement-spec/MANIFEST.md`](implement-spec/MANIFEST.md) — per-file bytes, SHA-256, source temp path/derivation, and what each artifact proves. **37 files, 668,641 bytes** (excluding `MANIFEST.md`).
+- **Manifest:** [`implement-spec/MANIFEST.md`](implement-spec/MANIFEST.md) — per-file bytes, SHA-256, source temp path/derivation, and what each artifact proves. **37 files, 668,375 bytes** (excluding `MANIFEST.md`).
 - **Briefs:** `implement-spec/briefs/00-preregistration.md`, `T1-count-service.md`, `T2-cli-count.md` (pre-registration sha256 `a28ae493…`, T1 `496e729b…`, T2 `04e4fc34…`).
 - **Contract + prompts + runbook:** `implement-spec/contract_test.py` (`a9b81a7d…`), `implement-spec/prompts/T1-prompt.txt` (`d340d138…`), `T2-prompt.txt` (`989e8cce…`), `implement-spec/RUNBOOK.md` (`7292e30e…`, labelled reconstruction of executed commands because no runner script existed).
 - **Raw fresh-session evidence:** `implement-spec/sessions/t1/2026-12-23T02-46-05-241Z_01a2a0ca-a6b9-73a9-8dd6-64bc163c4b7d.jsonl` (187,740 B, sha256 `914054e6…`, + `*.changes.jsonl` 3,696 B `1510f9ca…`) and `implement-spec/sessions/t2/2026-12-23T02-46-58-447Z_01a2a0cb-768f-74ba-a52a-f6bd70641360.jsonl` (388,689 B, sha256 `790bc7e1…`, + `*.changes.jsonl` 7,376 B `dad60525…`).

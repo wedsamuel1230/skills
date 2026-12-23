@@ -701,3 +701,51 @@ All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/An
 ### Round-9 verdict
 
 **ready for commit T + final archive + new external rating** — no blockers remain at exact HEAD `fd69f3e28a57ed8936d563f09459c722ea4d1ab6`. All substantive rater-7/round-8 fixes are independently verified: **356/0** verify, docs **109/0**, closure **14/0**, context **14/0**, mechanisms **41/0**, feature **11/11**, static **66/66**, outcome **7 passed, 0 failed, 0 pending**, sync OK, bank **130/0**; 87.0/B at R is consistently recorded with matching verdict-final-2 sha and prior historical ratings; archive docs are generic with external sidecar authoritative and no concrete current-archive claims; README standalone vs payload command row matches temp smoke; manifest actual/citations are `bdb2714f...` with 193/193 rows and 194 files; skill-following A/B inventory (89 files / 1,449,941 B), hashes, 6 runs, 0/3 vs 0/3 null result, subcheck differences and limits are exact with no secrets; docs-trim table sizes match actual files; stale/current rating probes pass; Ledgerly `49c3cc0` is clean with byte-identical pack. Only Low R9-01 (three `14 current` SESSION references vs actual 15) remains as an optional wording cleanup. Before publishing the new external rating, commit T and rebuild the archive/sidecar from T (R9-02; R archive remains the rater-7 inspected historical/rated artifact), and optionally update the SESSION count wording. No paid/live calls, no push, and only this review append changed.
+
+## Final re-review after round-9/10 provenance/implement-spec/skill-following-2 fixes
+
+**Reviewed exact HEAD:** `8657442f3cd92f92f62f062c0c04651ee8b789d0` (commit U, post-T). No paid/live calls, no push, no source/doc/kit edits except this review append; `git status --porcelain --ignored` was clean and no cache directories were present in the worktree.
+
+### Commands and observed results
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` (worktree) | **378 passed, 0 failed** | 0 |
+| `verify.py --check docs` / `closure` / `context` / `mechanisms` (worktree) | **131/0** / **14/0** / **14/0** / **41/0** | 0 |
+| `verify_feature.py 2026-12-22-mega-improvement` | **11/11 PASS** | 0 |
+| `eval_skills.py --static` / `--outcome` | **66/66** / **7 passed, 0 failed, 0 pending** | 0 |
+| `sync-skills.py --check` / `validate_memory_bank.py .` | OK (17 skills, 2 sources, 17 overrides, 0 pending pins); **148/0** | 0 |
+| **`git clone --quiet . <tmp>/clone && python scripts/verify.py --check docs`** | **125 passed, 6 failed** (exit 1) | **1** |
+| **`git archive HEAD \| tar -x -C <tmp> && python scripts/verify.py --check docs`** | **125 passed, 6 failed** (exit 1) | **1** |
+| Ledgerly `D:/Github/skills-e2e-project-2026-12-23` | HEAD `49c3cc0e887b6f1645d3e624f6ae221c31c6cede`; clean; pack parity plan 24/24, docs 3/3, generated skill 1/1; no caches | 0 |
+| Archive/sidecar | `D:/Github/skills-2026-12-23.zip` sha256 `44ae741b8670389fc44b5ed05032f9395948a312d994b4d4eeed707e0e627642` matches sidecar; 4,755,688 B, 588 files, 19 `SKILL.md`; `unzip -t` OK; docs contain no concrete current-archive numbers | 0 |
+| Current rating/rater-8 | raw report `20,059 B` sha256 `5ec4d6aa897a1908354d36c46a4088494f075d08a37344cec43b9ad315ffbdf1`; prompt `6,960 B` / metadata `4,783 B`; **88.5/B at T `00655c0`**; prior ratings historical | 0 |
+| Provenance/hook diff | report `12,611 B` sha `cf6bb94c...`; hook diff `20,403 B` sha `453ec716...`; records 17/17 commits/trees online, 16/17 upstream-identical bodies, intentional local fork documented | 0 |
+| Implement-spec / skill-following-2 (worktree) | implement-spec `38 files/678,864 B`, manifest sha `d4ca3c9c...` (37 rows/668,641 B), report sha `e68cd747...`; SF2 report `8,414 B` sha `566ecb60...`, `89 files/1,123,209 B`, primary **0/3 vs 3/3**, full **0/3 vs 2/3**, 6 exit-0/no-edit runs, caveat/post-hoc sensitivity documented; no secret hits | 0 (worktree only) |
+| Independent temp mutation probes | Clean-copy baseline **125/6**; stale provenance append -> **124/7**; overclaim append -> **123/8**; stale 87.0/B at R current-rating append -> **124/7** | 1 |
+
+### New findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| **R10-01** | **High (blocking)** | `.gitattributes:2,8,12`; `scripts/verify.py:3905,3920,3935,4002-4052,4092,4104,4119`; `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following/results.json`; `evidence/live/skill-following-2/results.json`; `evidence/implement-spec/results/*.txt` | Recorded artifact sizes/SHA-256 values match the **dirty CRLF worktree**, not the committed LF blobs or a fresh checkout/archive. `git ls-files --eol` shows `i/lf w/crlf` for those files; e.g. worktree `skill-following/results.json` is 5,963 B sha `4222189e...` while `git show HEAD:` is 5,730 B sha `d129aaa4...`; SF2 is 8,780 B vs 8,444 B; implement-spec directory is 678,864 B vs 678,598 B in a clone/archive, with 8 manifest rows mismatching. A fresh clone and `git archive HEAD` both fail `verify.py --check docs` **125/6**: skill-following hash + size, implement-spec directory size + manifest rows, SF2 hash + size. The T release zip also contains the LF `skill-following/results.json` entry at 5,730 B, so extracting the archive cannot reproduce the recorded CRLF hashes. `git status` clean masks this because git normalizes EOL on comparison. | Normalize/regenerate the evidence artifacts with LF bytes matching committed blobs (or otherwise make their exact bytes repository-stable), regenerate manifests and all recorded sizes/SHA/documentation, and update `scripts/verify.py` constants. Add a fresh-clone/archive `verify.py --check docs` smoke gate. Rebuild the release archive/sidecar after the fix and re-run from a fresh checkout. |
+| **R10-02** | **Low (finalization condition)** | `evidence/zip-2026-12-23.md`; `D:/Github/skills-2026-12-23.zip.sha256`; `RATING.md` and archive prose | Archive/sidecar remain the rater-8-inspected T artifact (`44ae741b...`, 4,755,688 B, 588 files) while HEAD U is post-T. Current docs are generic and deliberately avoid concrete current-archive numbers; the final archive from the next frozen commit does not exist yet. | After R10-01 is fixed and the final commit V is frozen, rebuild the archive and external sidecar from V, verify 0-diff parity vs V export, and keep T/P/M/K archives historical. |
+
+### Per-finding status against prior review
+
+| Prior finding | Status at HEAD U | Evidence |
+|---|---|---|
+| R8-02 stale `kit-fixes` current gate counts | **Resolved in docs/check code (worktree)** | `kit-fixes` Round-8/9 blocks use pointers/current checks; docs checks 131/0 and stale gate probe present; fresh-clone baseline failure is R10-01, not the stale-count check. |
+| R8-03 loose harness bullet wording | **Resolved (worktree)** | Harness wording is precise (362/370 rendered `- ` bullets, 286/294 parsed entries; total 365/373); docs check/probe present. |
+| R8-04 `verify.py` lexical/regex monolith | **Acknowledged residual** | Still ~4,988 lines/201 KB; checks are heuristic; documented as open gap, no false claim. |
+| R8-05 provenance gap / hook local fork | **Resolved in recorded evidence** | Provenance/hook reports and NOTICE/MANIFEST/README/current docs record 17/17 commits/trees online, 16/17 upstream-identical bodies, intentional `memory-bank-management` local fork; sync check passes. Online re-execution was not performed in this review. |
+| R8-06 eval realism ceiling | **Acknowledged bounded** | Real-menu/GLM evidence and skill-following follow-up 2 are bounded; primary 0/3 vs 3/3, full 0/3 vs 2/3, caveat control-t1/t3 bold-numbered markers and post-hoc ~2/3 sensitivity are documented; no general/task-outcome lift claim. |
+| R8-07 implement-spec artifacts temp-only | **Preserved honestly; fresh-checkout integrity blocked by R10-01** | Worktree artifacts 38/678,864 B and manifest rows verify; report and docs label temp-clone only, not production, skipped tracker/PR/code-review; fresh clone has LF-size mismatch. |
+| R8-08 residual doc verbosity | **Acknowledged residual** | Docs-trim current metrics match worktree bytes/lines; documentation remains dense; no false A claim. |
+| R8-09 Ledgerly pack parity Info | **Verified** | Ledgerly `49c3cc0` clean; plan 24/24, docs 3/3, generated skill 1/1 byte-identical; no caches. |
+| R9-01 stale `14 current` SESSION count | **Resolved** | Actual `SESSION.md` and `SESSION-INDEX.md` have 17 current entries + 11 archived; activeContext/risks/docs-trim state 17; docs-trim table matches actual sizes/lines; validator 148/0. |
+| R9-02 final archive from current committed tree | **Open finalization condition (R10-02)** | Archive/sidecar remain T and are explicitly generic in docs; final V archive pending. |
+
+### Verdict
+
+**blocked** — **R10-01 is a blocking evidence/reproducibility defect**: the claimed deterministic docs/evidence gate passes only in the accidental CRLF worktree, while a fresh clone, `git archive`, and the release archive contain LF blobs and fail **6 docs checks**. The provenance, implement-spec, skill-following-2, rater-8, stale-probe, archive-integrity, and Ledgerly-parity facts were verified on the worktree, and the independent stale/overclaim probes are real (they add failures), but the kit is not yet safe for a fresh independent rating or final archive. After normalizing/regenerating artifacts, updating recorded hashes/sizes and `verify.py`, committing V, and rebuilding the archive/sidecar from V, rerun `verify.py` and `verify.py --check docs` from a fresh clone/archive before the new external rating.
