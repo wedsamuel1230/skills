@@ -133,3 +133,15 @@ held-out cases were tuned.
 - Second configured model (`github-copilot/gpt-4o-mini`) bounded 12-case ×
   2-trial trigger subset: 11/12 cases ≥0.5, 18/24 trials correct (2 parsed wrong, 4 unparseable), one 0/2;
   raw result `live/results-live-copilot-gpt-4o-mini-2026-12-23.md`.
+
+---
+
+# Raw-answer-backed official rerun (2026-12-23)
+
+An auditable rerun with per-trial raw model answers is recorded in
+`evidence/live/raw-live-2026-12-23.md`; raw JSONL is archived at
+`evidence/live/raw-live-2026-12-23.jsonl.gz` and the result table at
+`evals/results-live-2026-12-23-rerun.md`. Summary: exit 0, 68/68 cases >=0.5,
+203/204 trials passed (one `implement-pos-en-train` trial chose `none`, 2/3),
+`implement` avg 0.92, other 16 skills 1.00, no timeouts, no errors,
+0 unparseable choices, full table-vs-raw parity verified.

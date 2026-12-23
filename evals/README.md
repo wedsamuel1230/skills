@@ -7,7 +7,8 @@ The eval suite has three layers: a deterministic static gate, deterministic kit-
 - `cases.json` (schema v2): `routing_cases` cover all 10 pipeline commands; `trigger_cases` cover all 17 bundled skills with English positives, adjacent near-miss negatives, Cantonese/mixed-language prompts, explicit `expect: "trigger" | "not_trigger"` and `split: "train" | "held-out"`.
 - `outcome_cases.json`: deterministic kit-gate cases run in temporary directories with `sys.executable`.
 - `results-2026-12-22.md`: what was actually run on 2026-12-22; live runs were parked/unrun for that earlier revision.
-- `results-live-2026-12-23.md`: recorded live trigger eval for 2026-12-23 (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`, 3 trials/case, 68/68 cases, all 17 skills avg 1.00, single model).
+- `results-live-2026-12-23.md`: recorded live trigger eval for 2026-12-23 (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`, 3 trials/case, 68/68 cases, all 17 skills avg 1.00, single model). Kept as the historical aggregate-only artifact.
+- `results-live-2026-12-23-rerun.md`: raw-answer-backed official rerun (`--raw`); 68/68 cases ≥0.5, **203/204 trials** (`implement-pos-en-train` 2/3, third chose `none`; implement avg 0.92, other 16 skills 1.00; 204 raw JSONL records, 0 parse errors, 0 secrets; no cherry-pick); raw JSONL records are archived under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/` (`raw-live-2026-12-23.jsonl.gz` sha256 `13c355b9...`, report `raw-live-2026-12-23.md`).
 - `results-live-copilot-gpt-4o-mini-2026-12-23.md`: second-model bounded subset (`github-copilot/gpt-4o-mini`, 12 cases × 2 trials = 24 calls; 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2; per-skill 0.50/0.88/0.88; limits recorded).
 - `eval-behaviour.sh`: compatibility wrapper for the old behaviour eval; delegates to `scripts/eval-skills.sh --live` (using `MODEL` or the default model). It exits 3 with a parked message when `omp` is absent and never silently skips.
 
@@ -16,7 +17,7 @@ The eval suite has three layers: a deterministic static gate, deterministic kit-
 ```bash
 python scripts/eval_skills.py --static     # default when no mode is given
 python scripts/eval_skills.py --outcome
-python scripts/eval_skills.py --live --model <model> [--trials 3] [--limit N]
+python scripts/eval_skills.py --live --model <model> [--trials 3] [--limit N] [--raw PATH]
 ./scripts/eval-skills.sh --static          # runtime-probing thin wrapper
 ./evals/eval-behaviour.sh                  # live compatibility wrapper
 ```
@@ -69,7 +70,9 @@ Opt-in only. Requires `omp` on `PATH` and an explicit `--model <model>`. It runs
 
 Any missing/unparseable choice (`?`) or non-zero harness exit is a failed trial for both positive and negative cases. It writes per-case choices, error counts and per-skill average pass rates to `evals/results-live-<YYYY-MM-DD>.md` and exits non-zero if any case's pass rate is below 0.5. This is an opt-in harness check, not part of CI.
 
-The recorded 2026-12-23 run (`results-live-2026-12-23.md`) passed 68/68 cases at 3/3 trials on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); it is one model on a synthetic menu. Round-2 evidence adds a second-model subset (`results-live-copilot-gpt-4o-mini-2026-12-23.md`: 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2), a harness-level omp session observing `skill://grilling` loaded/followed (`evidence/live/harness-2026-12-23.md`), and a task-level A/B (12 runs, 6/6 vs 6/6, **0.0 pp lift** ceiling; `evidence/live/ab-2026-12-23.md`).
+Pass `--raw PATH` to also write one JSONL record per trial for independent audit: case id, skill, expect, split, lang, trial index, model, argv, exit code, raw stdout/stderr, parsed choice, parse/error status and pass/fail. Without `--raw`, results output and behavior are unchanged.
+
+The original recorded 2026-12-23 run (`results-live-2026-12-23.md`) passed 68/68 cases at 3/3 trials on pinned `opencode-go/deepseek-v4.1-flash` (`omp/19.8.9`); it is one model on a synthetic menu and is preserved as the historical aggregate-only artifact. The official raw-answer-backed rerun (`results-live-2026-12-23-rerun.md`, `--raw`) recorded 68/68 cases ≥0.5 and **203/204 trials** — `implement-pos-en-train` 2/3 (third trial chose `none`), implement avg 0.92, other 16 skills 1.00; 204 raw JSONL records, 0 parse errors, 0 secrets; original untouched and no cherry-pick. Round-2 evidence adds a second-model subset (`results-live-copilot-gpt-4o-mini-2026-12-23.md`: 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2), a harness-level omp session observing `skill://grilling` loaded/followed (`evidence/live/harness-2026-12-23.md`; counts corrected to 286/294 parsed `<skills>` entries out of 362/370 total bullet lines), and a task-level A/B (12 runs, 6/6 vs 6/6, **0.0 pp lift** ceiling; `evidence/live/ab-2026-12-23.md`).
 
 ## Train/held-out rule
 

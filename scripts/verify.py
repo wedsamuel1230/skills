@@ -1453,6 +1453,12 @@ MIXED_STALE_CLAIM_RE = re.compile(
     r"(?:it|this|that|which|the\s+(?:eval(?:uation)?|run))\b\s+"
     r"(?:still\s+|yet\s+)?(?:remains?|is|was|were|stays?)\s+"
     r"(?:parked|unrun|not\s+(?:performed|run|executed))\b"
+    r"|"
+    r"(?:[;,]|\band\b|\bbut\b)\s+"
+    r"(?:it|this|that|which|the\s+(?:eval(?:uation)?|run))\b\s+"
+    r"(?:never\s+(?:happened|ran|executed|occurred)"
+    r"|did\s+not\s+(?:happen|run|execute|occur)"
+    r"|didn't\s+(?:happen|run|execute|occur))\b"
     r")",
     re.IGNORECASE,
 )
@@ -1492,7 +1498,9 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0)?)\b",
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0)?)\b"
+    r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
+    r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
 )
 CURRENT_SELF_REFUTING_RE = re.compile(
@@ -1521,6 +1529,19 @@ CURRENT_ALLOWED_SCOPE_RE = re.compile(
     r"\b(?:multi-model|further|future|additional|beyond)\b",
     re.IGNORECASE,
 )
+# Present-tense or contrastive stale claims that must not hide behind a
+# historical/future word elsewhere in the same segment (e.g. "historical ...
+# but task-level A/B is still parked", "remains deferred for future sessions",
+# "parked; multi-model follow-up planned").
+CURRENT_PRESENT_STALE_RE = re.compile(
+    r"(?:task[- ]level(?:\s+outcome)?\s+A/B|\bA/B\b|external\s+(?:fresh(?:-context)?\s+)?(?:re-?)?rating|release\s+(?:zip|archive))"
+    r"[^.;\n]{0,160}\b(?:is|are|remains?|stays?)\s+(?:still|currently)\s+(?:parked|deferred)\b"
+    r"|\b(?:remains?|is|are|stays?)\s+(?:still\s+)?deferred\b[^.;\n]{0,60}\b(?:for\s+)?future(?:\s+sessions?)?\b"
+    r"|\b(?:parked|deferred)\b[^.\n]{0,80}\b(?:multi-model|follow-?up|future\s+sessions?)\b[^.\n]{0,40}\b(?:planned|promised|scheduled|coming)\b"
+    r"|\bbut\b[^.;\n]{0,60}(?:task[- ]level(?:\s+outcome)?\s+A/B|\bA/B\b|external\s+(?:fresh(?:-context)?\s+)?(?:re-?)?rating|release\s+(?:zip|archive))"
+    r"[^.;\n]{0,80}\b(?:is|are|remains?|stays?)\s+(?:still\s+|currently\s+)?(?:parked|deferred)\b",
+    re.IGNORECASE,
+)
 
 
 def stale_current_claim_problems(text: str) -> List[str]:
@@ -1529,6 +1550,9 @@ def stale_current_claim_problems(text: str) -> List[str]:
         segments = re.split(r"(?<=。)|(?<=\.)\s+|</(?:p|li|td|h\d|div)>", line)
         for segment in segments:
             if not segment.strip():
+                continue
+            if CURRENT_PRESENT_STALE_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_HISTORICAL_RE.search(segment):
                 continue
@@ -3589,6 +3613,7 @@ def check_docs(c: Checker) -> None:
         "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-rerating.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/summary.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/e2e/ledgerly-summary.md",
     )
@@ -3623,13 +3648,15 @@ def check_docs(c: Checker) -> None:
         "- [ ] Task-level outcome A/B on Ledgerly copies (parked, owner Wed; live trigger eval recorded 2026-12-23; no lift claim).",
         "The rebuild of the release zip remains pending.",
         "Real Bash 3.2 | No Bash 3.2 runtime; Docker daemon unavailable | Static scan only | PARKED (runtime blocked)",
+        "Docker Linux container remains parked and unavailable; no Docker runtime proof recorded.",
         "The external fresh rating remains deferred.",
     )
     allowed_current_probes = (
         "Historical snapshot: task-level A/B remains parked at this earlier date.",
         "New external fresh-context rating remains deferred.",
         "Round-3 final release zip build from the frozen final commit with sidecar checksum is kit-closure-owned.",
-        "Bash 3.2.57 Linux runtime proof is recorded; macOS/Docker/remote CI parked.",
+        "Bash 3.2.57 and Docker Linux proofs are recorded; macOS and remote CI parked.",
+        "Historical snapshot: Docker daemon was unavailable before Docker Linux proof was recorded.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in current_stale_probes),
@@ -3670,6 +3697,16 @@ def check_docs(c: Checker) -> None:
         "current preserved-artifacts/frozen-archive wording is not flagged",
         f"allowed={[bool(stale_current_claim_problems(probe)) for probe in r3_allowed_probes]}",
     )
+    r4_negative_probes = (
+        "historical note: the eval was recorded, but task-level A/B is still parked.",
+        "The item remains deferred for future sessions.",
+        "parked; multi-model follow-up planned.",
+    )
+    c.check(
+        all(bool(stale_current_claim_problems(probe)) for probe in r4_negative_probes),
+        "stale-claim fixtures flag historical/future-wrapped and planned-follow-up A/B claims",
+        f"probes={[bool(stale_current_claim_problems(probe)) for probe in r4_negative_probes]}",
+    )
     negative_probes = (
         "The live paid 3-trial eval is parked and was not performed.",
         "python scripts/eval_skills.py --live   # opt-in paid 3-trial run; parked by default",
@@ -3678,6 +3715,7 @@ def check_docs(c: Checker) -> None:
         "The live eval was recorded; it remains parked.",
         "The live paid 3-trial eval completed and remains parked.",
         "Historical note: the live eval was recorded; it was not performed.",
+        "The live eval completed; the run never happened.",
     )
     c.check(
         all(bool(live_claim_problems(probe)) for probe in negative_probes),

@@ -371,3 +371,24 @@
 - [DEC] Final review append is committed in this frozen tree; final release archive is built from this frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next step is a new external fresh-context rating. No in-repo checksum file relied on.
 
 **Status:** ✅ Final review append and R3-01..R3-03 wording fixes are in this frozen tree; final release archive built from this frozen commit tree with external sidecar metadata; next step is a new external fresh-context rating; no push or Ledgerly edits.
+
+---
+
+## 2026-12-23 — External final rating 88.0/B, raw-answer-backed rerun, Docker proof and round-4 finalization
+
+**Objective:** Apply the independent external fresh-context final rating (88.0/100 B on frozen `eb5e88c`) and integrate the concurrent official raw-answer-backed live trigger rerun and Docker Linux proof into current docs/evidence without commit/push, Ledgerly edits, or altering raw reports/review append/result artifacts.
+
+**Actions:**
+- Recorded current external fresh-context final rating **88.0/100 (B)** at `eb5e88cd62ab65ee832e70de16daff6645282687` from `evidence/rater/raw-report-2026-12-23-final.md` (sha256 `9d79b7e4...`; prompt/metadata final alongside; criteria 14/14/17/13.5/8.5/9/8.5/3.5; no P0); prior 86.5/B at `4253dd7`, 84.0/B at `f95dfe4` and 85/B at `25a8f63` historical; no Grade A claim.
+- Updated current rating/pointers across README/HANDOVER/RATING/RATING-EVIDENCE/page/plan/tickets/risks/verification/activeContext/bank to 88.0/B; corrected harness counts to 286/294 parsed `<skills>` entries out of 362/370 total rendered bullet lines; extended stale-claim checks/probes (historical/future-wrapped, planned-follow-up, mixed live-completion and Docker-parked contradictions).
+- Integrated official raw-answer-backed rerun: 68/68 cases ≥0.5, **203/204 trials**; `implement-pos-en-train` 2/3 (third chose `none`), implement avg 0.92, other 16 skills 1.00; 204 raw JSONL records, 0 parse errors, 0 secrets; gzip sha256 `13c355b9...`, results sha256 `5acce073...`; original 204/204 aggregate-only artifact preserved untouched and no cherry-pick.
+- Integrated Docker Linux proof (`evidence/docker-2026-12-23.md`: Docker Desktop 28.4.0, Debian 13, bash 5.2.37, Python 3.11.14; bash -n 6/6, installer 53/0, verification 50/0, static 66/66, feature help; container full verify's 2 failures were the then-missing rerun file, now present).
+- Documented 88-rater archive (`7b681d...`, 3,251,954 bytes, 459 entries/files, 19 `SKILL.md`, 0 parity vs `eb5e88c` export) historical/superseded; final release archive rebuilt from this frozen final commit after round-4 fixes with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`. Raw reports/review append untouched; no commit/push/Ledgerly edits.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **322 passed, 0 failed** (exit 0); `verify.py --check docs` -> **76 passed, 0 failed**; `verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS**; `eval_skills.py --static` -> **66/66**; `--outcome` -> **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> **100 passed, 0 failed**; `python -m py_compile scripts/verify.py scripts/eval_skills.py` -> OK; `bash -n` wrappers -> OK; caches removed.
+
+**Decisions:**
+- [DEC] Current recorded rating is external **88.0/100 (B)** at `eb5e88c`; prior 86.5/B (`4253dd7`), 84.0/B (`f95dfe4`) and 85/B (`25a8f63`) historical; no Grade A/new score claim until a fresh-context rating of the corrected final tree.
+- [DEC] Both live runs reported honestly: original 204/204 aggregate-only preserved historical; official raw-answer-backed rerun 203/204 with implement 2/3 and 204 raw JSONL records; no cherry-pick. Docker Linux proved; macOS, remote CI, live Codex/AntiGravity and human manual checks remain parked.
+
+**Status:** ✅ Round-4 finalization applied in this tree (uncommitted); final archive rebuild/sidecar architecture documented; next step new external fresh-context rating of corrected final tree; no commit, no push.

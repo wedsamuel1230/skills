@@ -837,7 +837,9 @@ def parse_choice(output: str, names: list[str]) -> str | None:
     return candidates[0][2]
 
 
-def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
+def live_checks(
+    root: Path, model: str, trials: int, limit: int | None, raw_path: str | None = None
+) -> int:
     if trials < 1:
         print("FAIL  --trials must be at least 1")
         return 1
@@ -864,6 +866,11 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
         cases = cases[:limit]
 
     menu = "\n".join(f"- {name}: {overrides.get(name, '')}" for name in names)
+    raw_handle = None
+    if raw_path:
+        raw_file = Path(raw_path)
+        raw_file.parent.mkdir(parents=True, exist_ok=True)
+        raw_handle = raw_file.open("w", encoding="utf-8", newline="\n")
     results: list[dict] = []
     for case in cases:
         success = 0
@@ -876,27 +883,32 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
             f"Request: {case['prompt']}"
         )
         expected_trigger = case["expect"] == "trigger"
-        for _ in range(trials):
+        argv = [omp, "--model", model, "-p", prompt]
+        for trial_index in range(1, trials + 1):
             choice = None
             returncode = 0
+            stdout_text = ""
+            stderr_text = ""
+            trial_errors: list[str] = []
             try:
                 proc = subprocess.run(
-                    [omp, "--model", model, "-p", prompt],
+                    argv,
                     capture_output=True,
                     text=True,
                     timeout=120,
                 )
                 returncode = proc.returncode
-                choice = parse_choice(
-                    (proc.stdout or "") + "\n" + (proc.stderr or ""), names
-                )
+                stdout_text = proc.stdout or ""
+                stderr_text = proc.stderr or ""
+                choice = parse_choice(stdout_text + "\n" + stderr_text, names)
                 if returncode != 0:
-                    errors.append(f"exit {returncode}")
+                    trial_errors.append(f"exit {returncode}")
                 if choice is None:
-                    errors.append("unparseable/missing choice")
+                    trial_errors.append("unparseable/missing choice")
             except Exception as exc:  # noqa: BLE001
                 returncode = -1
-                errors.append(str(exc))
+                trial_errors.append(str(exc))
+            errors.extend(trial_errors)
             choices.append(choice or "?")
             if returncode != 0 or choice is None:
                 ok = False
@@ -906,6 +918,26 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
                 ok = choice != case["skill"]
             if ok:
                 success += 1
+            if raw_handle is not None:
+                raw_record = {
+                    "case": case["id"],
+                    "skill": case["skill"],
+                    "expect": case["expect"],
+                    "split": case["split"],
+                    "lang": case["language"],
+                    "trial": trial_index,
+                    "model": model,
+                    "argv": argv,
+                    "exit_code": returncode,
+                    "stdout": stdout_text,
+                    "stderr": stderr_text,
+                    "choice": choice or "?",
+                    "parse_ok": choice is not None,
+                    "error": "; ".join(trial_errors) if trial_errors else None,
+                    "passed": ok,
+                }
+                raw_handle.write(json.dumps(raw_record, ensure_ascii=False) + "\n")
+                raw_handle.flush()
         rate = success / trials
         results.append({
             "case": case,
@@ -914,6 +946,8 @@ def live_checks(root: Path, model: str, trials: int, limit: int | None) -> int:
             "choices": choices,
             "errors": errors,
         })
+    if raw_handle is not None:
+        raw_handle.close()
 
     by_skill: dict[str, list[float]] = {}
     for result in results:
@@ -976,6 +1010,10 @@ def main() -> int:
     parser.add_argument("--model", help="model identifier for --live")
     parser.add_argument("--trials", type=int, default=3, help="trials per case for --live (default 3)")
     parser.add_argument("--limit", type=int, default=None, help="limit trigger cases for --live")
+    parser.add_argument(
+        "--raw",
+        help="for --live, write one JSONL record per trial (raw stdout/stderr, choice, pass) to PATH",
+    )
     args = parser.parse_args()
 
     selected = sum(bool(flag) for flag in (args.static, args.outcome, args.live))
@@ -990,7 +1028,7 @@ def main() -> int:
         return outcome_checks(ROOT)
     if not args.model:
         parser.error("--live requires --model <model>")
-    return live_checks(ROOT, args.model, args.trials, args.limit)
+    return live_checks(ROOT, args.model, args.trials, args.limit, args.raw)
 
 
 if __name__ == "__main__":
