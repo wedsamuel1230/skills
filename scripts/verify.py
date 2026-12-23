@@ -568,7 +568,7 @@ def stale_provenance_problems(text: str) -> List[str]:
 def stale_session_index_pointer_problems(text: str) -> List[str]:
     hits: List[str] = []
     for line in text.splitlines():
-        if "Latest rater verdict" in line and not ("87.5/B" in line and "final-verdict-5" in line):
+        if "Latest rater verdict" in line and not ("83.0/B" in line and "final-verdict-6" in line):
             hits.append(line.strip()[:160])
     return hits
 
@@ -645,6 +645,54 @@ def stale_archive_claim_problems(text: str) -> List[str]:
             if ARCHIVE_CONCRETE_RE.search(segment):
                 hits.append(f"{line_no}: {segment.strip()[:140]}")
     return hits
+
+
+def docs_trim_metric_problems(text: str) -> List[str]:
+    problems: List[str] = []
+    row_re = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*([\d,]+)\s*/\s*([\d,]+)")
+    found = 0
+    for line in text.splitlines():
+        match = row_re.match(line.strip())
+        if not match:
+            continue
+        found += 1
+        rel, size_text, lines_text = match.groups()
+        declared_size = int(size_text.replace(",", ""))
+        declared_lines = int(lines_text.replace(",", ""))
+        path = ROOT / rel
+        if not path.is_file():
+            problems.append(f"{rel}: missing")
+            continue
+        actual_size = path.stat().st_size
+        actual_lines = len(path.read_text(encoding="utf-8", errors="replace").splitlines())
+        if declared_size != actual_size or declared_lines != actual_lines:
+            problems.append(
+                f"{rel}: declared {declared_size}/{declared_lines}, actual {actual_size}/{actual_lines}"
+            )
+    if not found:
+        problems.append("no metric rows found")
+    return problems
+
+
+def tech_context_problems(text: str) -> List[str]:
+    low = text.lower()
+    problems: List[str] = []
+    for phrase in ("no task-level a/b", "all 17 skills avg 1.00"):
+        if phrase in low:
+            problems.append(f"stale claim: {phrase}")
+    for token in (
+        "results-live-2026-12-23.note.md",
+        "203/204",
+        "96/96",
+        "0.0 pp",
+        "skill-following",
+        "caveat",
+        "33",
+        "not production",
+    ):
+        if token not in low:
+            problems.append(f"missing: {token}")
+    return problems
 
 
 def readme_project_row_problems(text: str) -> List[str]:
@@ -2056,7 +2104,7 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)\b"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0|\.5)?|88(?:\.0|\.5)?)(?!\.\d)\b"
     r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
@@ -2065,22 +2113,22 @@ EXPLICIT_STALE_CURRENT_RE = re.compile(
     r"(?:Current\s+(?:recorded\s+)?(?:external\s+)?(?:fresh-context\s+)?"
     r"(?:rating|verdict|headline|criteria)(?:\s+(?:is|remains))?\s*[：:]?\s*(?:\*\*)?"
     r"|本輪\s*current\s+external\s+fresh-context\s+verdict\s*為\s*)"
-    r"(?:\*\*)?\s*(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
+    r"(?:\*\*)?\s*(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0|\.5)?|88(?:\.0|\.5)?)(?!\.\d)",
     re.IGNORECASE,
 )
 STALE_CURRENT_RATING_RE = re.compile(
     r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
-    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
-    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0|\.5)?|88(?:\.0|\.5)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0|\.5)?|88(?:\.0|\.5)?)(?!\.\d)"
     r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
-    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0|\.5)?|88(?:\.0|\.5)?)(?!\.\d)",
     re.IGNORECASE,
 )
-# Current score 87.5 is valid only at Z; old W 86.0 and earlier current claims remain stale.
+# Current score 83.0 is valid only at AB; old 87.5/Z, 86.0/W and earlier current claims remain stale.
 STALE_CURRENT_87_RE = re.compile(
     r"(?:\bcurrent\b[^.;\n]{0,220}\b(?:rating|headline|criteria|verdict)\b"
     r"|本輪[^.;\n]{0,100}|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:])"
-    r"[^.;\n]{0,260}(?<![\d.])87(?:\.0)?(?!\.\d)[^.;\n]{0,140}\b(?:M|P|R|45fe1bc|aa19cf3|cd6f05b)\b",
+    r"[^.;\n]{0,300}(?<![\d.])87(?:\.0|\.5)?(?!\.\d)[^.;\n]{0,140}\b(?:M|P|R|Z|45fe1bc|aa19cf3|cd6f05b|7e3bfa3)\b",
     re.IGNORECASE,
 )
 CURRENT_SELF_REFUTING_RE = re.compile(
@@ -4021,6 +4069,25 @@ def check_docs(c: Checker) -> None:
         "memory-bank/techContext.md aligns with the portable installer and verification",
     )
     c.check(
+        not tech_context_problems(tech),
+        "memory-bank/techContext.md records current-format real-menu/task-A/B/skill-following limits without superseded claims",
+        f"problems={tech_context_problems(tech)}",
+    )
+    tech_neg = (
+        "The bounded 2026-12-23 run is recorded in evals/results-live-2026-12-23.md "
+        "(one pinned model, 68/68 cases, 3/3 trials, all 17 skills avg 1.00; no task-level A/B)."
+    )
+    tech_ok = (
+        "Original results-live-2026-12-23.md is historical aggregate-only (results-live-2026-12-23.NOTE.md); "
+        "raw rerun 203/204; real-menu 8 skills 96/96; task A/B 0.0 pp; skill-following #1 null; "
+        "#2 caveat 33 pp; implement-spec temp-only not production."
+    )
+    c.check(
+        bool(tech_context_problems(tech_neg)) and not tech_context_problems(tech_ok),
+        "techContext probe flags superseded 17-skill/no-A/B claims and allows current bounded evidence",
+        f"neg={tech_context_problems(tech_neg)} ok={tech_context_problems(tech_ok)}",
+    )
+    c.check(
         "verify.py" in read_file(ROOT / "memory-bank" / "systemPatterns.md")
         and "RULES.md" in read_file(ROOT / "memory-bank" / "systemPatterns.md"),
         "memory-bank/systemPatterns.md aligns with RULES and portable verification",
@@ -4367,7 +4434,7 @@ def check_docs(c: Checker) -> None:
     missing_rater10 = [rel for rel in (rater10_raw, rater10_prompt, rater10_metadata) if not (ROOT / rel).is_file()]
     c.check(
         not missing_rater10,
-        "rater-10 raw report, prompt and metadata exist",
+        "historical rater-10 raw report, prompt and metadata exist",
         f"missing={missing_rater10}",
     )
     rater10_hash_ok = (
@@ -4378,10 +4445,30 @@ def check_docs(c: Checker) -> None:
     )
     c.check(
         rater10_hash_ok,
-        "rater-10 raw report is 33,258 B with sha256 matching recorded 43875817...",
+        "historical rater-10 raw report is 33,258 B with sha256 matching recorded 43875817...",
         f"ok={rater10_hash_ok}",
     )
-    rater10_docs = (
+    rater11_raw = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-6.md"
+    rater11_prompt = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-final-verdict-6.md"
+    rater11_metadata = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final-verdict-6.md"
+    missing_rater11 = [rel for rel in (rater11_raw, rater11_prompt, rater11_metadata) if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_rater11,
+        "rater-11 raw report, prompt and metadata exist",
+        f"missing={missing_rater11}",
+    )
+    rater11_hash_ok = (
+        (ROOT / rater11_raw).is_file()
+        and (ROOT / rater11_raw).stat().st_size == 24419
+        and hashlib.sha256((ROOT / rater11_raw).read_bytes()).hexdigest()
+        == "209049c55c9dc9eff2d18daa665f8f236b3666e48c73eae7115b51328b354453"
+    )
+    c.check(
+        rater11_hash_ok,
+        "rater-11 raw report is 24,419 B with sha256 matching recorded 209049c5...",
+        f"ok={rater11_hash_ok}",
+    )
+    rater11_docs = (
         "README.md",
         "HANDOVER.md",
         "RATING.md",
@@ -4394,17 +4481,38 @@ def check_docs(c: Checker) -> None:
         "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
     )
-    rater10_doc_problems = [
+    rater11_doc_problems = [
         rel
-        for rel in rater10_docs
+        for rel in rater11_docs
+        if "83.0" not in read_file(ROOT / rel)
+        or "ca02cf9" not in read_file(ROOT / rel)
+        or "209049c5" not in read_file(ROOT / rel)
+    ]
+    c.check(
+        not rater11_doc_problems,
+        "current docs record 83.0/B at AB ca02cf9 and rater-11 raw report sha prefix 209049c5",
+        f"missing={rater11_doc_problems}",
+    )
+    historical_rater10_docs = (
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "docs/rating-history.md",
+        "docs/evidence-history.md",
+        "evals/README.md",
+        "memory-bank/SESSION-INDEX.md",
+        "pages/skills-pipeline.html",
+    )
+    historical_rater10_problems = [
+        rel
+        for rel in historical_rater10_docs
         if "87.5" not in read_file(ROOT / rel)
         or "7e3bfa" not in read_file(ROOT / rel)
         or "43875817" not in read_file(ROOT / rel)
     ]
     c.check(
-        not rater10_doc_problems,
-        "current docs record 87.5/B at Z 7e3bfa3 and rater-10 raw report sha prefix 43875817",
-        f"missing={rater10_doc_problems}",
+        not historical_rater10_problems,
+        "current docs retain historical 87.5/B at Z 7e3bfa3 with rater-10 raw report sha prefix 43875817",
+        f"missing={historical_rater10_problems}",
     )
     historical_rater9_docs = (
         "RATING.md",
@@ -4426,6 +4534,22 @@ def check_docs(c: Checker) -> None:
         not historical_rater9_problems,
         "current docs retain historical 86.0/B at W 8b0644e4 with rater-9 raw report sha prefix d1f5da11",
         f"missing={historical_rater9_problems}",
+    )
+    docs_trim_path = PLANS / "2026-12-23-real-project-a-grade" / "evidence" / "docs-trim-2026-12-23.md"
+    docs_trim_text = read_file(docs_trim_path)
+    docs_trim_problems = docs_trim_metric_problems(docs_trim_text)
+    c.check(
+        docs_trim_path.is_file() and not docs_trim_problems,
+        "docs-trim metric rows match current file byte/line sizes",
+        f"problems={docs_trim_problems[:10]}",
+    )
+    docs_trim_neg = "| `README.md` | 1 / 1 |"
+    docs_trim_ok = f"| `README.md` | {read_file(ROOT / 'README.md') and (ROOT / 'README.md').stat().st_size:,} / {len(read_file(ROOT / 'README.md').splitlines()):,} |"
+    c.check(
+        bool(docs_trim_metric_problems(docs_trim_neg))
+        and not docs_trim_metric_problems(docs_trim_ok),
+        "docs-trim metric probe flags stale row and allows an actual measured row",
+        f"neg={docs_trim_metric_problems(docs_trim_neg)} ok={docs_trim_metric_problems(docs_trim_ok)}",
     )
     result_live_file = ROOT / "evals" / "results-live-2026-12-23.md"
     result_live_note = ROOT / "evals" / "results-live-2026-12-23.NOTE.md"
@@ -4773,19 +4897,19 @@ def check_docs(c: Checker) -> None:
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "21 current" in session_index
+        and "22 current" in session_index
         and "11 older" in session_index
-        and ("87.5/B" in session_index or "87.5/100" in session_index)
-        and "final-verdict-5" in session_index
+        and ("83.0/B" in session_index or "83.0/100" in session_index)
+        and "final-verdict-6" in session_index
         and not stale_session_index_pointer_problems(session_index),
         "SESSION-INDEX.md indexes current and archived entries and links both files",
     )
-    index_pointer_neg = "Latest rater verdict (86.0/B at W `8b0644e`): rater-9 `raw-report-2026-12-23-final-verdict-4.md`."
-    index_pointer_ok = "Latest rater verdict (87.5/B at Z `7e3bfa3`): rater-10 `raw-report-2026-12-23-final-verdict-5.md`."
+    index_pointer_neg = "Latest rater verdict (87.5/B at Z `7e3bfa3`): rater-10 `raw-report-2026-12-23-final-verdict-5.md`."
+    index_pointer_ok = "Latest rater verdict (83.0/B at AB `ca02cf9`): rater-11 `raw-report-2026-12-23-final-verdict-6.md`."
     c.check(
         bool(stale_session_index_pointer_problems(index_pointer_neg))
         and not stale_session_index_pointer_problems(index_pointer_ok),
-        "SESSION-INDEX latest-rater pointer must stay on rater-10 87.5/B at Z, not older verdicts",
+        "SESSION-INDEX latest-rater pointer must stay on rater-11 83.0/B at AB, not older verdicts",
         f"neg={stale_session_index_pointer_problems(index_pointer_neg)} ok={stale_session_index_pointer_problems(index_pointer_ok)}",
     )
 
@@ -4966,6 +5090,7 @@ def check_docs(c: Checker) -> None:
         "Final release archive is built from this final frozen commit tree; exact SHA-256/size/entries/integrity/parity are in external sidecar D:/Github/skills-2026-12-23.zip.sha256.",
         "Earlier archives are historical/superseded in docs/rating-history.md.",
         "Exact final archive metadata is recorded in external sidecar D:/Github/skills-2026-12-23.zip.sha256; old archive numbers are historical only.",
+        "Final release archive is built from final frozen commit tree AB ca02cf9209097beda0d08ddb42d4dd7b6764f48a; Z and earlier archive metadata are historical; exact metadata lives in external sidecar D:/Github/skills-2026-12-23.zip.sha256.",
     )
     c.check(
         all(stale_archive_claim_problems(probe) for probe in archive_negative_probes),
@@ -5340,19 +5465,21 @@ def check_docs(c: Checker) -> None:
         "Current recorded rating is 88.5/B at T `00655c0`.",
         "Current external fresh-context verdict：86.0／100（B）at frozen commit W `8b0644e`.",
         "Current recorded rating is 86.0/B at W `8b0644e`.",
+        "Current external fresh-context verdict：87.5／100（B）at frozen commit Z `7e3bfa3`.",
+        "Current recorded rating is 87.5/B at Z `7e3bfa3`.",
     )
     r5_allowed_probes = (
         "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
         "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
-        "Current external fresh-context verdict：87.5／100（B）at frozen commit Z `7e3bfa3`.",
+        "Current external fresh-context verdict：83.0／100（B）at frozen commit AB `ca02cf9`.",
         "Historical record: 88.5/B at T `00655c0`, 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
-        "Prior external 87.0/B at `45fe1bc` is historical; historical 86.0/B at W `8b0644e`.",
-        "Current recorded rating is 87.5/B at Z `7e3bfa3`.",
+        "Prior external 87.5/B at Z `7e3bfa3`, 87.0/B at `45fe1bc` and 86.0/B at W `8b0644e` are historical.",
+        "Current recorded rating is 83.0/B at AB `ca02cf9`.",
         "Recorded 87.0/B at R `cd6f05b` is historical.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),
-        "stale-rating fixtures flag old 84/85/85.5/86/86.5/88/88.5 and old K/M/P/R/T/W current claims",
+        "stale-rating fixtures flag old 84/85/85.5/86/86.5/87.5/88/88.5 and old K/M/P/R/T/W/Z current claims",
         f"probes={[bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes]}",
     )
     c.check(
@@ -5397,6 +5524,21 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
     evidence = CURRENT_FEATURE / "evidence"
     live = evidence / "live"
     gates = REAL_PROJECT_GATES if gate is None else (gate,)
+
+    convergence_path = CURRENT_FEATURE / "convergence.md"
+    convergence = read_file(convergence_path)
+    c.check(
+        nonblank(convergence_path)
+        and bool(
+            re.search(
+                r"(?m)^\s*\*{0,2}Status\*{0,2}\s*:\s*\*{0,2}\s*converged\b",
+                convergence,
+                re.IGNORECASE,
+            )
+        ),
+        "R13 current plan convergence.md exists and records Status: converged",
+        f"exists={convergence_path.is_file()}",
+    )
 
     if "ledgerly" in gates:
         summary = evidence / "e2e" / "ledgerly-summary.md"
@@ -5598,6 +5740,7 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
 
     if "review_ratings" in gates:
         review_chain = evidence / "kit-review-fresh.md"
+        rater11 = evidence / "rater" / "raw-report-2026-12-23-final-verdict-6.md"
         rater10 = evidence / "rater" / "raw-report-2026-12-23-final-verdict-5.md"
         rater9 = evidence / "rater" / "raw-report-2026-12-23-final-verdict-4.md"
         review_text = read_file(review_chain)
@@ -5609,7 +5752,11 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
             "R13 review chain preserves two-axis review, findings and verdict appends",
         )
         rater_ok = (
-            rater10.is_file()
+            rater11.is_file()
+            and rater11.stat().st_size == 24419
+            and hashlib.sha256(rater11.read_bytes()).hexdigest()
+            == "209049c55c9dc9eff2d18daa665f8f236b3666e48c73eae7115b51328b354453"
+            and rater10.is_file()
             and rater10.stat().st_size == 33258
             and hashlib.sha256(rater10.read_bytes()).hexdigest()
             == "43875817cccc2665d85c117ea50c9d603a1fbd23b67af62fb5e75f0900da81ba"
@@ -5619,6 +5766,8 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
             == "d1f5da11efdcaa0b399a791ed811f98d191172bbf3e593161b4c360c1f971d2d"
         )
         rater_meta = (
+            evidence / "rater" / "prompt-2026-12-23-final-verdict-6.md",
+            evidence / "rater" / "metadata-2026-12-23-final-verdict-6.md",
             evidence / "rater" / "prompt-2026-12-23-final-verdict-5.md",
             evidence / "rater" / "metadata-2026-12-23-final-verdict-5.md",
             evidence / "rater" / "prompt-2026-12-23-final-verdict-4.md",
@@ -5626,26 +5775,38 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
         )
         c.check(
             rater_ok and all(nonblank(path) for path in rater_meta),
-            "R13/R16 rater-10 and historical rater-9 raw/prompt/metadata artifacts match recorded sizes and SHA-256",
+            "R13/R16 rater-11 and historical rater-10/rater-9 raw/prompt/metadata artifacts match recorded sizes and SHA-256",
         )
         rating_text = read_file(ROOT / "RATING.md")
         rating_low = rating_text.lower()
         c.check(
             all(
                 token in rating_text
-                for token in ("87.5", "7e3bfa", "43875817", "86.0", "8b0644e4", "d1f5da11")
+                for token in (
+                    "83.0",
+                    "ca02cf9",
+                    "209049c5",
+                    "87.5",
+                    "7e3bfa",
+                    "43875817",
+                    "86.0",
+                    "8b0644e4",
+                    "d1f5da11",
+                )
             )
             and "no grade a claim" in rating_low,
-            "R16 RATING records current 87.5/B at Z, historical 86.0/B at W and no Grade A claim",
+            "R16 RATING records current 83.0/B at AB, historical 87.5/B at Z and 86.0/B at W, and no Grade A claim",
         )
         plan_text = read_file(CURRENT_FEATURE / "plan.md")
         verification_text = read_file(CURRENT_FEATURE / "verification.md")
         c.check(
-            "87.5" in plan_text
+            "83.0" in plan_text
+            and "ca02cf9" in plan_text
+            and "87.5" in plan_text
             and "7e3bfa" in plan_text
             and "no grade a claim" in (plan_text + verification_text).lower()
             and "next external" in (plan_text + verification_text).lower(),
-            "R13/R16 plan/verification state current 87.5/B at Z and next-rating boundary without claiming A",
+            "R13/R16 plan/verification state current 83.0/B at AB, historical 87.5/B at Z and next-rating boundary without claiming A",
         )
 
     if "archive" in gates:
@@ -5655,13 +5816,13 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
             (
                 "D:/Github/skills-2026-12-23.zip.sha256",
                 "external sidecar",
-                "7e3bfa3824eed326d0a90701a65810a46822e161",
+                "ca02cf9209097beda0d08ddb42d4dd7b6764f48a",
                 "old archive numbers are historical only",
             ),
         )
         c.check(
             nonblank(zip_evidence) and ok_zip,
-            "R15 archive evidence records external sidecar, Z source and historical-only old archive numbers",
+            "R15 archive evidence records external sidecar, AB source and historical-only old archive numbers",
             detail_zip,
         )
         archive_docs = (
@@ -5732,25 +5893,17 @@ def check_closure(c: Checker) -> None:
             "convergence.md records Status: converged",
         )
     else:
-        closure_artifacts = (
-            "plan.md",
-            "tickets.md",
-            "risks.md",
-        )
-        missing_artifacts = [
-            name for name in closure_artifacts if not nonblank(CURRENT_FEATURE / name)
-        ]
         c.check(
-            not missing_artifacts,
-            "current plan has closure artifacts plan/tickets/risks without convergence.md",
-            f"missing={missing_artifacts}",
+            False,
+            "current plan convergence.md exists and records Status: converged",
+            "missing convergence.md",
         )
-        plan_text = read_file(CURRENT_FEATURE / "plan.md")
-        c.check(
-            f"**Feature:** {CURRENT_FEATURE.name}" in plan_text
-            and f"**Date:** {feature_date}" in plan_text,
-            "current plan plan.md records feature and date",
-        )
+    plan_text = read_file(CURRENT_FEATURE / "plan.md")
+    c.check(
+        f"**Feature:** {CURRENT_FEATURE.name}" in plan_text
+        and f"**Date:** {feature_date}" in plan_text,
+        "current plan plan.md records feature and date",
+    )
 
     verification_path = CURRENT_FEATURE / "verification.md"
     verification = read_file(verification_path)

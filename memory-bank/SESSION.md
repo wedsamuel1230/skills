@@ -439,3 +439,22 @@
 - [DEC] Current plan `features.json` gates execute only real category/evidence/eval checks; feature-gate category runs never call `verify_feature.py` again, avoiding recursion.
 - [DEC] Historical mega plan gates remain intact and passing; only `CURRENT_FEATURE` and research/closure path handling changed.
 - [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push; current rating remains 87.5/B at Z (no new rating claim).
+---
+
+## 2026-12-23 — Rater-11 83.0/B at AB, convergence gate and stale-doc fixes
+
+**Objective:** Record external rater-11 verdict **83.0/100 (B)** at frozen AB `ca02cf9209097beda0d08ddb42d4dd7b6764f48a` (raw report 24,419 B sha256 `209049c5...`; criteria W12.5/I14.5/V17.5/S13.5/C7.0/Cont8.5/Docs7.0/Eval2.5; confidence 0.80; no P0); preserve raw unedited; create prompt/metadata final-verdict-6 from `history://external-rater-11`; keep historical 87.5/B at Z, 86.0/B at W and earlier; add short GLM-5.4 external review 78/C line in RATING-EVIDENCE/docs-rating-history (raw outside repo, not committed); fix rater-11 F1–F4/F6/F7 docs/closure items; kit only; no Ledgerly/commit/push.
+
+**Actions:**
+- Created `evidence/rater/prompt-2026-12-23-final-verdict-6.md` and `metadata-2026-12-23-final-verdict-6.md`; raw `raw-report-2026-12-23-final-verdict-6.md` preserved unedited (24,419 B sha256 `209049c55c9dc9eff2d18daa665f8f236b3666e48c73eae7115b51328b354453`).
+- Added `memory-bank/plans/2026-12-23-real-project-a-grade/convergence.md` (Status: converged; honest limits/no Grade A); made `verify.py` closure and real-project require convergence.md; plan/verification reference it.
+- Corrected archive evidence: `evidence/zip-2026-12-23.md` now records AB as current source, Z/W historical; archive gate requires AB and historical Z/W metadata stays historical; current docs generic sidecar.
+- Refreshed stale current docs: rewrote `memory-bank/techContext.md` (historical aggregate note, raw rerun 203/204, real-menu 8-skill 32-case 96/96/95/96/69/96, task A/B 0.0 pp, skill-following #1 null/#2 caveat 33 pp, implement-spec temp-only not production); updated `evidence/e2e/ledgerly-summary.md` historical rating note; refreshed current rating 83.0/B at AB across README/README.payload/HANDOVER/RATING/RATING-EVIDENCE/docs histories/evals README/page/activeContext/projectbrief/master-plan/plan/tickets/risks/verification/zip; refreshed docs-trim metrics later.
+- `scripts/verify.py`: rater-11 artifact/hash + current AB/83/209049c5 docs checks; retained historical rater-10 Z/87.5/43875817 and rater-9 W/86/8b0644e4/d1f5da11 checks; stale-current regex allows 83/AB and flags old 87.5/Z, 86/W; SESSION-INDEX expects 22 current/11 archived + rater-11 pointer; techContext and docs-trim metric checks/probes; archive gate AB; closure/real-project require convergence.md.
+- Raw reports, review appends, historical results-live file, JSONL/artifacts and Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **439 passed, 0 failed** (exit 0; F1–F11 PASS); `--check docs` 153/0; `--check closure` 15/0; `--check context` 14/0; `--check mechanisms` 41/0; `--check installer` 68/0; `--check verification` 50/0; `--check real-project` 24/0; `verify_feature.py 2026-12-23-real-project-a-grade` 11/11 PASS; mega 11/11 PASS; `eval_skills.py --static` 66/66; `--outcome` 7/0/0; `sync-skills.py --check` OK; `validate_memory_bank.py .` 160/0; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating is **83.0/B at AB `ca02cf92...`** (rater-11); historical 87.5/B at Z, 86.0/B at W and earlier historical; no A/S claim; next external rating follows final frozen commit.
+- [DEC] Current plan convergence is required (`convergence.md` Status: converged); archive evidence current source AB; raw reports/review/Ledgerly untouched; no commit/push.

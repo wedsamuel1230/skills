@@ -24,6 +24,7 @@ Optional context. Read when installing or changing tooling.
 
 - Copy-only distribution: copy files, never `npx`, `skills.sh` or skill-provided scripts.
 - Flags: `--target`, `--dest`, `--commands`, `--payload`, `--dry-run`, `--force`, `--home`.
+- Explicit `--dest`/`--commands`/`--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`/`USERPROFILE`/`Path.home`) are refused before writing; legitimate subdirectories under home are allowed. `--home` roots are refused before writing.
 - Skill bodies are upstream snapshots; local frontmatter descriptions live in `overrides/descriptions.json` and are applied deterministically by sync.
 - Per-skill `LICENSE` files are preserved; `sources.json` pins commit SHAs and `sources.lock.json` records tree/body hashes.
 
@@ -38,11 +39,12 @@ Optional context. Read when installing or changing tooling.
 
 ```bash
 python scripts/verify.py
-python scripts/verify.py --check docs   # categories: installer|verification|ci|supply-chain|bundle|context|mechanisms|docs|closure
+python scripts/verify.py --check docs   # categories: installer|verification|ci|supply-chain|bundle|context|mechanisms|docs|closure|real-project
+python scripts/verify_feature.py 2026-12-23-real-project-a-grade
 python scripts/verify_feature.py 2026-12-22-mega-improvement
 python scripts/validate_memory_bank.py
 python scripts/eval_skills.py --static
 python scripts/eval_skills.py --outcome
 ```
 
-The live eval runner (`python scripts/eval_skills.py --live`) is opt-in and paid with an explicit model; the bounded 2026-12-23 run is recorded in `evals/results-live-2026-12-23.md` (one pinned model, 68/68 cases, 3/3 trials, all 17 skills avg 1.00; no task-level A/B). Further paid evaluations need approval and a pinned model. On Windows run the same `python` commands; the `.sh` wrappers are optional.
+The live eval runner (`python scripts/eval_skills.py --live`) is opt-in and paid with an explicit model; no paid calls run in local verification. Recorded evidence: original `evals/results-live-2026-12-23.md` is historical aggregate-only and annotated by `evals/results-live-2026-12-23.NOTE.md`; official raw-backed rerun `results-live-2026-12-23-rerun.md` recorded 68/68 cases ≥0.5 and 203/204 trials (raw JSONL preserved, no cherry-pick); authoritative real-menu `results-live-2026-12-23-realmodel.md` covers only the 8 model-invocable skills (32 cases, 36 manual-only cases skipped): DeepSeek 32/32 cases/96/96 trials, GLM-5.4 **95/96 trials** with one false-positive negative, Copilot provider-limited 69/96 trials (27 token-cap failures). Task A/B 12 runs recorded 0.0 pp lift/0 skill reads; skill-following A/B #1 null 0/3 vs 0/3 and #2 primary 0/3 vs 3/3 with n=3/bold-marker caveat (~33 pp, not primary); implement-spec was a temp-clone exercise only (**not production** Ledgerly). No general/task-outcome lift claim; further paid evaluations need approval and a pinned model. On Windows run the same `python` commands; the `.sh` wrappers are optional.

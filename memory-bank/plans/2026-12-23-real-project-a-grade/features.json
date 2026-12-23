@@ -92,7 +92,7 @@
     },
     {
       "id": "F8",
-      "description": "R13/R16 Review chain, external rater-10 87.5/B at Z, historical rater-9 86.0/B at W",
+      "description": "R13/R16 Review chain, external rater-11 83.0/B at AB, historical rater-10 87.5/B at Z and rater-9 86.0/B at W",
       "check": [
         "{python}",
         "scripts/verify.py",
@@ -131,7 +131,7 @@
     },
     {
       "id": "F11",
-      "description": "Current plan closure artifacts: traceability, SESSION Verified/log, rating evidence",
+      "description": "Current plan closure artifacts: traceability, convergence.md Status: converged, SESSION Verified/log, rating evidence",
       "check": [
         "{python}",
         "scripts/verify.py",
