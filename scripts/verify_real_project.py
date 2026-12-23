@@ -361,6 +361,13 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
             "R15 archive evidence records external sidecar, current sidecar source and historical archive boundaries",
             detail_zip,
         )
+        gitattributes = read_file(ROOT / ".gitattributes")
+        c.check(
+            "memory-bank/plans/*/evidence" in gitattributes
+            and "export-ignore" in gitattributes
+            and "Evidence layering" in zip_text,
+            "R15 historical evidence is layered out of release archives via export-ignore and documented",
+        )
         archive_docs = (
             "HANDOVER.md",
             "RATING-EVIDENCE.md",

@@ -14,6 +14,10 @@
 # PowerShell policy: explicit CRLF on checkout.
 *.ps1 text eol=crlf
 
+# Historical evidence stays in the repository but is excluded from `git archive`/release ZIPs.
+memory-bank/plans/*/evidence export-ignore
+memory-bank/plans/*/evidence/** export-ignore
+
 # Binary assets.
 *.png binary
 *.jpg binary

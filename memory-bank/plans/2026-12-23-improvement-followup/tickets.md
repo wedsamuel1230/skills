@@ -31,9 +31,9 @@
 **Files:** `.gitattributes`, release/archive checks, `README.md`, `MANIFEST.md`/`HANDOVER.md` as needed.
 
 **Acceptance criteria**
-- [ ] Large historical evidence paths are excluded from `git archive`/release zip via `export-ignore` while remaining in the repo (verify explicitly that repo files still exist).
-- [ ] Archive/sidecar build rules and checks agree with excluded paths; archive remains installable/payload-valid; no historical evidence deleted.
-- [ ] README gives one authoritative entry for current usage and links evidence/history rather than duplicating it; relative links pass.
+- [x] Large historical evidence paths are excluded from `git archive`/release zip via `export-ignore` while remaining in the repo (verified export 241 files/0 evidence vs 505 repo evidence files).
+- [x] Archive/sidecar build rules and checks agree with excluded paths; archive remains installable/payload-valid (payload 17 skills/10 commands, static 48/48, outcome 7/0/0, bank 8/0); no historical evidence deleted.
+- [x] README gives one authoritative entry for current usage and links evidence/history rather than duplicating it; relative links pass (verify 445/0).
 
 ## T04 — Split verify.py by responsibility and add file-length gate
 

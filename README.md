@@ -61,6 +61,8 @@ Commands in `.opencode/commands/` (copied to `.claude/commands/`, `~/.omp/agent/
 | 17 skill folders | Upstream snapshots ([MANIFEST.md](MANIFEST.md)) |
 | [optional/writing-plans/](optional/writing-plans/) | Optional; not bundled/installed/counted |
 
+Historical evidence under `memory-bank/plans/*/evidence/` stays in the repository for audit but is excluded from release archives via `.gitattributes` `export-ignore`; this README links evidence/history rather than duplicating it.
+
 ## Verification and evals
 
 ```bash
