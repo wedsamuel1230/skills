@@ -1525,10 +1525,10 @@ CURRENT_STALE_CLAIM_RE = re.compile(
 )
 STALE_CURRENT_RATING_RE = re.compile(
     r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
-    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0)?|86\.5|88(?:\.0)?)(?!\.\d)"
-    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0)?|86\.5|88(?:\.0)?)(?!\.\d)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
     r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
-    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0)?|86\.5|88(?:\.0)?)(?!\.\d)",
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)",
     re.IGNORECASE,
 )
 CURRENT_SELF_REFUTING_RE = re.compile(
@@ -3585,6 +3585,22 @@ def check_docs(c: Checker) -> None:
         "README and evals/README referenced results files exist",
         f"missing={missing_eval_refs[:10]}",
     )
+    round6_artifacts = (
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-final-verdict.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final-verdict.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/provenance-2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/real-menu-copilot-2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/results-live-2026-12-23-realmodel-copilot.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/raw-live-realmodel-copilot-2026-12-23.jsonl.gz",
+        "evals/results-live-2026-12-23-realmodel-copilot.md",
+    )
+    missing_round6 = [rel for rel in round6_artifacts if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_round6,
+        "round-6 rater/provenance/second-model real-menu artifacts exist",
+        f"missing={missing_round6}",
+    )
 
     live_results_path = ROOT / "evals" / "results-live-2026-12-23.md"
     if live_results_path.is_file():
@@ -3675,7 +3691,8 @@ def check_docs(c: Checker) -> None:
         and "real-menu" in explainer
         and "32／32" in explainer
         and "49c3cc0" in explainer
-        and "review-append commit M" in explainer
+        and "final post-round-6" in explainer
+        and "D:/Github/skills-2026-12-23.zip.sha256" in explainer
         and "disable-model-invocation: true" in explainer
         and not stale_current_claim_problems(explainer)
     )
@@ -3773,17 +3790,19 @@ def check_docs(c: Checker) -> None:
         "Current recorded rating is 84.0/B.",
         "本輪 external final rating 已記錄 88.0/B。",
         "External fresh-context final rating：85／100（B）。",
+        "Current external fresh-context verdict：85.5／100（B）at frozen tree K `ecff964`.",
+        "Current recorded rating is 85.5/B.",
     )
     r5_allowed_probes = (
         "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
         "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
-        "Current external fresh-context verdict：85.5／100（B）at frozen tree K `ecff964`.",
-        "Historical record: 86.5/B at `4253dd7`.",
+        "Current external fresh-context verdict：87.0／100（B）at frozen snapshot M `45fe1bc`.",
+        "Historical record: 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
         "Prior external 88.0/B at `eb5e88c` is historical.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),
-        "stale-rating fixtures flag old 84/85/86.5/88 current claims",
+        "stale-rating fixtures flag old 84/85/85.5/86.5/88 current claims",
         f"probes={[bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes]}",
     )
     c.check(

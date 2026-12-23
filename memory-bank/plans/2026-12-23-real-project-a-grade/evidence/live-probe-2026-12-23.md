@@ -160,3 +160,16 @@ cases skipped (9 skills, `disable-model-invocation: true`), 0 errors/timeouts/
 unparseable choices, 0 secrets, full table-vs-raw parity verified. The earlier
 68-case runs remain historical synthetic-menu artifacts; this real-menu run is
 authoritative for auto-trigger.
+
+---
+
+# Second-model real-menu live eval — Copilot GPT-4o mini (2026-12-23)
+
+Full `--real-menu --raw` run with `github-copilot/gpt-4o-mini`: exit 1, 32 cases
+× 3 = 96 trials, 27/32 cases >=0.5, 69/96 trials passed, 27 trials failed with
+the same provider `400 prompt token count ... exceeds the limit of 12288`
+error (all 69 completed calls were correct), 36 manual-only cases skipped, no
+timeouts, 0 secrets, table-vs-raw parity verified. Details and artifact hashes:
+`evidence/live/real-menu-copilot-2026-12-23.md`. Artifacts:
+`evals/results-live-2026-12-23-realmodel-copilot.md` and
+`evidence/live/raw-live-realmodel-copilot-2026-12-23.jsonl.gz`.

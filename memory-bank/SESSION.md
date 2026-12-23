@@ -221,3 +221,27 @@
 - [DEC] SESSION has 11 entries (<20); no archive of the new correction needed. No commit/push; no Ledgerly edits.
 
 **Status:** ✅ R5-01/02/03 fixes and the round-5 final review append are committed in this frozen final tree (commit M); final release archive is built from this frozen final commit (M) tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next step new external fresh-context rating; no push.
+
+---
+
+## 2026-12-23 — External 87.0/B verdict at M; round-6 docs, provenance and second-model real-menu integration
+
+**Objective:** Record the independent external fresh-context verdict **87.0/100 (B)** at frozen snapshot M `45fe1bc51ee4d6998d0243859bbc9c95a97c89a8`, integrate prompt/metadata, fix F-07/F-08/F-01 wording, and integrate post-verdict provenance and second-model real-menu evidence without editing raw files or committing/pushing. No Ledgerly edits; prior ratings historical; no Grade A claim.
+
+**Actions:**
+- Recorded current rating 87.0/B at M (`evidence/rater/raw-report-2026-12-23-final-verdict.md`, raw sha256 `59ef7cc8...`; prompt `prompt-2026-12-23-final-verdict.md`, metadata `metadata-2026-12-23-final-verdict.md`; criteria W13.5/I14/V17.5/S13.5/C8/Cont8.5/Docs8.5/Eval3.5); prior 85.5/B at K `ecff964`, 88.0/B at `eb5e88c`, 86.5/B at `4253dd7`, 84.0/B at `f95dfe4`, plain-agent 85/B at `25a8f63` retained historical. Updated `RATING.md`, `RATING-EVIDENCE.md`, README/HANDOVER/payload/evals README/page/bank/plan/tickets/risks/verification summaries.
+- F-07 harness wording fixed: **286/294** parsed `<skills>` entries; **362/370** rendered `- ` bullet lines in the skill-listing section excluding 3 preamble rule bullets (total **365/373**), verified from `render-{control,kit}.txt.gz`; updated harness doc, artifacts MANIFEST and summaries. F-08 date wording fixed: upstream snapshot 2026-12-22 vs release/validation 2026-12-23 in README/HANDOVER/MANIFEST/NOTICE.
+- Final architecture wording: stopped naming M as frozen final tree; final release archive is built from this final post-round-6 frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; M archive `ee79d925...` (3,343,790 bytes, 475 entries/files, 19 SKILL.md) is historical/superseded; review chain is recorded in `evidence/kit-review-fresh.md`; next step new external fresh-context rating.
+- Post-verdict provenance integrated: `evidence/provenance-2026-12-23.md` — `mattpocock/skills` pinned `6634aff3...` verified online HTTP 200, 16/16 upstream tree hashes and 16/16 SKILL.md body hashes match `sources.lock.json`, local 17/17 body hashes match; `wedsamuel1230/hook` `7c437cee...` private/inaccessible anonymously (API/raw 404, anonymous git auth required, token unset), 1/17 remains credentialed; partial independent provenance, no full claim.
+- Second-model real-menu integrated: `evals/results-live-2026-12-23-realmodel-copilot.md` (sha256 `8fc4fd06...`), `evidence/live/real-menu-copilot-2026-12-23.md`, raw gzip `evidence/live/raw-live-realmodel-copilot-2026-12-23.jsonl.gz` (sha256 `30ca64b5...`): `github-copilot/gpt-4o-mini`, 32 cases ×3=96 trials, 27/32 cases ≥0.5, 69/96 trials passed; 27 provider HTTP 400 prompt-token-limit failures (12,288 cap; prompts 23,905–24,902), all 69 completed trials correct, 36 manual-only skipped, 0 secrets; provider-limited lower bound, real-menu mechanics demonstrated on two models, no clean capability claim.
+- Updated stale-claim detector/tests: old 84/85/85.5/86.5/88 current ratings flagged, current 87.0 allowed, page consistency check updated for M/87.0 and final post-round-6 architecture; added round-6 raw/results/provenance artifact existence checks. Red/green: docs 79/1 then 80/0; full expected 326/0 after final gate.
+- SESSION entries now 12 (<20), archive remains 11 older entries; no new archive needed. No commit/push; raw evidence files and reviewer append untouched.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **326 passed, 0 failed** (exit 0; F1-F11); `verify.py --check docs` -> **80 passed, 0 failed**; `--check closure` -> **14 passed, 0 failed**; `eval_skills.py --static` -> **66/66**; `--outcome` -> **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` -> OK (17 skills, 2 sources, 17 overrides, 0 pending pins); `validate_memory_bank.py .` -> **111 passed, 0 failed**; `verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS**; `python -m py_compile scripts/verify.py scripts/eval_skills.py install.py` -> OK; `bash -n` on 5 wrappers -> OK.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **87.0/B** at M `45fe1bc`; prior ratings historical; no Grade A claim.
+- [DEC] Provenance is partial independent (16/17 online; hook private/blocked); second-model real-menu is provider-limited lower bound (27/32 cases, 69/96 trials; 69/69 completed correct).
+- [DEC] Review chain is recorded in `evidence/kit-review-fresh.md`; final release archive is built from this final post-round-6 frozen commit tree with external sidecar; next step new external fresh-context rating. No commit/push; no Ledgerly edits.
+
+**Status:** ✅ Round-6 docs/evidence integration applied; review chain in `evidence/kit-review-fresh.md`; final release archive built from this final post-round-6 frozen commit tree with external sidecar; checks green; next step new external fresh-context rating; no push.

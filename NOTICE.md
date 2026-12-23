@@ -1,6 +1,6 @@
 # Notices and provenance
 
-Snapshot date: 2026-12-22. This repo bundles 17 skill snapshots. The root `LICENSE` covers the original documentation and scripts only; each bundled skill keeps its upstream terms.
+Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23. This repo bundles 17 skill snapshots. The root `LICENSE` covers the original documentation and scripts only; each bundled skill keeps its upstream terms.
 
 ## Bundled skills
 

@@ -1,6 +1,6 @@
 # Skill manifest
 
-Snapshot date: 2026-12-22. **17 bundled skills**: 16 from `mattpocock/skills` at commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`, and 1 (`memory-bank-management`) from `wedsamuel1230/hook` at commit `7c437cee9a6ece5b0a745d777260439018b87ee9` (`.agents/skills/memory-bank-management`).
+Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23. **17 bundled skills**: 16 from `mattpocock/skills` at commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`, and 1 (`memory-bank-management`) from `wedsamuel1230/hook` at commit `7c437cee9a6ece5b0a745d777260439018b87ee9` (`.agents/skills/memory-bank-management`).
 
 Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cross-stage roles: Setup, Intake, Boundary, Cross-stage.
 

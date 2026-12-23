@@ -1,16 +1,34 @@
 # Rating: engineering skill pipeline
 
-**Tree:** 2026-12-23 frozen tree, commit K (`ecff964681c5be5cd6f034bd7337085ad0d9b912`); **rating date:** 2026-12-23
-**Rated commit:** `ecff964681c5be5cd6f034bd7337085ad0d9b912` (independent external fresh-context verdict; prior external 88.0/B on `eb5e88cd62ab65ee832e70de16daff6645282687`, 86.5/B on `4253dd70d087441b4318253f845d10e26ec9e3c2`, 84.0/B on `f95dfe460aecc50ee044761c4c6eebf243f2139c` and prior plain-agent 85/B on `25a8f632ac3a956fc700ca063d3651b5c371be40` are historical)
-**Primary method:** independent external fresh-context evaluation of the frozen tree; scores were formed and written before opening prior rating files.
-**Current headline:** **85.5 / 100 (B)**, confidence medium-high, from the external fresh-context verdict on the 2026-12-23 tree at `ecff964`.
-**Historical headlines:** **88.0 / 100 (B)** on `eb5e88c`; **86.5 / 100 (B)** on `4253dd7`; **84.0 / 100 (B)** on `f95dfe4`; **85 / 100 (B — high B, borderline A)** on the 2026-12-22 tree at `25a8f63` (fresh plain-agent re-rating); earlier scores were 76/75/73/72/71/70/68 (agent G 76, agent F criteria table 75).
+**Tree:** independent external fresh-context rating on frozen snapshot commit M `45fe1bc51ee4d6998d0243859bbc9c95a97c89a8`; **rating date:** 2026-12-23
+**Rated commit:** `45fe1bc51ee4d6998d0243859bbc9c95a97c89a8` (current independent external verdict; prior 85.5/B on K `ecff964681c5be5cd6f034bd7337085ad0d9b912`, 88.0/B on `eb5e88cd62ab65ee832e70de16daff6645282687`, 86.5/B on `4253dd70d087441b4318253f845d10e26ec9e3c2`, 84.0/B on `f95dfe460aecc50ee044761c4c6eebf243f2139c` and plain-agent 85/B on `25a8f632ac3a956fc700ca063d3651b5c371be40` are historical)
+**Primary method:** independent external fresh-context evaluation of the frozen snapshot; scores were formed and written before opening prior rating files.
+**Current headline:** **87.0 / 100 (B)**, confidence medium-high, from the external fresh-context verdict on frozen snapshot M `45fe1bc`.
+**Historical headlines:** **85.5 / 100 (B)** on K `ecff964`; **88.0 / 100 (B)** on `eb5e88c`; **86.5 / 100 (B)** on `4253dd7`; **84.0 / 100 (B)** on `f95dfe4`; **85 / 100 (B — high B, borderline A)** on the 2026-12-22 tree at `25a8f63` (fresh plain-agent re-rating); earlier scores were 76/75/73/72/71/70/68 (agent G 76, agent F criteria table 75).
 
-The recorded current rating is the independent external fresh-context verdict `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-verdict.md` (raw, unedited; sha256 `dfe44702ef4b7f15cc3a2ccec91d7068a2914c18300e7a3b5bf845a358cadc86`), with prompt `evidence/rater/prompt-2026-12-23-verdict.md` and metadata `evidence/rater/metadata-2026-12-23-verdict.md`. Prior reports: `evidence/rater/raw-report-2026-12-23-final.md` (88.0/B, `eb5e88c`, sha256 `9d79b7e4...`), `evidence/rater/raw-report-2026-12-23-rerating.md` (86.5/B, `4253dd7`, sha256 `ec9f0974...`), `evidence/rater/raw-report-2026-12-23.md` (84.0/B, `f95dfe4`, sha256 `af6cedfb...`) and `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md` (85/B, `25a8f63`). This is a **B**, not an A or S claim.
+The recorded current rating is the independent external fresh-context verdict `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict.md` (raw, unedited; sha256 `59ef7cc8bc36b24e2946874467e650165cd1f1533c14fd30a746380f28acef49`), with prompt `evidence/rater/prompt-2026-12-23-final-verdict.md` and metadata `evidence/rater/metadata-2026-12-23-final-verdict.md` (session `external-rater-5`, `omp/19.8.9`, `opencode-go/deepseek-v4.1-flash`, high effort, 2026-12-23; one turn, 148 records). Prior report: `evidence/rater/raw-report-2026-12-23-verdict.md` (85.5/B, K `ecff964`, sha256 `dfe44702...`); earlier reports `raw-report-2026-12-23-final.md` (88.0/B, `eb5e88c`), `raw-report-2026-12-23-rerating.md` (86.5/B, `4253dd7`), `raw-report-2026-12-23.md` (84.0/B, `f95dfe4`) and `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md` (85/B, `25a8f63`) are historical. No Grade A claim.
 
-**Round-5 corrections applied after the 85.5/B verdict are in this frozen tree** (no new rating is claimed for the corrected tree): updated current rating/pointers to 85.5/B at commit K `ecff964`; corrected `MANIFEST.md` SHA-256 in harness/AB evidence to `dfd6e5255c65bb3fd688b6f3519de27ccda82017ed319405bdb63281d2dbe5a6` (193 listed artifact rows plus manifest = 194 files, 2.6 MiB); corrected stale `verification.md` 84.0/deferred and aggregate-only rationale wording; corrected Ledgerly current state to `49c3cc0e887b6f1645d3e624f6ae221c31c6cede` and removed the stale plan-pending note; archived oldest SESSION entries to `memory-bank/archive/sessions-2026.md` keeping latest 10; integrated the authoritative real-menu eval (`evals/results-live-2026-12-23-realmodel.md`: 8 model-invocable skills, 32/32 cases ≥0.5, 96/96 trials, 8 skills avg 1.00; 36 manual-only cases skipped for 9 `disable-model-invocation: true` command-driven skills; raw JSONL 96 records, 0 parse errors/secrets; no cherry-pick) while keeping earlier 68-case synthetic-menu runs historical; and built the final release archive from this frozen final commit (M) tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`. The archive inspected by the verdict rater at K (`5d0355567dbeda38513d3c60b165ea5eb45909e694eae7178411bc4b81f527b9`, 3,301,945 bytes, 467 entries/files, 19 `SKILL.md`, 0 parity diffs vs K export) is historical/superseded; no old hash/size/entry count is claimed current. The round-5 final review append at L `dabdd975` is committed in this frozen tree (commit M); next step is a new external fresh-context rating of the corrected tree; no Grade A claim.
+**Round-6 documentation integration after the 87.0/B verdict:** current rating/pointers updated to 87.0/B at M `45fe1bc`; prior 85.5/B at K and earlier ratings retained as historical; F-07 harness wording clarified as `362/370` rendered `- ` bullet lines in the skill-listing section excluding 3 preamble rule bullets (total `365/373`), with `286/294` parsed `<skills>` entries; F-08 date clarified as upstream snapshot date 2026-12-22 vs release/validation date 2026-12-23; review chain and appends are recorded in `evidence/kit-review-fresh.md`; M archive metadata `ee79d925...`, 3,343,790 bytes, 475 entries/files is historical/superseded. Final release archive is built from this final post-round-6 frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next step new external fresh-context rating; no Grade A claim.
 
-## Latest criteria (external fresh-context verdict, 2026-12-23 tree at `ecff964`)
+## Latest criteria (external fresh-context verdict, 2026-12-23 frozen snapshot M `45fe1bc`)
+
+| Criterion | Weight | Score |
+|---|---|---|
+| Workflow architecture and artifact model | 15 | 13.5 |
+| Install and distribution | 15 | 14.0 |
+| Verification and evidence integrity | 20 | 17.5 |
+| Skill quality and provenance | 15 | 13.5 |
+| Context economy | 10 | 8.0 |
+| Continuity and memory bank | 10 | 8.5 |
+| Documentation honesty and maintainability | 10 | 8.5 |
+| Eval realism | 5 | 3.5 |
+| **Total** | **100** | **87.0** |
+
+Arithmetic check: 13.5 + 14.0 + 17.5 + 13.5 + 8.0 + 8.5 + 8.5 + 3.5 = **87.0**. Grade **B**, confidence medium-high. Deciding criteria at M: Verification/evidence integrity 17.5 (outstanding evidence depth and verified M archive/raw real-menu parity, but no fresh-context re-review of M after the L `blocked` append; offline/self-referential provenance); Eval realism 3.5 (authoritative real-menu closes the synthetic gap for the 8 model-invocable skills but remains single-model, 32 cases/96 trials, 9 manual-only skills excluded by design, second-model subset small with 4 unparseable and one 0/2, A/B null lift); reinforced by Context economy 8.0 (fast path still reads ~40 KB of bank docs). No P0 integrity defect.
+
+What the external rater ran on frozen M `45fe1bc`: `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` **325 passed, 0 failed**; `verify_feature.py 2026-12-22-mega-improvement` **11/11 PASS**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **105 passed, 0 failed**; `verify.py --check docs` 79/0, `--check closure` 14/0; `bash -n` wrappers 5/5 and `py_compile` OK; temp installer/payload smokes all targets 17 skills/10 commands, payload static 48/48, outcome 7/0/0, bank 8/0; archive M sidecar sha256 `ee79d925cdda2cb5b492b071d42bce25a092ccd04ef3689120c6647a6c0dd327`, 3,343,790 bytes, 475 entries/files, 19 `SKILL.md`, `unzip -t`/`zipfile.testzip` clean, 0 parity diffs vs M export; raw rerun 204 records/68 cases/203 passed; real-menu raw 96 records/32 cases/96 passed/0 parse errors/secrets, table parity 0 mismatches; harness counts 286/294 parsed `<skills>` vs 362/370 listing bullet lines (365/373 total); A/B 12 runs 0.0 pp lift, 194 artifacts manifest sha256 `dfd6e525...`; Ledgerly `49c3cc0` clean, 60 tests, 10/10 gates, pack parity.
+
+## Prior criteria (external fresh-context verdict, 2026-12-23 frozen snapshot K `ecff964`)
 
 | Criterion | Weight | Score |
 |---|---|---|
@@ -24,156 +42,42 @@ The recorded current rating is the independent external fresh-context verdict `m
 | Eval realism | 5 | 2.5 |
 | **Total** | **100** | **85.5** |
 
-Arithmetic check: 14.0 + 14.0 + 16.5 + 14.0 + 8.0 + 9.0 + 7.5 + 2.5 = **85.5**. Grade **B**, confidence medium-high. Deciding criteria at frozen K: Verification/evidence integrity 16.5 (wrong manifest hash in harness/AB docs; stale verification wording and aggregate-only rationale; no post-J fresh review append at K), Eval realism 2.5 (9 of 17 skills are `disable-model-invocation: true` manual-only and 36/68 trigger cases target them through the synthetic 17-skill menu while the real harness exposes only 8 model-invocable kit skills; A/B null lift and narrow second-model subset), reinforced by Documentation honesty 7.5; no P0 integrity defect. The official raw-answer-backed rerun (203/204, 204 raw JSONL records, 0 mismatches/secrets) and K archive parity are genuine strengths but did not close those gaps at K. After the verdict, the real-menu run recorded 32/32 cases ≥0.5 and 96/96 trials on all 8 model-invocable skills (8 skills avg 1.00), skipping 36 manual-only cases; this addresses model-invocable auto-trigger realism while manual-only skills remain command-driven and out of auto-trigger scope. A/B null lift and the narrow second-model subset remain, and no new rating is claimed until final review and a fresh external rating of the corrected tree.
+Historical arithmetic: 14.0 + 14.0 + 16.5 + 14.0 + 8.0 + 9.0 + 7.5 + 2.5 = **85.5**. Grade B at that snapshot; K archive `5d0355...`, 3,301,945 bytes, 467 entries/files is historical/superseded. Findings fixed in rounds 5/6 included manifest hash, stale verification rationale, real-menu realism, stale page and review-chain wording.
 
-What the external verdict rater ran on frozen K `ecff964`: `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` **322 passed, 0 failed**; `verify_feature.py 2026-12-22-mega-improvement` **11/11 PASS**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **100 passed, 0 failed**; `bash -n` and `py_compile` OK; temp installer/payload checks all targets plus generated `verify-ledgerly` static 48/48; archive `unzip -t`/`testzip()` clean, 467 entries/files, 19 `SKILL.md`, 0 parity diffs vs K export; raw rerun 204 records / 68 cases ×3, 203 passed, 1 failed (`implement-pos-en-train` 2/3, third `none`), 0 parse errors, 193/193 manifest rows verified (194 files incl manifest), second-model 18/24 correct/2 parsed wrong/4 unparseable, harness counts 286/294 parsed `<skills>` entries out of 362/370 exact bullet lines, Ledgerly 60 tests, 10/10 gates, 48/48 static, 7/0/0 outcome, 31/0 bank, pack byte-identical at `49c3cc0`. Limits/parked: single-model synthetic/manual-only trigger realism, no positive task-level lift, macOS/remote CI, live Codex/AntiGravity, human manual UI/spreadsheet checks, further paid/new rating.
+## Historical external ratings (all prior to M)
 
-## Prior criteria (external fresh-context final rating, 2026-12-23 tree at `eb5e88c`)
+| Label / snapshot | Commit | Score | Key historical findings |
+|---|---|---:|---|
+| 88.0/B final snapshot | `eb5e88c` | 88.0 | Aggregate-only full live outputs, null A/B lift; harness-count wording and round-4 archive pending |
+| 86.5/B re-rating | `4253dd7` | 86.5 | Install/Docker/remote CI gaps; stale docs; A/B auditability limited |
+| 84.0/B first external | `f95dfe4` | 84.0 | No macOS/Docker/remote CI runtime; no task-level A/B or harness session at rating time |
+| 85/B plain-agent | `25a8f63` | 85 | 2026-12-22 tree; playbooks/closure evidence fixed; live work and many checks pending |
+| 85.5/B verdict | `ecff964` | 85.5 | Wrong manifest hash, stale verification wording, manual-only synthetic gap, no fresh review at K, stale RATING/page notes |
+| **87.0/B current verdict** | **`45fe1bc`** | **87.0** | **Verified M archive/raw real-menu; review chain in `evidence/kit-review-fresh.md`; eval realism bounded; context weight; F-07/F-08 wording; no P0** |
 
-| Criterion | Weight | Score |
-|---|---|---|
-| Workflow architecture and artifact model | 15 | 14 |
-| Install and distribution | 15 | 14 |
-| Verification and evidence integrity | 20 | 17 |
-| Skill quality and provenance | 15 | 13.5 |
-| Context economy | 10 | 8.5 |
-| Continuity and memory bank | 10 | 9 |
-| Documentation honesty and maintainability | 10 | 8.5 |
-| Eval realism | 5 | 3.5 |
-| **Total** | **100** | **88.0** |
-
-Arithmetic check: 14 + 14 + 17 + 13.5 + 8.5 + 9 + 8.5 + 3.5 = **88.0**. Grade **B**, confidence medium-high. Deciding criteria at the rating snapshot: Verification/evidence integrity 17 (the original full live trigger eval preserved aggregate result tables only, not raw model responses; A/B null lift; no demonstrated skill outcome lift) and Eval realism 3.5 (no positive task-level lift; ceilings) kept the tree below A; no P0 integrity defect. Install 14 (Bash 3.2.57 Linux proof and archive parity; Docker proof recorded after the snapshot; macOS/remote CI parked), Continuity 9 and Docs 8.5 improved; harness count mislabel, stale-claim lexical misses and Ledgerly plan lag were noted (round-4 corrections address the kit issues). After the report, the raw-answer-backed official rerun recorded **203/204 trials** (one `none` choice on `implement-pos-en-train`, implement avg 0.92, other 16 skills 1.00; 204 raw JSONL records; no cherry-pick) and Docker Linux proof was recorded (`evidence/docker-2026-12-23.md`); no new rating is claimed.
-
-What the external final rater ran on frozen `eb5e88c`: `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` **321 passed, 0 failed**; `verify.py --check docs` **75/0**; `verify_feature.py 2026-12-22-mega-improvement` **11/11 PASS**; `eval_skills.py --static` **66/66**; `eval_skills.py --outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **94 passed, 0 failed**; wrappers `bash -n` and `py_compile` OK; temp installer/payload checks all targets, payload 17 skills, 10+10 commands, generated `verify-ledgerly` static 48/48; archive sidecar SHA-256 matched (`7b681d...`), 459 entries/files, 19 `SKILL.md`, `unzip -t`/`testzip()` clean, 0 parity diffs vs `eb5e88c` export; live artifacts parsed 204/204 and second-model 18/24 correct, 2 parsed wrong, 4 unparseable; A/B manifest all 193 listed hashes/sizes matched; harness session B contained `skill://grilling`; Ledgerly 60 tests, 10/10 gates, 48/48 static, 7/0/0 outcome, 31/0 bank, byte-identical evidence pack. Limits at the rating snapshot: single-model trigger eval and aggregate-only full live outputs; small/ceiling A/B tasks with no skill reads in kit runs; macOS/remote CI/live Codex/AntiGravity and manual UI/spreadsheet checks parked at that snapshot.
-
-## Prior criteria (prior external fresh-context re-rating, 2026-12-23 tree at `4253dd7`)
-
-| Criterion | Weight | Score |
-|---|---|---|
-| Workflow architecture and artifact model | 15 | 14 |
-| Install and distribution | 15 | 13.5 |
-| Verification and evidence integrity | 20 | 17 |
-| Skill quality and provenance | 15 | 13.5 |
-| Context economy | 10 | 8.5 |
-| Continuity and memory bank | 10 | 8.5 |
-| Documentation honesty and maintainability | 10 | 8 |
-| Eval realism | 5 | 3.5 |
-| **Total** | **100** | **86.5** |
-
-Arithmetic check: 14 + 13.5 + 17 + 13.5 + 8.5 + 8.5 + 8 + 3.5 = **86.5**. Grade **B**, confidence medium-high. Historical deciding criteria: Install/distribution 13.5 (macOS, Docker, remote CI unrun; archive built from commit E rather than final HEAD at rating time) and Verification/evidence integrity 17 (A/B auditability limited at re-rating; hidden tests/raw outputs/harness JSONL now preserved under `evidence/live/artifacts/` — 194 files, manifest/sha256, secret scan clean; limits recorded), reinforced by stale current-state docs at rating time and no demonstrated skill outcome lift; no P0 integrity defect.
-
-What the external re-rater ran on frozen `4253dd7`: `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` **315 passed, 0 failed**; `verify.py --check installer` 53/0, `--check verification` 50/0, `--check docs` 69/0; `verify_feature.py 2026-12-22-mega-improvement` **11/11 PASS**; `eval_skills.py --static` **66/66**; `eval_skills.py --outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **90 passed, 0 failed**; wrappers `bash -n` and `py_compile` OK; temp installer/payload checks including all targets, spaced paths, dry-run/no-clobber/force, and generated `verify-*` exclusion; live artifacts parsed to 204/204 and 18/24 correct/2 parsed wrong/4 unparseable for the copilot subset; Ledgerly 60 tests, 10/10 gates, 48/48 static, 7/0/0 outcome, 31/0 bank and byte-identical evidence pack.
-
-**Round-2 evidence recorded before this re-rating:** real GNU Bash 3.2.57 Linux runtime (`evidence/bash32-2026-12-23.md`: syntax 6/6, `install.sh --target omp`/`all` exit 0, installer 53/0, verification 50/0, static 66/66); harness-level `omp` session observing `skill://grilling` loaded and followed (`evidence/live/harness-2026-12-23.md`); task-level A/B 12 runs (2 tasks × 2 arms × 3 trials, 6/6 vs 6/6, **0.0 pp lift** ceiling, no skill reads in kit runs — `evidence/live/ab-2026-12-23.md`); second-model subset on `github-copilot/gpt-4o-mini` 24 calls (11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2 — `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md`); kit polish and audit trail. Limits remain: single-model A/B, small/ceiling tasks, no positive lift, synthetic-menu trigger eval; A/B/harness raw artifacts are preserved under `evidence/live/artifacts/` (194 files, manifest/sha256, secret scan clean).
-
-## Prior criteria (external fresh-context rating, 2026-12-23 tree at `f95dfe4`)
-
-| Criterion | Weight | Score |
-|---|---|---|
-| Workflow architecture and artifact model | 15 | 14 |
-| Install and distribution | 15 | 12.5 |
-| Verification and evidence integrity | 20 | 17 |
-| Skill quality and provenance | 15 | 13 |
-| Context economy | 10 | 8 |
-| Continuity and memory bank | 10 | 8.5 |
-| Documentation honesty and maintainability | 10 | 8 |
-| Eval realism | 5 | 3 |
-| **Total** | **100** | **84.0** |
-
-Arithmetic check (historical): 14 + 12.5 + 17 + 13 + 8 + 8.5 + 8 + 3 = **84.0**. Historical at that rating, Install 12.5 (macOS/Docker/remote CI unrun; old release zip) and Eval realism 3 (no task-level A/B or harness evidence at rating time) were decisive gaps. Raw report: `evidence/rater/raw-report-2026-12-23.md`.
-
-## Prior criteria (fresh plain-agent rating, 2026-12-22 tree at `25a8f63`)
-
-| Criterion | Weight | Score |
-|---|---|---|
-| Workflow architecture and artifact model | 15 | 14 |
-| Install and distribution | 15 | 13 |
-| Verification and evidence integrity | 20 | 16 |
-| Skill quality and provenance | 15 | 13 |
-| Context economy | 10 | 8 |
-| Continuity and memory bank | 10 | 9 |
-| Documentation honesty and maintainability | 10 | 9 |
-| Eval realism | 5 | 3 |
-| **Total** | **100** | **85** |
-
-Arithmetic check (historical): 14+13+16+13+8+9+9+3 = **85**. Grade B (high B, borderline A), confidence medium-high.
-
-## Plain-agent results
-
-| Agent | Tree | Score | Main finding |
-|---|---|---|---|
-| A | pre-fix | 68 | Gates passed a blank discovery artifact |
-| B | pre-fix | 70 | Fresh clone verify failed; structural checks |
-| C | post-payload | 73 | Payload incomplete; pending gate did not fail |
-| D | portable verify | 71 | Verify not portable; three artifact homes |
-| E | consumer path | 72 | Payload bank broken; blank artifacts passed |
-| F | behavioural evidence | 75 | F6/F12 were tautological; self-rating stale |
-| G | payload safety | 76 | Payload clobbered existing files; clone lost plans; evals routing-only |
-| H (fresh re-rating) | 2026-12-22 mega-improvement (`25a8f63`) | **85** | Playbooks and closure evidence fixed; remote CI, live Codex/AntiGravity and task-level A/B were not yet recorded; live trigger eval later recorded 2026-12-23; many checks are text-presence |
-| I (external fresh-context) | 2026-12-23 validated tree (`f95dfe4`) | **84.0** | Ledgerly E2E, live trigger eval and review remediation verified; Install 12.5 and Eval realism 3 cap the grade; no P0 integrity defect |
-| J (external fresh-context re-rating) | 2026-12-23 re-rating tree (`4253dd7`) | **86.5** | Bash 3.2.57 Linux, harness session, A/B null lift, second-model subset and zip parity verified; Install 13.5 and Verification 17 cap the grade; stale current-state docs, A/B auditability and archive-from-E findings; no P0 integrity defect |
-| K (external fresh-context final rating) | 2026-12-23 final frozen tree (`eb5e88c`) | **88.0** | Final kit/Ledgerly evidence and archive parity verified; Install 14, Continuity 9, Docs 8.5 improved; Verification 17 and Eval realism 3.5 cap the grade (aggregate-only full live outputs, null A/B lift); harness count mislabel/stale-claim lexical misses noted and round-4 corrected/extended; no P0 integrity defect |
-| L (external fresh-context verdict) | 2026-12-23 frozen tree K (`ecff964`) | **85.5** | Verified archive K parity, raw rerun, Docker/Bash 3.2 and Ledgerly pack; findings: wrong manifest hash, stale verification wording, aggregate-only rationale, 9/17 manual-only synthetic trigger gap, no post-J fresh review at K, stale RATING plan/context notes; no P0 integrity defect |
-
-Historical scores A-G came from the 2026-11-30 baseline; H (85, `25a8f63`), I (84.0, `f95dfe4`), J (86.5, `4253dd7`), K (88.0, `eb5e88c`) and L (85.5, `ecff964`) are the 2026-12-2x ratings. The current headline is L's **85.5 (B)** on `ecff964`; prior ratings are historical, and round-5 corrections after L are applied in this tree without a new rating claim.
-
-## Historical context (2026-11-30 baseline)
-
-### What changed after 75
-
-- Removed the tautological F6/F12 machine gates; review and behavioural evidence are manual rows now.
-- Added a rerunnable `evals/eval-behaviour.sh`; the live run scored **10/10** after fixing a biased Discover prompt.
-- Payload ships its own README, MANIFEST, LICENSE, NOTICE, local skills and a valid bank.
-- `verify.sh` accepts the payload only when the bank validates, the eval passes and a sample feature gate passes.
-- Added substantive-artifact gate F11; a blank discovery or verification now fails.
-- Added `Makefile` targets and a per-ticket acceptance step in `/build`.
-
-### Historical criteria (PlainRateF = 75, agent F)
-
-This table is agent F's 2026-11-30 baseline breakdown. Its scores sum to **75** (13+11+15+12+8+7+7+2), not the 76 historical headline, which was agent G's overall score without this criteria table.
-
-| Criterion | Weight | Score |
-|---|---|---|
-| Workflow architecture and artifact model | 15 | 13 |
-| Install and distribution | 15 | 11 |
-| Verification and evidence integrity | 20 | 15 |
-| Skill quality and provenance | 15 | 12 |
-| Context economy | 10 | 8 |
-| Continuity and memory bank | 10 | 7 |
-| Documentation honesty and maintainability | 10 | 7 |
-| Eval realism | 5 | 2 |
-| **Total (PlainRateF)** | **100** | **75** |
-
-## What changed in the 2026-12-22 mega-improvement
-
-- Cross-platform stdlib `install.py` (Python >= 3.9) with thin `install.sh`/`install.ps1`; targets omp, Claude Code, Codex, AntiGravity, project and all; copy-only.
-- Stdlib `scripts/verify.py` single sensor, fail-closed `scripts/verify_feature.py`, and `scripts/validate_memory_bank.py` (no `uv` or network).
-- Pinned `sources.json` SHAs and `sources.lock.json` hashes; reviewed sync PR workflow; per-skill `LICENSE` files and `agents/openai.yaml` for all 17; deterministic description overrides in `overrides/descriptions.json`.
-- `writing-plans` moved to `optional/writing-plans/` and removed from the default 17-skill bundle.
-- Evals cover all 17 skills with positive, near-miss negative and Cantonese/mixed train/held-out cases; deterministic outcome checks added; live 3-trial trigger eval later recorded 2026-12-23 on one pinned model (`evals/results-live-2026-12-23.md`).
-- `RULES.md`, slim `AGENTS.md`, `GLOSSARY.md`, ADRs 0004-0008, the `verify-<app>` generator/template, Learn ladder and prune/staleness rules.
-- Root `single-session.md`/`multi-session.md` playbooks shipped in root and payload; fresh-context review closed F1-F7.
+Historical scores A-G came from the 2026-11-30 baseline: A 68, B 70, C 73, D 71, E 72, F 75 (criteria table 75), G 76; H 85, I 84.0, J 86.5, K(commit `eb5e88c`) 88.0, K-verdict 85.5 on `ecff964`, and M current 87.0. Assessment-round letters and commit letters are distinct: commits `ecff964`/`45fe1bc` are K/M in current prose; historical plain-agent row letters are assessment-process labels.
 
 ## Remaining gaps to A
 
-1. **Remote CI and macOS runtime unexecuted; Docker Linux now proved.** The ubuntu/macos/windows matrix is statically checked but has not run on a real remote; no macOS host exists. Real Bash 3.2.57 Linux proof is recorded (`evidence/bash32-2026-12-23.md`); Docker Linux container proof is recorded (`evidence/docker-2026-12-23.md`: Docker Desktop 28.4.0, linux/amd64, Debian 13, bash 5.2.37, Python 3.11.14; bash -n 6/6, install omp exit 0 17/10, verify installer 53/0, verification 50/0, static 66/66, feature help; the container's two full-verify failures were solely the then-missing concurrent rerun file, now present). macOS and remote CI remain parked.
-2. **Eval realism: synthetic runs historical; real-menu proof authoritative for auto-trigger.** Original live trigger eval (68 cases ×3, all 17 names) and official raw-answer-backed rerun (203/204 trials, 204 JSONL records, 0 parse errors/secrets, implement 2/3) remain historical synthetic-menu artifacts preserved under `evidence/live/` (`raw-live-2026-12-23.jsonl.gz` sha256 `13c355b9...`; results sha256 `5acce073...`). Authoritative real-menu run (`evals/results-live-2026-12-23-realmodel.md`, `evidence/live/real-menu-2026-12-23.md`, sha256 `82c1ce32...`; raw JSONL gzip sha256 `f252bc7f...`, 5,636 B): only the 8 model-invocable skills were exposed; 32/32 cases ≥0.5, **96/96 trials**, all 8 skills avg 1.00, 0 errors/unparseable/secrets, no cherry-pick; 36 manual-only cases skipped for 9 `disable-model-invocation: true` skills (command-driven, not auto-triggered). Harness-level omp session observed `skill://grilling` load/follow; task-level A/B 12 runs passed 6/6 vs 6/6 with **0.0 pp lift** (ceiling effect; no skill reads in kit runs); second-model `gpt-4o-mini` subset 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2; A/B raw per-job outputs/hidden tests preserved under `evidence/live/artifacts/`; no positive lift evidence.
-3. **Live Codex/AntiGravity parked.** Their runtime behavior and trigger/description handling remain unverified; Codex description omission is acknowledged.
-4. **Checks are largely text-presence and monolith.** `scripts/verify.py` is ~3.9k lines of mostly text/convention checks with heuristics; playbook adherence and skill efficacy remain hard to measure and stale-claim checks are lexical, though round-4 extends adversarial probes for historical/future-wrapped and mixed live-completion contradictions.
-5. **Stale docs, manifest hash, pointer lag and context weight corrected through round 5.** Current docs point to 85.5/B at `ecff964`; harness/AB evidence now records `MANIFEST.md` sha256 `dfd6e5255c65bb3fd688b6f3519de27ccda82017ed319405bdb63281d2dbe5a6` (193 listed rows + manifest = 194 files) instead of `cd62b902...`; `verification.md` stale 84.0/deferred and aggregate-only rationale wording corrected; Ledgerly current state is `49c3cc0e887b6f1645d3e624f6ae221c31c6cede` and its stale plan re-review phrase is fixed; oldest SESSION entries archived to `memory-bank/archive/sessions-2026.md` keeping latest 10. Residual documentation weight remains: README/HANDOVER overlap and many historical/current layers.
-6. **Final release archive architecture updated in round 5.** The archive inspected by the verdict rater at K (`5d0355567dbeda38513d3c60b165ea5eb45909e694eae7178411bc4b81f527b9`, 3,301,945 bytes, 467 entries/files, 19 `SKILL.md`, 0 parity diffs vs K export) is historical/superseded after round-5 fixes; no old hash/size/entry count is claimed current. The final release archive is built from this frozen final commit (M) tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256` (outside the archive), which records exact hash/size/entries/integrity/parity. The round-5 final review append at L `dabdd975` is committed in this frozen tree (commit M); next step is a new external fresh-context rating of the corrected final tree; no Grade A claim.
+1. **Remote CI and macOS runtime unexecuted; Docker/Bash 3.2 proofs recorded as historical runtime evidence.** The ubuntu/macos/windows matrix is statically checked but has not run on a real remote; no macOS host exists. Real GNU Bash 3.2.57 and Docker Linux proofs are recorded; macOS and remote CI remain parked.
+2. **Eval realism remains bounded.** Original 204/204 aggregate-only and raw rerun 203/204 remain synthetic-menu/historical. Authoritative real-menu run (`evals/results-live-2026-12-23-realmodel.md`, `evidence/live/real-menu-2026-12-23.md`): 8 model-invocable skills, 32/32 cases ≥0.5, 96/96 trials, 8 skills avg 1.00, 0 parse errors/secrets, 36 manual-only cases skipped for 9 `disable-model-invocation: true` command-driven skills; results sha256 `82c1ce32...`, raw gzip `f252bc7f...`. Post-verdict second-model real-menu on `github-copilot/gpt-4o-mini` (`evals/results-live-2026-12-23-realmodel-copilot.md` sha256 `8fc4fd06...`; `evidence/live/real-menu-copilot-2026-12-23.md`; raw gzip sha256 `30ca64b5...`): 32 cases ×3 = 96 trials, **27/32 cases ≥0.5, 69/96 trials passed**, 27 provider HTTP 400 prompt-token-limit failures (12,288 cap), all 69 completed trials correct, 36 manual-only skipped — provider-limited lower bound; mechanics demonstrated on two models, no clean multi-model capability claim. Earlier small subset (gpt-4o-mini, 24 calls) 11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2; A/B 12 runs 6/6 vs 6/6, 0.0 pp lift. No positive task-level lift demonstrated.
+3. **Context economy.** Fast path still opens `memory-bank/activeContext.md` plus `memory-bank/SESSION.md` (12 entries; archive holds 11 older); README/HANDOVER are large and retain historical/current layers; duplicate procedure wording remains across RULES/PIPELINE/playbooks.
+4. **Verification is a growing monolith with lexical checks.** `scripts/verify.py` is ~3.9k lines with many text/regex checks and fixtures; stale-claim checks are lexical heuristics despite adversarial probes.
+5. **Review chain and next step.** Historical review findings and appends are recorded in `evidence/kit-review-fresh.md`; L `dabdd97` was blocked on R5-01/R5-04 and M fixed those. Final release archive is built from this final post-round-6 frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next step is a new external fresh-context rating of the corrected tree.
+6. **Provenance is partially independently verified.** Post-87.0 online check (`evidence/provenance-2026-12-23.md`): `mattpocock/skills` pinned commit `6634aff3...` verified online (HTTP 200; 16/16 upstream folder trees and 16/16 `SKILL.md` bodies match lock; local 17/17 body hashes match); `wedsamuel1230/hook` `7c437cee...` private/anonymously blocked (API/raw 404, anonymous git credentials required, token unset) leaves 1/17 credentialed/unverified — no full provider-independent provenance claim. Description/trigger prompts were authored by the same effort; skill quality is inherited upstream.
 
-Resolved since the historical baseline: the `uv`/network bank-validation dependency (now stdlib `validate_memory_bank.py`) and the optional `writing-plans` dependency (now explicitly out of the 17-skill bundle).
+Resolved since the historical baseline: the `uv`/network bank-validation dependency (now stdlib `validate_memory_bank.py`) and the optional `writing-plans` dependency (now explicitly out of the 17-skill bundle). Round-5/6 fixes corrected manifest hash `dfd6e525...` (193 rows + manifest = 194 files), stale verification wording, Ledgerly `49c3cc0` plan correction, real-menu evidence, page/current rating 87.0/B at M, harness 362/370 listing + 365/373 total wording, snapshot/release date wording, and session archive (11 archived, 10 current, validator 105/0). M archive (`ee79d925...`, 3,343,790 bytes, 475 entries/files, 19 `SKILL.md`) is verified for M and historical/superseded; final release archive is built from this final post-round-6 frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; review chain is recorded in `evidence/kit-review-fresh.md`. No Grade A claim.
 
 ## Path to A and S
 
 | Priority | Action | Dimension |
 |---|---|---|
-| P0 | Run the CI matrix green on a real remote (ubuntu/macos/windows) with recorded run IDs; macOS runtime still needs a real host (real GNU Bash 3.2.57 and Docker Linux proofs are recorded) | Verification / Evidence |
-| P0 | Extend task-level A/B beyond the ceiling-effect pair (harder tasks or multi-model); preserve hidden-test code and raw per-run outputs/transcripts for auditability; add a second-model full trigger run | Eval realism |
+| P0 | Run a new external fresh-context rating of this final post-round-6 frozen tree + archive/sidecar; no Grade A claim | Verification / Evidence |
+| P0 | Run the CI matrix green on a real remote (ubuntu/macos/windows) with recorded run IDs; macOS runtime still needs a real host | Verification / Evidence |
+| P0 | Extend task-level A/B beyond the ceiling-effect pair (harder tasks or multi-model); preserve hidden tests/raw outputs; add a full second-model real-menu run | Eval realism |
 | P1 | Run live Codex/AntiGravity runtime checks and record trigger/limits | Verification |
 | P1 | Keep stale-claim detection current and strengthen behavioral evidence where text-presence checks overclaim | Evidence / Honesty |
-| P2 | Final 2026-12-23 release archive built from this frozen final commit (M) tree; external sidecar checksum/size/entries/integrity/parity at `D:/Github/skills-2026-12-23.zip.sha256`; K archive `5d0355...` historical/superseded; round-5 final review append at L `dabdd975` committed in this frozen tree (commit M); next step new external fresh-context rating of corrected tree | Maintenance |
+| P2 | Build final 2026-12-23 release archive from the final frozen commit tree; external sidecar checksum/size/entries/integrity/parity at `D:/Github/skills-2026-12-23.zip.sha256`; M archive historical/superseded | Maintenance |
 
 [INFERENCE] Closing the P0 items should move the tree toward A; that is a projection, not a measurement. No A or S grade is claimed.
 
@@ -188,23 +92,20 @@ An earlier verifier scored the method with `agent-method-rating` on six dimensio
 | Single-session | 4,4,4,4,3,3 | 74 | B |
 | Multi-session | 5,4,4,4,3,2 | 76 | B |
 
-This scores the method, not the shipped deliverable. The plain-agent score is the headline.
+This scores the method, not the shipped deliverable. The external verdict is the headline.
 
+**Post-verdict evidence recorded after the 87.0/B report (not self-scored; current recorded rating remains 87.0/B at frozen snapshot M `45fe1bc`):** `evidence/provenance-2026-12-23.md` records partial independent online provenance: `mattpocock/skills` pinned `6634aff3416b6cd9cc6ac825ab68349096ff35eb` exists HTTP 200, tree `a42d2c183f45655f1d3676714acfff2f5e5ee1df`, 16/16 upstream folder trees and 16/16 SKILL.md bodies match `sources.lock.json`; local 17/17 body hashes match lock; `wedsamuel1230/hook` `7c437cee9a6ece5b0a745d777260439018b87ee9` is private/inaccessible anonymously (API 404, raw 404, anonymous git requires credentials, `SKILLS_SYNC_TOKEN` unset), so 1/17 source remains credentialed; no full independent provenance claim. `evals/results-live-2026-12-23-realmodel-copilot.md` (sha256 `8fc4fd06...`), `evidence/live/real-menu-copilot-2026-12-23.md`, raw `evidence/live/raw-live-realmodel-copilot-2026-12-23.jsonl.gz` (sha256 `30ca64b5...`) record second-model real-menu on `github-copilot/gpt-4o-mini`: 32 cases ×3 =96 trials, 27/32 cases ≥0.5, 69/96 trials passed, 27 provider HTTP 400 prompt-token-limit failures (12,288 cap), all 69 completed trials correct, 36 manual-only skipped; provider-limited lower bound, real-menu mechanics demonstrated on two models, no clean capability claim. Review chain is recorded in `evidence/kit-review-fresh.md`; final release archive is built from this final post-round-6 frozen commit tree with external sidecar; next step new external fresh-context rating.
 ## Sources
 
-- Current external fresh-context verdict (85.5/B, 2026-12-23 at `ecff964`): `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-verdict.md` (prompt/metadata verdict alongside; sha256 `dfe44702...`)
-- Prior external fresh-context final rating (88.0/B, 2026-12-23 at `eb5e88c`): `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final.md` (prompt/metadata alongside)
-- Prior external fresh-context re-rating (86.5/B, 2026-12-23 at `4253dd7`): `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-rerating.md` (prompt/metadata alongside)
-- Prior external fresh-context rating (84.0/B, 2026-12-23 at `f95dfe4`): `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23.md`
-- Prior plain-agent re-rating report (85/B, 2026-12-22 tree at `25a8f63`): `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`
-- Round-2 evidence: `evidence/bash32-2026-12-23.md`, `evidence/live/{harness,ab}-2026-12-23.md`, `evidence/live/results-live-copilot-gpt-4o-mini-2026-12-23.md`, `evidence/kit-polish-2026-12-23.md`, `evidence/zip-2026-12-23.md`
-- Round-4 evidence: `evidence/live/{raw-live-2026-12-23.md,raw-live-2026-12-23.jsonl.gz,results-live-2026-12-23-rerun.md}`, `evals/results-live-2026-12-23-rerun.md`, `evidence/docker-2026-12-23.md`; original `evals/results-live-2026-12-23.md` preserved historical
-- Round-5 evidence: `evidence/rater/{prompt,metadata,raw-report}-2026-12-23-verdict.md`; `evidence/live/{ab,harness}-2026-12-23.md` manifest hash corrected; `memory-bank/archive/sessions-2026.md` archived older SESSION entries; real-menu run `evals/results-live-2026-12-23-realmodel.md`, `evidence/live/{real-menu-2026-12-23.md,results-live-2026-12-23-realmodel.md,raw-live-realmodel-2026-12-23.jsonl.gz}`
+- Current external fresh-context verdict (87.0/B, 2026-12-23 at M `45fe1bc`): `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict.md` (prompt/metadata `prompt-2026-12-23-final-verdict.md`/`metadata-2026-12-23-final-verdict.md`; sha256 `59ef7cc8...`)
+- Prior external fresh-context verdict (85.5/B on K `ecff964`): `evidence/rater/raw-report-2026-12-23-verdict.md` (prompt/metadata verdict alongside; sha256 `dfe44702...`)
+- Prior external final rating (88.0/B at `eb5e88c`): `evidence/rater/raw-report-2026-12-23-final.md` (prompt/metadata alongside)
+- Prior external re-rating (86.5/B at `4253dd7`): `evidence/rater/raw-report-2026-12-23-rerating.md` (prompt/metadata alongside)
+- Prior external rating (84.0/B at `f95dfe4`): `evidence/rater/raw-report-2026-12-23.md`
+- Prior plain-agent re-rating (85/B, 2026-12-22 tree at `25a8f63`): `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`
+- Live/e2e evidence: `evidence/live/{real-menu-2026-12-23.md,results-live-2026-12-23-realmodel.md,raw-live-realmodel-2026-12-23.jsonl.gz,harness-2026-12-23.md,ab-2026-12-23.md,summary.md}`, `evals/results-live-2026-12-23-realmodel.md`, `evals/results-live-2026-12-23-rerun.md`, `evidence/provenance-2026-12-23.md`, `evals/results-live-2026-12-23-realmodel-copilot.md`, `evidence/live/{real-menu-copilot-2026-12-23.md,raw-live-realmodel-copilot-2026-12-23.jsonl.gz}`, `evidence/e2e/ledgerly-summary.md`, `evidence/zip-2026-12-23.md`
+- Historical evidence: `evidence/{bash32,docker,kit-polish,kit-fixes,kit-review-fresh}-2026-12-23.md`, `memory-bank/archive/sessions-2026.md`, `evals/results-live-2026-12-23.md`, `evals/results-2026-12-22.md`
 - Fresh-context review: `memory-bank/plans/2026-12-22-mega-improvement/review.md`
-- Convergence and verification: `memory-bank/plans/2026-12-22-mega-improvement/convergence.md`, `verification.md`
-- Eval results: `evals/results-2026-12-22.md`
-- Evidence pack: `RATING-EVIDENCE.md`
+- Convergence/verification: `memory-bank/plans/2026-12-22-mega-improvement/{convergence.md,verification.md}`
 - Historical plain-agent evidence: `memory-bank/plans/2026-11-30-skill-pipeline/research/plain-agent-ratings-2026-11-30.md`
-- Historical behavioural eval: `evals/results-live-2026-11-30.md`
-- Historical grade path: `memory-bank/plans/2026-11-30-skill-pipeline/research/grade-a-2026-11-30.md`
-- Historical open-source comparison: `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md`
+- Historical grade path/upstream comparison: `memory-bank/plans/2026-11-30-skill-pipeline/research/{grade-a-2026-11-30.md,open-source-comparison-2026-11-30.md}`
