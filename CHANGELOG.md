@@ -3,6 +3,31 @@
 All notable changes to this kit are documented here. Versions follow the plugin
 version in `.claude-plugin/plugin.json`.
 
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- Verification suite split into portable modules (`scripts/verify_core.py`, `verify_docs.py`, `verify_real_project.py`) with per-category checks, fail-closed feature gates, current-plan gates, targeted real-project gates and honest-limit probes.
+- Current-plan closure and real-project checks: `convergence.md` requirement, `features.json` gates for both feature plans, Ledgerly validation evidence (60 tests, 10 gates, static 48/48, outcome 7/0/0, bank 31/0) and temp-clone `implement-spec` evidence marked as not production.
+- Installer destination guards: explicit `--dest`, `--commands`, `--payload` and `--home` paths resolving to filesystem roots or configured/actual OS home directories are refused before writing; legitimate subdirectories under home remain allowed.
+- Recorded eval evidence and limits, including raw-answer rerun, real-menu DeepSeek/GLM-5.4, provider-limited copilot, and skill-following A/B caveats; no general or task-outcome lift claim.
+- Docs/evidence trim: compact performance metrics, historical rating/evidence pointers, archive and sidecar provenance notes, and archived session history.
+
+### Changed
+
+- `--payload` no longer copies recorded eval result/report documents (`evals/results-*.md`, `evals/results-live-*.md`, including the historical NOTE); it ships eval cases, outcome data and eval helpers only.
+- `README.payload.md`, `README.md` and `HANDOVER.md` align payload contents with the kit-repo evidence paths and current 83.0/B at AB record.
+- Plugin version bumped to 0.4.0; documentation date and verification checks updated for the 2026-12-23 tree.
+
+### Fixed
+
+- Payload static/outcome/bank checks and documentation checks cover excluded eval result documents without stale payload counts.
+- Verification and documentation checks updated for the 2026-12-23 tree; no Grade A or new rating claim.
+
+### Parked
+
+- macOS runtime, remote CI/push, live Codex/AntiGravity on target machines, manual UI/spreadsheet checks and further paid/new external rating remain parked.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

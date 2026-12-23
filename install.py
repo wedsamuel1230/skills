@@ -55,6 +55,14 @@ PAYLOAD_SCRIPTS: Tuple[str, ...] = (
     "new_verification_skill.py",
 )
 
+# Recorded eval result/report documents stay in the kit repo; the payload ships
+# only the runnable cases, outcome data and eval helpers.
+PAYLOAD_EVAL_EXCLUDED_PREFIXES: Tuple[str, ...] = ("results-",)
+
+
+def is_payload_eval_entry(path: Path) -> bool:
+    return not path.name.startswith(PAYLOAD_EVAL_EXCLUDED_PREFIXES)
+
 
 class InstallError(Exception):
     """A fail-closed installer error."""
@@ -530,6 +538,8 @@ def install_payload(dest_dir: str, force: bool, home: Optional[str]) -> None:
     evals_src = ROOT / "evals"
     if evals_src.is_dir():
         for entry in sorted(evals_src.iterdir()):
+            if not is_payload_eval_entry(entry):
+                continue
             target = evals_out / entry.name
             if entry.is_dir():
                 copy_payload_tree(entry, target, force, home_path, evals_out)

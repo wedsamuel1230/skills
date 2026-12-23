@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Durable decisions for the `skills` kit. One decision per file, numbered, immutable after acceptance. A changed decision gets a new ADR, and the old one is marked `Superseded by ADR-NNNN`.
+Durable decisions for the `skills` kit (index updated 2026-12-23). One decision per file, numbered, immutable after acceptance. A changed decision gets a new ADR, and the old one is marked `Superseded by ADR-NNNN`.
 
 | ADR | Status | Decision |
 |---|---|---|
