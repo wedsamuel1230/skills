@@ -21,7 +21,7 @@ Baseline/final vehicle: Ledgerly `D:/Github/skills-e2e-project-2026-12-23` at `4
 - **Skill-following evidence (no rating change):** #1 `evidence/live/skill-following-ab-2026-12-23.md` null 0/3 vs 0/3 (0.0 lift; rubric not changed; single model/n=3/structural regex); #2 `evidence/live/skill-following-ab-2-2026-12-23.md` primary 0/3 vs 3/3, full 0/3 vs 2/3, **caveat** sensitivity ~+33 pp; no general/task-outcome lift claim.
 - **implement-spec exercise:** `evidence/implement-spec-2026-12-23.md` PASS on temp Ledgerly clone, **not production** (44 tests, 46-46 contract, `check.py` OK; tracker/PR/code-review skipped); 38 files/678,598 B artifacts under `evidence/implement-spec/`.
 - **Runtime proofs:** Bash 3.2.57/Docker Linux and PowerShell/pwsh/Git Bash/WSL recorded; macOS/remote CI/live Codex/AntiGravity/manual UI parked.
-- **Rating/docs fixes:** rater-11 F1–F4/F6/F7 current-tree fixes recorded (archive AB source, convergence required, techContext/docs-trim/e2e refreshed, rating boundary AB); F5/F8–F10 limits tracked. Raw reports/review appends/Ledgerly untouched.
+- **Rating/docs fixes:** rater-11 F1–F4/F6/F7 current-tree fixes recorded (rating boundary AB, convergence required, techContext/docs-trim/e2e refreshed); current archive evidence names AD source with AB/Z/W historical; F5/F8–F10 limits tracked. Raw reports/review appends/Ledgerly untouched.
 
 ## Acceptance
 
