@@ -1,0 +1,17 @@
+Inspected the request and the relevant code (`models.py`, `storage.py`, `service.py`, `cli.py`, `server.py`, `web/`). The bottom-up order matches the dependency graph, so I'll pressure-test it layer by layer, starting with the service boundary.
+
+**First problem, before you write `export_transactions_csv`:** the spec's newline-quoting test is impossible through the current domain model.
+
+- `_clean_text()` in `ledgerly/models.py` rejects **every** character with `ord(char) < 32`.
+- `Transaction.__post_init__` calls it on `description`; `JsonStore.load()` re-validates every stored transaction through `Transaction.from_dict`.
+- So `\n` and `\r` can never exist in a valid transaction description. Commas and double quotes are fine; line breaks are not. Editing the JSON file by hand to add one turns `load()` into a `StorageError` (HTTP 500), not a CSV row.
+
+That means the required service test — *"a description containing a comma, a double quote, and a newline round-trips when parsed back with `csv.reader`"* — cannot pass through `export_transactions_csv` unless you change validation or test something other than the service method.
+
+**Decision to make now:** how do you resolve the newline case?
+
+1. **Keep validation untouched; extract a pure CSV formatter helper** that takes row data/strings, test comma/quote end-to-end through `export_transactions_csv`, and test newline quoting against the pure formatter with synthetic input. *(Recommended — preserves the domain contract and still proves the serializer handles line breaks if a future schema ever allows them.)*
+2. Relax `_clean_text` to permit newlines in descriptions. *(Widens the domain surface across CLI, API, UI, and display behavior for a hypothetical case; conflicts with "no unsupported changes" scope.)*
+3. Drop newline from the test and record an approved deviation in `FEATURE_REQUEST.md`. *(Smallest change, but loses the CSV-quoting guarantee.)*
+
+I recommend **option 1**. Which do you want?

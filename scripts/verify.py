@@ -517,6 +517,58 @@ def handover_zip_parked_problems(handover: str, zip_evidenced: bool) -> List[str
     return problems
 
 
+ARCHIVE_CONCRETE_RE = re.compile(
+    r"(?:9b3a8bc4|222a1404|ee79d925|5d0355|7b681d)"
+    r"|\b(?:3,?345,?140|3,?391,?917|3,?343,?790|3,?301,?945|3,?251,?954)\b"
+    r"|\b(?:483|495|475|467|459)\s+(?:entries/files|entries|files)\b",
+    re.IGNORECASE,
+)
+
+
+def stale_archive_claim_problems(text: str) -> List[str]:
+    hits: List[str] = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for segment in re.split(r"(?<=。)|(?<=\.)\s+|</(?:p|li|td|h\d|div)>", line):
+            if ARCHIVE_CONCRETE_RE.search(segment):
+                hits.append(f"{line_no}: {segment.strip()[:140]}")
+    return hits
+
+
+def readme_project_row_problems(text: str) -> List[str]:
+    for line in text.splitlines():
+        if not re.match(r"^\|\s*project\s*\|", line, re.IGNORECASE):
+            continue
+        problems: List[str] = []
+        if ".agents/commands/" not in line:
+            problems.append("missing .agents/commands/")
+        if ".opencode/commands/" in line and not (
+            "--payload" in line
+            and re.search(r"no\s+`?\.opencode/commands/?`?", line, re.IGNORECASE)
+        ):
+            problems.append("conflates standalone project target with --payload .opencode/commands/")
+        return problems
+    return ["missing project target row"]
+
+
+SKILL_FOLLOWING_OVERCLAIM_RE = re.compile(
+    r"(?:skill-following|grill-me\s+A/B)[^\n]{0,180}"
+    r"\b(?:proves|demonstrates|shows|yields?|achieves?)\b[^\n]{0,80}"
+    r"\b(?:positive\s+)?(?:lift|improvement|gain)\b",
+    re.IGNORECASE,
+)
+
+
+def skill_following_overclaim_problems(text: str) -> List[str]:
+    hits: List[str] = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for segment in re.split(r"(?<=。)|(?<=\.)\s+|</(?:p|li|td|h\d|div)>", line):
+            if SKILL_FOLLOWING_OVERCLAIM_RE.search(segment) and not re.search(
+                r"\b(?:null|no|not|zero|0\.0|0/3|none)\b", segment, re.IGNORECASE
+            ):
+                hits.append(f"{line_no}: {segment.strip()[:140]}")
+    return hits
+
+
 def detail_of(result: subprocess.CompletedProcess) -> str:
     text = (result.stderr or result.stdout or "").strip()
     if not text:
@@ -796,6 +848,10 @@ def check_installer(c: Checker) -> None:
             skill_count(project / ".agents" / "skills") == 27
             and md_count(project / ".agents" / "commands") == 10,
             "project target installs 17 skills, 10 wrappers and 10 raw commands",
+        )
+        c.check(
+            not (project / ".opencode" / "commands").exists(),
+            "standalone project target does not create .opencode/commands",
         )
         c.check(
             "--target all includes the project target" in result.stderr
@@ -1566,17 +1622,24 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)\b"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)\b"
     r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
 )
 STALE_CURRENT_RATING_RE = re.compile(
     r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
-    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
-    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
     r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
-    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)",
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)",
+    re.IGNORECASE,
+)
+# Current score 87.0 is valid only at R; old current claims at M/P remain stale.
+STALE_CURRENT_87_RE = re.compile(
+    r"(?:\bcurrent\b[^.;\n]{0,220}\b(?:rating|headline|criteria|verdict)\b"
+    r"|本輪[^.;\n]{0,100}|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:])"
+    r"[^.;\n]{0,260}(?<![\d.])87(?:\.0)?(?!\.\d)[^.;\n]{0,140}\b(?:M|P|45fe1bc|aa19cf3)\b",
     re.IGNORECASE,
 )
 CURRENT_SELF_REFUTING_RE = re.compile(
@@ -1636,6 +1699,9 @@ def stale_current_claim_problems(text: str) -> List[str]:
             if CURRENT_HISTORICAL_RE.search(segment):
                 continue
             if STALE_CURRENT_RATING_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
+                continue
+            if STALE_CURRENT_87_RE.search(segment):
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_SELF_REFUTING_RE.search(segment):
@@ -3700,14 +3766,135 @@ def check_docs(c: Checker) -> None:
         f"missing={missing_rater6}",
     )
 
+    rater7_raw = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-2.md"
+    rater7_prompt = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-final-verdict-2.md"
+    rater7_metadata = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final-verdict-2.md"
+    missing_rater7 = [rel for rel in (rater7_raw, rater7_prompt, rater7_metadata) if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_rater7,
+        "rater-7 raw report, prompt and metadata exist",
+        f"missing={missing_rater7}",
+    )
+    rater7_hash_ok = (
+        (ROOT / rater7_raw).is_file()
+        and hashlib.sha256((ROOT / rater7_raw).read_bytes()).hexdigest()
+        == "38046bd8e51cf4da28d458165b109503505220a03e34765854bd0a8a8b95d59f"
+    )
+    c.check(
+        rater7_hash_ok,
+        "rater-7 raw report sha256 matches recorded 38046bd8...",
+        f"ok={rater7_hash_ok}",
+    )
+
+    sf_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2026-12-23.md"
+    sf_dir = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following"
+    sf_hashes = {
+        sf_report: "6c53253c1031017125f9552f1e26c0092cc076813461f14729bed73f2bbfa314",
+        f"{sf_dir}/preregistration.md": "6f22866471ba10087c74c4fa09d9c63c0fbc74df6ba326f4211b8b4771368177",
+        f"{sf_dir}/results.json": "4222189e70d57b953ce196863f21544d09469092d08e1ac6ca7cd2440413dd41",
+        f"{sf_dir}/grader.py": "c5090f38e19cd94bd6e05983a083a8afe289e708b4f275022d33da07f4a32082",
+        f"{sf_dir}/prompt.txt": "11871df7598b65fedaf1870184bffd2d391d87063fa42420b0c4cc18dac69a1c",
+        f"{sf_dir}/runner.sh": "39d7b04481da8048cf23dd04ec02144d3f52efefa09501fd4c5540fb53826d1b",
+        f"{sf_dir}/runs/control-t1/session.jsonl.gz": "ccf1f27dc7db8fb5563d0db271a6ba1765a1638440748011875393fc4300b03c",
+        f"{sf_dir}/runs/control-t2/session.jsonl.gz": "2d018562db473d5cbc3b18f9386de1932bdfa3af90c0b7f7431b1d235e13181c",
+        f"{sf_dir}/runs/control-t3/session.jsonl.gz": "376e59f7d40332975a776139ba9d1c7db545858d1b9f98bdc04c2e8a8ae57bf2",
+        f"{sf_dir}/runs/kit-t1/session.jsonl.gz": "9af311d3b07ab44ce4eb54e2280be0cbdae124da3964233ef298bc562b5bfc13",
+        f"{sf_dir}/runs/kit-t2/session.jsonl.gz": "4d7d6102afba8eaa681e6df43fef04cde5fa129559f41674130077c1dbdad27b",
+        f"{sf_dir}/runs/kit-t3/session.jsonl.gz": "f5ed270faa7449be8fdf8457150726c8550b7e97d80c05c38c4ead05b05094ea",
+    }
+    sf_hash_problems = [
+        rel
+        for rel, expected in sf_hashes.items()
+        if not (ROOT / rel).is_file()
+        or hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != expected
+    ]
+    c.check(
+        not sf_hash_problems,
+        "skill-following A/B report/core artifacts/raw session gz match recorded SHA-256",
+        f"mismatch={sf_hash_problems}",
+    )
+    sf_files = [p for p in (ROOT / sf_dir).rglob("*") if p.is_file()]
+    sf_bytes = sum(p.stat().st_size for p in sf_files)
+    sf_strays = [
+        p.relative_to(ROOT).as_posix()
+        for p in sf_files
+        if p.name == "__pycache__" or p.suffix in {".pyc", ".pyo"}
+    ]
+    c.check(
+        len(sf_files) == 89 and sf_bytes == 1449941 and not sf_strays,
+        "skill-following artifact contains 89 files/1,449,941 bytes with no caches",
+        f"files={len(sf_files)} bytes={sf_bytes} strays={sf_strays[:5]}",
+    )
+    sf_docs = (
+        "README.md",
+        "HANDOVER.md",
+        "evals/README.md",
+        "RATING-EVIDENCE.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/SESSION-INDEX.md",
+        "memory-bank/SESSION.md",
+        "memory-bank/logs/2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "docs/evidence-history.md",
+        "docs/rating-history.md",
+    )
+    missing_sf_refs = [
+        rel for rel in sf_docs if "skill-following-ab-2026-12-23.md" not in read_file(ROOT / rel)
+    ]
+    c.check(
+        not missing_sf_refs,
+        "required docs reference the skill-following A/B report",
+        f"missing={missing_sf_refs}",
+    )
+    sf_combined = "\n".join(read_file(ROOT / rel) for rel in sf_docs)
+    sf_summary_ok = (
+        "0/3" in sf_combined
+        and "0.0" in sf_combined
+        and "null" in sf_combined.lower()
+        and "skill://grill-me" in sf_combined
+        and "skill://grilling" in sf_combined
+        and "pre-registered" in sf_combined.lower()
+        and "single model" in sf_combined.lower()
+        and "n=3" in sf_combined.lower()
+        and "structural regex" in sf_combined.lower()
+        and "not changed" in sf_combined.lower()
+    )
+    c.check(
+        sf_summary_ok,
+        "skill-following docs state null 0/3 lift, rubric unchanged, bundled control skill and limits",
+        "summary-facts-incomplete",
+    )
+    sf_overclaim_docs = [
+        rel
+        for rel in sf_docs
+        if skill_following_overclaim_problems(read_file(ROOT / rel))
+    ]
+    c.check(
+        not sf_overclaim_docs,
+        "skill-following docs do not overclaim positive lift",
+        f"overclaim={sf_overclaim_docs}",
+    )
+    sf_overclaim_neg = "Skill-following A/B proves positive lift over control."
+    sf_overclaim_ok = "Skill-following A/B overall is null (0/3 vs 0/3, 0.0 lift); no general capability claim."
+    c.check(
+        bool(skill_following_overclaim_problems(sf_overclaim_neg))
+        and not skill_following_overclaim_problems(sf_overclaim_ok),
+        "skill-following overclaim probe flags positive-lift claim and allows null-lift wording",
+        f"neg={skill_following_overclaim_problems(sf_overclaim_neg)} "
+        f"allowed={skill_following_overclaim_problems(sf_overclaim_ok)}",
+    )
+
     session_index = read_file(ROOT / "memory-bank" / "SESSION-INDEX.md")
     c.check(
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "13 current" in session_index
+        and "15 current" in session_index
         and "11 older" in session_index
-        and ("85.0/B" in session_index or "85.0/100" in session_index),
+        and ("87.0/B" in session_index or "87.0/100" in session_index),
         "SESSION-INDEX.md indexes current and archived entries and links both files",
     )
 
@@ -3778,6 +3965,67 @@ def check_docs(c: Checker) -> None:
         and "1/17" in notice
         and ("blocked" in notice.lower() or "unverified" in notice.lower()),
         "NOTICE records partial independent provenance (16/17 online, hook pin blocked)",
+    )
+
+    archive_current_docs = (
+        "README.md",
+        "README.payload.md",
+        "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "pages/skills-pipeline.html",
+        "evals/README.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/projectbrief.md",
+        "memory-bank/master-plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md",
+    )
+    archive_hits: List[str] = []
+    for rel in archive_current_docs:
+        for problem in stale_archive_claim_problems(read_file(ROOT / rel)):
+            archive_hits.append(f"{rel}:{problem}")
+    c.check(
+        not archive_hits,
+        "current docs do not claim concrete current-archive hashes/sizes/entry counts",
+        f"stale={archive_hits[:10]}",
+    )
+    archive_negative_probes = (
+        "P archive inspected by rater-6: 9b3a8bc4... 483 entries/files.",
+        "R archive current sha256 222a1404... 495 files.",
+        "Current archive is 3,391,917 bytes with 495 files.",
+    )
+    archive_allowed_probes = (
+        "Final release archive is built from this final frozen commit tree; exact SHA-256/size/entries/integrity/parity are in external sidecar D:/Github/skills-2026-12-23.zip.sha256.",
+        "Earlier archives are historical/superseded in docs/rating-history.md.",
+    )
+    c.check(
+        all(stale_archive_claim_problems(probe) for probe in archive_negative_probes),
+        "stale-archive probes flag concrete P/R archive hashes, sizes or entry counts",
+        f"probes={[bool(stale_archive_claim_problems(p)) for p in archive_negative_probes]}",
+    )
+    c.check(
+        not any(stale_archive_claim_problems(probe) for probe in archive_allowed_probes),
+        "generic final-frozen-tree + external-sidecar archive wording is not flagged",
+        f"allowed={[bool(stale_archive_claim_problems(p)) for p in archive_allowed_probes]}",
+    )
+    project_row_problems = readme_project_row_problems(readme)
+    c.check(
+        not project_row_problems,
+        "README project target row distinguishes standalone .agents/commands from --payload .opencode commands",
+        f"problems={project_row_problems}",
+    )
+    project_negative_probe = "| project | `--target project` | `.agents/skills` | `.agents/commands/` + `.opencode/commands/` |"
+    project_allowed_probe = "| project | `--target project` | `.agents/skills` | `.agents/commands/` (standalone; no `.opencode/commands/`); `--payload` writes `.opencode/commands/` + `.agents/commands/` |"
+    c.check(
+        bool(readme_project_row_problems(project_negative_probe))
+        and not readme_project_row_problems(project_allowed_probe),
+        "README project-row probe flags standalone/.payload command conflation and allows the corrected row",
+        f"neg={readme_project_row_problems(project_negative_probe)} "
+        f"allowed={readme_project_row_problems(project_allowed_probe)}",
     )
 
     round7_artifacts = {
@@ -3973,7 +4221,7 @@ def check_docs(c: Checker) -> None:
         and "real-menu" in explainer
         and "32／32" in explainer
         and "49c3cc0" in explainer
-        and "final post-round-6" in explainer
+        and "final frozen commit tree" in explainer
         and "D:/Github/skills-2026-12-23.zip.sha256" in explainer
         and "disable-model-invocation: true" in explainer
         and not stale_current_claim_problems(explainer)
@@ -4076,18 +4324,19 @@ def check_docs(c: Checker) -> None:
         "Current recorded rating is 85.5/B.",
         "Current external fresh-context verdict：87.0／100（B）at frozen snapshot M `45fe1bc`.",
         "Current recorded rating remains 87.0/B at M `45fe1bc`.",
+        "Current recorded rating is 85.0/B at P `aa19cf3`.",
     )
     r5_allowed_probes = (
         "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
         "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
-        "Current external fresh-context verdict：85.0／100（B）at frozen snapshot P `aa19cf3`.",
+        "Current external fresh-context verdict：87.0／100（B）at frozen commit R `cd6f05b`.",
         "Historical record: 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
         "Prior external 87.0/B at `45fe1bc` is historical.",
-        "Current recorded rating is 85.0/B at P `aa19cf3`.",
+        "Current recorded rating is 87.0/B at R `cd6f05b`.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),
-        "stale-rating fixtures flag old 84/85/85.5/86.5/87/88 current claims",
+        "stale-rating fixtures flag old 84/85/85.5/86.5/88 and old M/P 87 current claims",
         f"probes={[bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes]}",
     )
     c.check(

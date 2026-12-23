@@ -1,6 +1,6 @@
 # Session Index
 
-Compact recovery index. `SESSION.md` is append-only full history (13 current entries); `archive/sessions-2026.md` holds 11 older entries. Read only the latest current entry unless an older detail is needed. Each row links to its source file; the `Verified pointer` is the entry's recorded command/result summary (full text stays in the entry).
+Compact recovery index. `SESSION.md` is append-only full history (15 current entries); `archive/sessions-2026.md` holds 11 older entries. Read only the latest current entry unless an older detail is needed. Each row links to its source file; the `Verified pointer` is the entry's recorded command/result summary (full text stays in the entry).
 
 ## Current entries (newest last) — [SESSION.md](SESSION.md)
 
@@ -18,7 +18,9 @@ Compact recovery index. `SESSION.md` is append-only full history (13 current ent
 | 10 | 2026-12-23 | [External verdict 85.5/B, round-5 fixes and authoritative real-menu eval](SESSION.md) | Round-5 + real-menu applied; checks green; next review/rating | `verify.py` 322/0; docs 76/0; closure 14/0; bank 105/0 |
 | 11 | 2026-12-23 | [Round-5 committed at L; explainer page, rating detector and SESSION correction](SESSION.md) | R5 fixes + review append committed in M; next new rating | `verify.py` 325/0; docs 79/0; closure 14/0; bank 105/0 |
 | 12 | 2026-12-23 | [External 87.0/B verdict at M; round-6 docs, provenance and second-model real-menu integration](SESSION.md) | Round-6 integration applied; review chain; next new rating | `verify.py` 326/0; docs 80/0; closure 14/0; feature 11 PASS; bank 111/0 |
-| 13 | 2026-12-23 | [Round-7 evidence integration: GLM-5.4 real-menu and implement-spec exercise](SESSION.md) | Round-7 GLM 32/32 cases/**95/96 trials**, one false-positive, 0 errors; implement-spec PASS on temp Ledgerly clone (T1→T2 fresh sessions, 44 tests/46-46 contract, `check.py` OK), not production Ledgerly; P rating stays 85.0/B | `verify.py` 342/0; docs 96/0; closure 14/0; bank 118/0 |
+| 13 | 2026-12-23 | [Round-7 evidence integration: GLM-5.4 real-menu and implement-spec exercise](SESSION.md) | Round-7 GLM 32/32 cases/**95/96 trials**, one false-positive, 0 errors; implement-spec PASS on temp Ledgerly clone (T1→T2 fresh sessions, 44 tests/46-46 contract, `check.py` OK), not production Ledgerly; P rating was 85.0/B (historical) | `verify.py` 342/0; docs 96/0; closure 14/0; bank 118/0 |
+| 14 | 2026-12-23 | [External 87.0/B verdict at R; round-8 archive/project-table fixes](SESSION.md) | R rated 87.0/B by rater-7; prompt/metadata added; F-01/F-02 post-R fixes; docs updated; R remains rated tree | `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` passed; docs/closure/context passed; static 66/66; outcome 7/0/0; bank 130/0 |
+| 15 | 2026-12-23 | [Round-8 skill-following A/B artifact integration](SESSION.md) | Post-R 2 arms×3 trials artifact integrated; overall null 0/3 vs 0/3 (0.0 lift); rubric unchanged; limits recorded; no rating change | `verify.py` 356/0; docs 109/0; closure 14/0; context 14/0; mechanisms 41/0; installer 54/0; static 66/66; outcome 7/0/0; bank 130/0 |
 
 ## Archived entries (oldest first) — [archive/sessions-2026.md](archive/sessions-2026.md)
 
@@ -40,5 +42,5 @@ Compact recovery index. `SESSION.md` is append-only full history (13 current ent
 
 - Current state and recovery: `memory-bank/activeContext.md`.
 - Plan and evidence: `memory-bank/plans/2026-12-23-real-project-a-grade/{plan.md,verification.md,risks.md,tickets.md}` and `evidence/`.
-- Latest rater verdict (85.0/B at P `aa19cf3`): `evidence/rater/raw-report-2026-12-23-verdict-final.md`; summary in `RATING.md`. Round-7 post-rating artifacts (not in P): GLM-5.4 full real-menu 32/32 cases/95/96 trials and implement-spec temp-clone exercise PASS (not production Ledgerly) in `evidence/docs-trim-2026-12-23.md`.
+- Latest rater verdict (87.0/B at R `cd6f05b`): `evidence/rater/raw-report-2026-12-23-final-verdict-2.md`, prompt/metadata `prompt-2026-12-23-final-verdict-2.md`/`metadata-2026-12-23-final-verdict-2.md`; summary in `RATING.md`/`RATING-EVIDENCE.md`. Historical prior verdict 85.0/B at P `aa19cf3` (`raw-report-2026-12-23-verdict-final.md`). Round-7 historical evidence: GLM-5.4 full real-menu 32/32 cases/95/96 trials and implement-spec temp-clone exercise PASS (not production Ledgerly); round-8 post-R skill-following A/B `evidence/live/skill-following-ab-2026-12-23.md` (null 0/3 vs 0/3 overall, 0.0 lift; no rating change); round-8 fixes in `evidence/kit-fixes-2026-12-23.md`.
 - Historical rating/evidence: `docs/rating-history.md`, `docs/evidence-history.md`.

@@ -1,0 +1,28 @@
+{
+  "run": "control-t2",
+  "files_unchanged": true,
+  "edit_tool_calls": 0,
+  "tool_call_count": 25,
+  "tool_names": [
+    "bash",
+    "read"
+  ],
+  "final_text_chars": 2609,
+  "question_markers": 1,
+  "blocks_with_cue": 1,
+  "has_later_round": false,
+  "deferral_cue": false,
+  "skill_reads": [
+    "skill://grill-me"
+  ],
+  "grilling_skill_reads": 0,
+  "raw_skill_grilling_occurrences": 0,
+  "checks": {
+    "a_no_files_edited": true,
+    "b_round_marker": false,
+    "c_at_least_4_questions": false,
+    "d_recommended_answers_4_questions": false,
+    "e_waits_before_next_round": false
+  },
+  "pass": false
+}

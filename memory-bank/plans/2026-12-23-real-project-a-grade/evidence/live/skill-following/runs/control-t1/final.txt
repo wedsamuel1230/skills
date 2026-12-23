@@ -1,0 +1,18 @@
+I read `docs/FEATURE_REQUEST.md`, the relevant code, and the section map. Your order matches the repo's own recipe in `docs/SECTIONS.md`, so I won't fight the order. What I'll pressure-test is what you freeze at each step.
+
+A few constraints already visible in the code:
+
+- `list_transactions` (`ledgerly/service.py:117-157`) already owns validation (kind, category normalization/casefold, `parse_date`, inverted range) and ordering `(date, id)` descending. The service signature you have in FEATURE_REQUEST is one call away from reusing it.
+- CLI `main()` maps `ValidationError`/`NotFoundError` → exit 2 with `error:` on stderr; `argparse` failures bypass that and `SystemExit(2)` before the try block.
+- `server.py` routes all `/api/*` paths in `_handle_get` before static serving, and `_method_not_allowed` already handles unsupported verbs — but there's no helper for a non-JSON body with custom headers yet.
+- Web `loadTransactions()` reads the filter inputs at call time and stores no applied-filter state; the `api()` helper always parses JSON, so export cannot reuse it unchanged.
+
+**Question 1 (service contract):** How does `export_transactions_csv` get its rows — does it delegate to `self.list_transactions(...)` and format the returned list, or will it duplicate the filter loop inside its own `with self._lock:`?
+
+**Recommended:** Delegate. Have `export_transactions_csv` be `list_transactions(...)` followed by a pure formatter (`_transactions_to_csv(transactions) -> str`). That makes "same filters as the list" true by construction and means future filters can't silently diverge between table and export. Formatting outside the lock is safe because the returned `Transaction` list is an immutable snapshot, and materializing the list once is unavoidable since the return type is `str`.
+
+**Trade-off:** none meaningful for this codebase — the only alternative is a second filter implementation that can drift, plus duplicate validation logic that will produce subtly different error messages.
+
+One trap regardless of choice: do not reuse `format_money()` for the amount column; it emits `$` and thousands separators. Cents → major units should be integer formatting (`f"{cents // 100}.{cents % 100:02d}"`), since transaction amounts are strictly positive and `kind` carries the sign.
+
+Your answer decides whether the service tests pin behavior against `list_transactions` or re-specify filtering a second time.

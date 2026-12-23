@@ -2,12 +2,12 @@
 
 Historical evidence narratives and review-chain details moved out of `RATING-EVIDENCE.md`. All raw reports, raw JSONL/gzip, JSON results and review appends remain in place unedited under `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/` and `evals/`.
 
-## Current external verdict — 85.0/B at P (external-rater-6)
+## Prior external verdict — 85.0/B at P (external-rater-6; historical)
 
-- Raw report: `evidence/rater/raw-report-2026-12-23-verdict-final.md` (sha256 `86e5558647903d28f4babacaa84b2920437242e76e01409bfecf8089c39d0d84`); prompt/metadata: `evidence/rater/prompt-2026-12-23-verdict-final.md`, `metadata-2026-12-23-verdict-final.md`; session `external-rater-6`, one turn, 257 records.
+- Raw report: `evidence/rater/raw-report-2026-12-23-verdict-final.md` (sha256 `86e5558647903d28f4babacaa84b2920437242e76e01409bfecf8089c39d0d84`); prompt/metadata: `evidence/rater/prompt-2026-12-23-verdict-final.md`, `metadata-2026-12-23-verdict-final.md`; session `external-rater-6`, one turn, 257 records. Historical after rater-7's 87.0/B at R `cd6f05b`.
 - Criteria: Workflow 13.0/15, Install 14.0/15, Verification 17.0/20, Skill quality/provenance 13.5/15, Context economy 7.5/10, Continuity 8.5/10, Docs honesty/maintainability 8.5/10, Eval realism 3.0/5 → 85.0/100 (B).
 - Findings: F-01 stale current counts in plan/verification; F-02 upstream `memory-bank-management` `uv`/missing-template divergence; F-03 eval realism ceiling; F-04 context economy; F-05 regex sensor monolith; F-06 honestly parked surfaces; F-07 archive/evidence integrity verified.
-- Post-verdict docs/context trim: `evidence/docs-trim-2026-12-23.md` (post-P changes in this tree; P remains the rated tree; next external fresh-context rating follows this final frozen tree; no new rating claim).
+- Post-P docs/context trim (historical): `evidence/docs-trim-2026-12-23.md`. P was historical after R `cd6f05b`; current rating is 87.0/B at R; no new rating claim from these fixes.
 
 ## Prior external verdicts (historical)
 
@@ -38,6 +38,13 @@ Historical evidence narratives and review-chain details moved out of `RATING-EVI
 - **Manifest/date/hash fixes:** manifest final hash `bdb2714ff05217f6b7c085598d661bbe91acec910b9d4850e0d7d225f3da35a9`; snapshot date 2026-12-22 vs release/validation 2026-12-23; F-07 wording; stale-claim detectors and probes in `scripts/verify.py`.
 - **Parked items:** remote CI matrix/push (owner Wed), macOS runtime, live Codex/AntiGravity, human manual Ledgerly UI/spreadsheet checks (`Manual: not performed`), further paid evals/new external rating (approval + pinned model required); further live/paid run not performed; no Grade A claim.
 
+## Round-8 skill-following A/B evidence (post-R, 2026-12-23; rating unchanged)
+
+- **Report:** `evidence/live/skill-following-ab-2026-12-23.md` (sha256 `6c53253c1031017125f9552f1e26c0092cc076813461f14729bed73f2bbfa314`); **artifact directory:** `evidence/live/skill-following/` (89 files, 1,449,941 bytes): `preregistration.md` sha `6f22866471ba10087c74c4fa09d9c63c0fbc74df6ba326f4211b8b4771368177`, `results.json` sha `4222189e70d57b953ce196863f21544d09469092d08e1ac6ca7cd2440413dd41`, `grader.py` sha `c5090f38e19cd94bd6e05983a083a8afe289e708b4f275022d33da07f4a32082`, `prompt.txt` sha `11871df7598b65fedaf1870184bffd2d391d87063fa42420b0c4cc18dac69a1c`, `runner.sh` sha `39d7b04481da8048cf23dd04ec02144d3f52efefa09501fd4c5540fb53826d1b`; 6 raw `runs/*/session.jsonl.gz` present (control `ccf1f27d...`, `2d018562...`, `376e59f7...`; kit `9af311d3...`, `4d7d6102...`, `f5ed270f...`).
+- **Setup:** 2 arms×3 trials on Ledgerly `4174309` (`omp/19.8.9`, `opencode-go/deepseek-v4.1-flash`): control plain copy with temp HOME + 0 installed skills vs kit payload/home 17 skills; all 6 exit 0, no edits.
+- **Result (pre-registered rubric fixed before outputs; not changed):** all-5-checks overall **control 0/3 vs kit 0/3 (null, 0.0 lift)** because neither arm emitted literal `Round 1`; subchecks: ≥4 numbered questions/recommendation blocks kit 3/3 vs control 0/3, waits/no Round2 0/3 both, no edits 3/3 both; kit read `skill://grilling` 3/3, control read omp-bundled `skill://grill-me` 3/3 (control not skill-free).
+- **Limits:** single model, one task, n=3, structural regex rubric, control has adjacent bundled skill; no general/capability lift claim; current rating remains 87.0/B at R and is not changed by this post-R evidence.
+
 ## Sources index
 
 | ID | Path | What it shows |
@@ -46,8 +53,8 @@ Historical evidence narratives and review-chain details moved out of `RATING-EVI
 | S2–S12 | Root skill folders | Pipeline skills and bank workflow |
 | S13–S15 | `memory-bank-management/SKILL.md`, references, `setup-matt-pocock-skills/SKILL.md` | Bank read order/lifecycle; setup workflow; upstream divergence noted in NOTICE/README |
 | S16 | `ask-matt/SKILL.md` (not bundled) | Harness phase-boundary model |
-| S17 | `evidence/rater/raw-report-2026-12-23-verdict-final.md` | Current external verdict 85.0/B at P; prompt/metadata verdict-final alongside |
-| S17a–S20 | Prior rater reports | Historical 87.0/B, 85.5/B, 88.0/B, 86.5/B, 84.0/B |
+| S17 | `evidence/rater/raw-report-2026-12-23-final-verdict-2.md` | Current external verdict 87.0/B at R; prompt/metadata final-verdict-2 alongside |
+| S17a–S20 | Prior rater reports | Historical 85.0/B at P (`raw-report-2026-12-23-verdict-final.md`), 87.0/B at M, 85.5/B at K, 88.0/B, 86.5/B, 84.0/B |
 | S21 | `evidence/{bash32,docker}-2026-12-23.md` | Real Bash 3.2.57 and Docker Linux runtime proofs |
 | S22 | `evidence/live/{harness,ab,artifacts/MANIFEST.md}` | Harness session, A/B null lift, preserved artifacts |
 | S23 | `evals/results-live-2026-12-23-realmodel.md`, `evidence/live/real-menu-2026-12-23.md` | Authoritative real-menu run |

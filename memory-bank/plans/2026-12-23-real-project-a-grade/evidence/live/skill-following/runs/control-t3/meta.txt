@@ -1,0 +1,6 @@
+arm=control
+trial=3
+model=opencode-go/deepseek-v4.1-flash
+harness=omp/19.8.9
+date=2026-12-23
+command=omp -p --no-session --auto-approve --mode json --model opencode-go/deepseek-v4.1-flash --max-time 300 <prompt>

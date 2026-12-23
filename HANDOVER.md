@@ -29,14 +29,14 @@ Python >= 3.9 is the only prerequisite. Installation is copy-only; it never runs
 ./install.sh --target claude       # ~/.claude/skills + commands
 ./install.sh --target codex        # ~/.agents/skills (legacy ~/.codex/skills deprecated)
 ./install.sh --target antigravity  # ~/.gemini/config/skills
-./install.sh --target project      # $PWD/.agents/skills + commands
+./install.sh --target project      # $PWD/.agents/skills + .agents/commands
 ./install.sh --target all          # all five targets
 ./install.sh --target omp --payload /path/to/repo
 ```
 
 Windows: `.\install.ps1 --target omp` (see `README.md` for browser-download `Unblock-File` and `ExecutionPolicy Bypass` fallbacks). Every target gets the ten commands; invocation differs — OMP, Claude Code, opencode and AntiGravity use `/pipeline`; Codex uses `$pipeline` or the `/skills` menu.
 
-Notes: `--target project` writes to `$PWD/.agents` (17 skills + 10 wrappers, 10 raw commands; `--dest PATH` for another repo). `--target all` includes `project`, so run it from the intended repo. `--payload PATH` installs the pipeline into a project and keeps `.agents/skills/` to the bundled skills (no wrappers); then open that repo and run `/setup`.
+Notes: standalone `--target project` writes to `$PWD/.agents` (17 skills + 10 wrappers in `.agents/skills/`, 10 raw commands in `.agents/commands/`, no `.opencode/commands/`; `--dest PATH` for another repo). `--target all` includes `project`, so run it from the intended repo. `--payload PATH` installs the pipeline into a project and keeps `.agents/skills/` to the 17 bundled skills (no wrappers) while writing 10 commands in `.opencode/commands/` and 10 in `.agents/commands/`; then open that repo and run `/setup`.
 
 ## 3. Learning path
 
@@ -100,10 +100,10 @@ python scripts/verify.py --check supply-chain
 
 ## 8. Current state (2026-12-23)
 
-- **Current recorded rating:** independent external fresh-context **85.0/100 (B)** at frozen snapshot P `aa19cf306ef78a8217a2805fe2585d3d33208992` (rater-6; raw report `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-verdict-final.md`, sha256 `86e55586...`; prompt/metadata `prompt-2026-12-23-verdict-final.md`/`metadata-2026-12-23-verdict-final.md`; criteria W13/I14/V17/S13.5/C7.5/Cont8.5/Docs8.5/Eval3.0; high confidence; no P0). P is the rated tree; next external fresh-context rating follows this final frozen tree; no Grade A claim. Prior 87.0/B at M and earlier ratings are historical; see `docs/rating-history.md`.
+- **Current recorded rating:** independent external fresh-context **87.0/100 (B)** at frozen commit R `cd6f05b2af4e756bba2c5ae382244d5e8f006d6f` (rater-7; raw report `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-2.md`, sha256 `38046bd8...`; prompt/metadata `prompt-2026-12-23-final-verdict-2.md`/`metadata-2026-12-23-final-verdict-2.md`; criteria W13.5/I14/V17.5/S13.5/C8.5/Cont8.5/Docs8.0/Eval3.5; high confidence ~0.85; no P0). R is the rated tree; final release archive is built from this final frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next external fresh-context rating follows this final frozen tree; no Grade A claim. Prior 85.0/B at P, 87.0/B at M and earlier ratings are historical; see `docs/rating-history.md`.
 - **Ledgerly validation:** `memory-bank/plans/2026-12-23-real-project-a-grade/` validated on Ledgerly (`D:/Github/skills-e2e-project-2026-12-23`, `49c3cc0`, 60 tests, 10/10 gates, static 48/48, outcome 7/0/0, bank 31/0, pack parity 28/28); review chain/appends in `evidence/kit-review-fresh.md`.
-- **Latest docs/context trim (post-P, in this tree):** `evidence/docs-trim-2026-12-23.md` — terse activeContext + SESSION-INDEX, trimmed README/RATING with history in `docs/`, F-01/F-02 fixes; P remains the rated tree.
-- **Round-7 post-rating evidence (post-P, in this tree; not in P):** GLM-5.4 full real-menu 32/32 cases/95/96 trials, one false-positive negative, 0 errors (`evals/results-live-2026-12-23-realmodel-glm-5.4.md` sha256 `13d6405a...`; evidence copy same; raw gzip `evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz` sha256 `9ec91342...`; report `evidence/live/real-menu-glm-5.4-2026-12-23.md`); two strong models now 32/32 cases. `implement-spec` exercise PASS on temp Ledgerly baseline clone (`evidence/implement-spec-2026-12-23.md`): branch `exercise/implement-spec`, T1→T2 vertical graph, fresh `omp` sessions `01a2a0ca...` (T1 commit `7e7405e`, merge `10a3e1b`) and `01a2a0cb...` (T2 commit `492424c`, merge `00f5b77`), baseline 39 tests → T1 41 tests/15-15 contract → T2/final 44 tests/46-46 contract + `check.py` OK; temp clone only, not production Ledgerly; no tracker/PR/code-review-agent run. Current rating stays 85.0/B at P until new rating; no A claim.
+- **Latest docs/context trim and round-8 metrics:** `evidence/docs-trim-2026-12-23.md` — terse activeContext + SESSION-INDEX, trimmed README/RATING with history in `docs/`; rater-7 F-01/F-02 archive-doc and project-table fixes with red/green in `evidence/kit-fixes-2026-12-23.md`. Archive metadata is generic here; exact archive SHA/size/entries/integrity/parity live in external sidecar `D:/Github/skills-2026-12-23.zip.sha256`.
+- **Round-7 post-rating evidence (historical post-P; included in this post-R tree; not in P):** GLM-5.4 full real-menu 32/32 cases/95/96 trials, one false-positive negative, 0 errors (`evals/results-live-2026-12-23-realmodel-glm-5.4.md` sha256 `13d6405a...`; evidence copy same; raw gzip `evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz` sha256 `9ec91342...`; report `evidence/live/real-menu-glm-5.4-2026-12-23.md`); two strong models now 32/32 cases. `implement-spec` exercise PASS on temp Ledgerly baseline clone (`evidence/implement-spec-2026-12-23.md`): branch `exercise/implement-spec`, T1→T2 vertical graph, fresh `omp` sessions `01a2a0ca...` (T1 commit `7e7405e`, merge `10a3e1b`) and `01a2a0cb...` (T2 commit `492424c`, merge `00f5b77`), baseline 39 tests → T1 41 tests/15-15 contract → T2/final 44 tests/46-46 contract + `check.py` OK; temp clone only, not production Ledgerly; no tracker/PR/code-review-agent run. Current recorded rating is 87.0/B at R `cd6f05b`; no A claim.
 
 Parked — not claimed as done:
 - Remote CI matrix and any remote push — parked; requires Wed's confirmation.
@@ -111,6 +111,8 @@ Parked — not claimed as done:
 - Live Codex/AntiGravity runtime — parked.
 - Human manual Ledgerly UI visual/mobile and spreadsheet-open checks — parked (`Manual: not performed`).
 - Further paid evaluations and a new external fresh-context rating — require separate approval and a pinned model.
+
+- **Round-8 skill-following A/B (post-R evidence; not in R; no rating change):** `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2026-12-23.md` (sha256 `6c53253c...`; 89 files/1.4 MB under `evidence/live/skill-following/`) — 2 arms×3 trials on Ledgerly `4174309` (`omp/19.8.9`, DeepSeek), control 0-skill home vs kit payload/17 skills; all 6 exit 0, no edits. Pre-registered rubric (not changed): overall all-5-checks **control 0/3 vs kit 0/3 (null, 0.0 lift)** because neither arm emitted literal `Round 1`; subchecks: ≥4 numbered questions/recommendation blocks kit 3/3 vs control 0/3, waits/no Round2 0/3 both, no edits 3/3 both; kit read `skill://grilling` 3/3, control read omp-bundled `skill://grill-me` 3/3 (control not skill-free). Limits: single model, one task, n=3, structural regex rubric, control has adjacent bundled skill; no general/capability lift claim.
 
 ## 9. Where to go next
 

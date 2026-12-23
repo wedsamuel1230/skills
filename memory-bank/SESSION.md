@@ -267,3 +267,46 @@
 - [DEC] No push; raw reports/evidence and Ledgerly untouched.
 
 **Status:** ✅ Round-7 evidence integrated in this tree; SESSION 13 entries (<20; index updated, no archive needed); checks green; P remains rated tree at 85.0/B; next external fresh-context rating follows this final frozen tree; no push.
+
+---
+
+## 2026-12-23 — External 87.0/B at R; round-8 archive-doc and project-table fixes
+
+**Objective:** Record independent external fresh-context verdict **87.0/100 (B)** at frozen commit R `cd6f05b2af4e756bba2c5ae382244d5e8f006d6f`, capture prompt/metadata, fix rater-7 F-01/F-02 (generic archive wording + stale-archive checks; README standalone project vs payload command paths), and update docs/checks without editing raw reports or Ledgerly; no commit/push.
+
+**Actions:**
+- Recorded current rating 87.0/B at R (`evidence/rater/raw-report-2026-12-23-final-verdict-2.md`, sha256 `38046bd8e51cf4da28d458165b109503505220a03e34765854bd0a8a8b95d59f`; prompt/metadata `prompt-2026-12-23-final-verdict-2.md`/`metadata-2026-12-23-final-verdict-2.md`; criteria W13.5/I14/V17.5/S13.5/C8.5/Cont8.5/Docs8.0/Eval3.5; high confidence ~0.85; no P0). Prior ratings (85.0/B at P, 87.0/B at M, 85.5/B at K, 88.0/B, 86.5/B, 84.0/B, plain-agent 85/B) labeled historical; R remains rated tree; next external fresh-context rating after final frozen tree; no Grade A claim.
+- F-01 archive-doc fix: current docs (`RATING*`, README/HANDOVER/payload, page, activeContext, projectbrief/master-plan, plan/tickets/risks/verification, zip evidence) now use generic "final frozen commit tree + external sidecar `D:/Github/skills-2026-12-23.zip.sha256`" wording; concrete archive hash/size/entry-count claims removed from current docs (historical/raw reports remain); final archive exact metadata only in external sidecar.
+- F-02 README fix: standalone `--target project` writes 17 skills + 10 wrappers in `.agents/skills/` and 10 raw commands in `.agents/commands/` (no `.opencode/commands/`); `--target project --payload` writes 17 bundled skills and 10 commands in `.opencode/commands/` + `.agents/commands/`. Corrected README table and HANDOVER notes; installer behavior verified in temp; docs/installer checks added.
+- `scripts/verify.py`: current 87/B at R and old 85/P, 87/M current claims handled; archive stale-claim helper/probes (old P/R hashes/size/entries) added; README project-row helper/probes added; rater-7 raw/prompt/metadata existence + raw sha256 check added; page expectation updated; SESSION-INDEX expects 14 current + 11 archived.
+- Updated docs-trim metrics to actual post-edit sizes; all current docs aligned; no extra archive. Raw reports/review appends/Ledgerly untouched.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> passed, 0 failed (counts recorded in `evidence/kit-fixes-2026-12-23.md`); `verify.py --check docs`/`--check closure`/`--check context`/`--check mechanisms` -> passed; `eval_skills.py --static` -> 66/66; `--outcome` -> 7 passed, 0 failed, 0 pending; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> passed; `bash -n` wrappers OK; `py_compile` OK.
+
+**Decisions:**
+- [DEC] Current recorded rating is **87.0/B at R `cd6f05b`**; prior ratings historical; no Grade A claim.
+- [DEC] Rater-7 F-01/F-02 are fixed post-R in this tree and not self-scored; final archive metadata is external-sidecar-only; standalone project vs payload command paths verified.
+- [DEC] No commit/push; raw reports/review appends/Ledgerly untouched; parked items unchanged.
+
+**Status:** ✅ Round-8 post-R fixes and R rating record applied; checks green; next external fresh-context rating follows this final frozen tree; no push.
+
+---
+
+## 2026-12-23 — Round-8 skill-following A/B artifact integration
+
+**Objective:** Integrate the new post-R `evidence/live/skill-following-ab-2026-12-23.md` + `evidence/live/skill-following/` artifact into docs/verification/activeContext/SESSION-INDEX/SESSION/log/README/HANDOVER/evals README/RATING-EVIDENCE/plan/tickets/risks/docs histories and add artifact/link/honesty checks; raw files untouched; no commit/push; no rating change.
+
+**Actions:**
+- Verified artifact: report sha256 `6c53253c1031017125f9552f1e26c0092cc076813461f14729bed73f2bbfa314`; 89 files/1,449,941 bytes under `evidence/live/skill-following/`; prereg sha `6f228664...`, results sha `4222189e...`, grader `c5090f38...`, prompt `11871df7...`, runner `39d7b044...`; 6 raw session gz present. Summary: 2 arms×3 trials, Ledgerly `4174309`, `omp/19.8.9`/DeepSeek control 0-skill home vs kit payload/17 skills; all 6 exit 0, no edits; pre-registered rubric (not changed) overall **control 0/3 vs kit 0/3 (null, 0.0 lift)** because neither emitted literal `Round 1`; subchecks ≥4 numbered questions/recommendation blocks kit 3/3 vs control 0/3, waits/no Round2 0/3 both, no edits 3/3 both; kit read `skill://grilling` 3/3, control read omp-bundled `skill://grill-me` 3/3 (control not skill-free). Limits: single model, one task, n=3, structural regex rubric, control adjacent bundled skill; no general/capability lift claim; current rating remains 87.0/B at R.
+- Updated `README.md`, `HANDOVER.md`, `evals/README.md`, `RATING-EVIDENCE.md`, `memory-bank/activeContext.md`, `memory-bank/SESSION-INDEX.md`, `memory-bank/SESSION.md`, `memory-bank/logs/2026-12-23.md`, plan/tickets/risks/verification, `docs/evidence-history.md`, `docs/rating-history.md`; docs keep report/artifact references, null-lift wording and limits; no rating change.
+- Extended `scripts/verify.py`: hash checks for report/core files/6 raw session gz; 89 files/1,449,941 bytes/no-cache check; required-doc reference check; honest-summary token check (0/3, 0.0, null, `skill://grill-me`, `skill://grilling`, pre-registered/not changed, single model, n=3, structural regex); overclaim negative/allowed probe; SESSION-INDEX expects 15 current entries.
+- Raw artifact files, rater reports, review appends and Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **356 passed, 0 failed** (exit 0; F1-F11); `--check docs` **109/0**, `--check closure` **14/0**, `--check context` **14/0**, `--check mechanisms` **41/0**, `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **130/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **87.0/B at R**; skill-following A/B is post-R evidence only, no rating change, no general/capability lift claim.
+- [DEC] Rubric is pre-registered and unchanged; overall result is null 0/3 vs 0/3 despite kit arm structural subcheck gains; limits recorded.
+- [DEC] No commit/push; raw files/rater reports/review appends/Ledgerly untouched.
+
+**Status:** ✅ Round-8 skill-following A/B artifact integrated; docs/checks green; no cache; no commit/push.

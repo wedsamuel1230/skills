@@ -1,0 +1,59 @@
+I read the request and the current service, CLI, HTTP, and web code. No files changed. Before accepting the layer order, these contracts need to be settled.
+
+❓ **Q1** - **Service owns filtering by delegation, not a second query path**: Should `export_transactions_csv()` call `list_transactions()` with the same filters and only format the returned rows, rather than introducing a shared filtering helper or separate query logic? This keeps validation, case-insensitive category matching, ordering, and locking behavior identical.
+
+➡️ Yes: delegate to `list_transactions()` and make CSV formatting the only new service responsibility. Future filters will then need to be added to both public method signatures, but there will still be only one filtering implementation.
+
+---
+
+❓ **Q2** - **CLI filters with JSON export**: If someone runs `ledgerly export --format json --category Food` or the default JSON form with CSV-only filter flags, should that fail with exit code `2` and an `error:` message, or should filters be silently ignored? Ignoring them would produce an unfiltered full-ledger snapshot when the user clearly requested a filter.
+
+➡️ Yes: reject any filter flags unless `--format csv`, with exit code `2` and an explanatory `error:` on stderr. JSON export without filters remains byte-for-byte behaviorally unchanged.
+
+---
+
+❓ **Q3** - **CSV file confirmation**: For `ledgerly export --format csv -o PATH`, should stdout be empty and the confirmation go to stderr, with exact wording such as `Exported CSV to PATH`? Existing JSON file export prints its confirmation to stdout, so this is an explicit divergence for CSV.
+
+➡️ Yes: stdout empty, stderr exactly `Exported CSV to PATH`. Keep JSON confirmation unchanged. Tests should assert both the empty stdout and the exact stderr message.
+
+---
+
+❓ **Q4** - **LF bytes on CLI stdout on Windows**: Python text-mode stdout translates `\n` to `\r\n` on Windows, so a CSV that is correct as a service string can become CRLF when redirected from the CLI. Should CSV stdout be written as UTF-8 bytes through the binary stdout stream when available, guaranteeing LF bytes, with text escapes only for test capture streams?
+
+➡️ Yes: guarantee actual LF bytes on Windows stdout, not merely LF characters in a captured string. Use a subprocess-level test for redirected stdout so this regression is observable.
+
+---
+
+❓ **Q5** - **Unsupported methods on the CSV endpoint**: Current behavior is inconsistent: `POST` and `PUT` to an unknown API route return JSON `404`, while `DELETE` and `PATCH` return `405` with `Allow: GET, POST, PUT`. For `/api/transactions/export.csv`, should every non-`GET` method return `405` with `Allow: GET`, or should it inherit the existing `404` for `POST`/`PUT`?
+
+➡️ Yes to explicit `405` with `Allow: GET` for every non-`GET` method on that exact export path. It is a clearer contract and avoids advertising methods that the endpoint does not support. Existing routes remain untouched.
+
+---
+
+❓ **Q6** - **Download filename**: Should `Content-Disposition` always use the fixed filename `ledgerly-transactions.csv`, with no user-supplied suffix, date range, or filter text incorporated?
+
+➡️ Yes: fixed filename only. This avoids header-injection concerns and unnecessary filename parsing in the browser. If the UI reads the header, it should fall back to the same fixed name.
+
+---
+
+❓ **Q7** - **Which web filter values does Export use**: The form currently applies kind immediately, but category only after pressing Apply. Should Export CSV use the values currently visible in the filter controls, the last applied values, or first apply the visible values to the table and then download? Using visible values is simple but can produce a file that differs from the still-stale table.
+
+➡️ I recommend exporting the values currently visible in the category and kind controls, and documenting that clearly in the UI or README. If you require the table and file to always match, choose the third option instead; exporting only the last applied values would make unapplied edits invisible to the download.
+
+---
+
+❓ **Q8** - **UI verification without new tooling**: There is no JavaScript test harness or browser dependency in the project. Do you accept documented manual browser checks for the UI layer rather than adding Playwright or another dependency, while keeping all service, CLI, and HTTP behavior automated?
+
+➡️ Yes: automated tests for service, CLI, and HTTP, plus a documented manual UI checklist covering download contents, active filters, failure display, duplicate-click protection, and no page reload. No new dependency.
+
+---
+
+❓ **Q9** - **Spreadsheet formula injection**: Descriptions beginning with `=`, `+`, `-`, or `@` can be interpreted as formulas by spreadsheet software. The request says text must be preserved as stored and must not be mutated. Should that remain an accepted limitation and be documented, rather than prefixing values or otherwise sanitizing them?
+
+➡️ Yes: preserve stored text exactly as the request requires, and document formula interpretation as a known limitation. Sanitizing would violate the data-fidelity requirement and make the service output inconsistent with the ledger.
+
+---
+
+❓ **Q10** - **Future filters such as amount ranges**: Should the implementation include only the five existing filters—account, category, kind, start, and end—and explicitly leave any amount-range filter out of this change?
+
+➡️ Yes: keep the current filter surface unchanged. Adding a new filter before CSV export would widen the service, CLI, and HTTP contracts and is not needed for this feature.
