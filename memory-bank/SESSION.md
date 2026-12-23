@@ -378,3 +378,26 @@
 - [DEC] No commit/push; raw reports/review appends/Ledgerly untouched; parked items unchanged.
 
 **Status:** ✅ Post-W rater-9 record and docs/context trim integrated; checks green; no cache/commit/push.
+
+---
+
+## 2026-12-23 — R12-02/R12-03 current-doc wording, archive metadata and installer guard docs
+
+**Objective:** Remove current-state untracked/uncommitted wording for the rater-9 raw report and post-W fixes, remove concrete W archive counts/hashes from current docs, document the actual-OS-home installer guard accurately, update checks/probes and metrics; kit only; no Ledgerly edits; raw reports/review appends untouched; no commit/push.
+
+**Actions:**
+- R12-02 neutralized current-doc wording in `RATING-EVIDENCE.md`, `docs/evidence-history.md`, `verification.md`, `plan.md`, `evidence/zip-2026-12-23.md`, `risks.md`, `RATING.md` and related current docs: raw report described as preserved in tree/evidence; post-W fixes described as in this tree after W / final post-W fixes in current frozen tree (no working-tree-status claims).
+- R12-03 removed concrete W archive counts/hashes from current docs (`docs/evidence-history.md`, `verification.md`, and other current docs); generic wording now points to external sidecar `D:/Github/skills-2026-12-23.zip.sha256` for exact size/SHA-256/entries/integrity/parity, with old archive numbers historical only.
+- Installer guard docs: `README.md` and `HANDOVER.md` now state explicit `--dest`/`--commands`/`--payload` refuse filesystem roots and both configured and actual OS home directories (`HOME`/`USERPROFILE`/`Path.home`) before writing; legitimate subdirectories under home allowed. Propagated accurate wording to RATING/RATING-EVIDENCE/docs history/plan/tickets/risks/verification/projectbrief/master-plan/activeContext.
+- `scripts/verify.py`: archive detector extended for W concrete metadata with probes; stale worktree wording helper/check/probes; installer guard-doc helper requires roots + configured/actual OS homes + HOME/USERPROFILE/Path.home + before-writing + legitimate-home-subdir wording with probes; current-count regex/probes updated for new counts (verify/docs/installer/bank); rater-9 checks retained (86.0/B at W, raw sha `d1f5da11...`); SESSION-INDEX expects 19 current + 11 archived.
+- Refreshed `evidence/docs-trim-2026-12-23.md` metrics; added SESSION entry 19/index row/log; current rating stays **86.0/B at W** (historical 88.5/B at T etc unchanged); no new rating.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **396 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **138/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **65/0**; `--check verification` **50/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **152/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **86.0/B at W `8b0644e4...`** (rater-9); 88.5/B at T and earlier ratings historical; no A/S claim; next external rating follows the final frozen commit.
+- [DEC] Current docs avoid untracked/uncommitted current-state wording and concrete current-archive metadata; exact archive metadata lives only in external sidecar.
+- [DEC] Installer first-write guard refuses filesystem roots and configured/actual OS home dirs before writing; legitimate home subdirectories allowed; docs/checks updated.
+- [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push.
+
+**Status:** ✅ R12-02/R12-03 and guard-doc wording fixed; checks green; no cache/commit/push.

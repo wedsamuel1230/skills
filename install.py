@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -65,13 +66,39 @@ def home_base(home: Optional[str]) -> Path:
     return Path.home()
 
 
+def home_dirs(home: Optional[str]) -> List[Path]:
+    """Return resolved configured and OS home directories to guard."""
+    candidates: List[Path] = []
+    try:
+        candidates.append(home_base(home))
+    except RuntimeError:
+        pass
+    try:
+        candidates.append(Path.home())
+    except RuntimeError:
+        pass
+    for env_name in ("HOME", "USERPROFILE"):
+        value = os.environ.get(env_name)
+        if value:
+            candidates.append(Path(value))
+
+    resolved_homes: List[Path] = []
+    for candidate in candidates:
+        try:
+            resolved = candidate.expanduser().resolve()
+        except (OSError, RuntimeError):
+            continue
+        if resolved not in resolved_homes:
+            resolved_homes.append(resolved)
+    return resolved_homes
+
+
 def validate_destination(path: Path, option: str, home: Optional[str]) -> None:
-    """Refuse filesystem roots and the home directory itself as write targets."""
+    """Refuse filesystem roots and any configured or OS home directory."""
     try:
         expanded = Path(path).expanduser()
         resolved = expanded.resolve()
-        home_res = home_base(home).expanduser().resolve()
-    except OSError as exc:
+    except (OSError, RuntimeError) as exc:
         raise InstallError(
             f"refusing {option}: cannot resolve destination {path}: {exc}"
         ) from exc
@@ -81,7 +108,7 @@ def validate_destination(path: Path, option: str, home: Optional[str]) -> None:
             f"refusing {option}: destination is a filesystem root: {expanded}; "
             "choose a subdirectory such as .agents or .agents/skills"
         )
-    if resolved == home_res:
+    if resolved in home_dirs(home):
         raise InstallError(
             f"refusing {option}: destination is the home directory itself: {expanded}; "
             "choose a subdirectory such as .agents/skills, or pass --home to isolate "

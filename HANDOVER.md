@@ -20,7 +20,7 @@ Python >= 3.9 is the only prerequisite. Installation is copy-only; it never runs
 ./install.sh --target omp --payload /path/to/repo
 ```
 
-Windows: `.\install.ps1 --target omp` (see `README.md` fallbacks). Every target gets ten commands; OMP, Claude Code, opencode, AntiGravity use `/pipeline`; Codex uses `$pipeline` or `/skills`. `--target project` writes `$PWD/.agents` (`--dest PATH` elsewhere); `--target all` includes `project`; `--payload PATH` installs only the 17 bundled skills and 10 commands, then run `/setup` there. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to a filesystem root or the home directory itself are refused before any write; normal subdirectories and home targets are unchanged.
+Windows: `.\install.ps1 --target omp` (see `README.md` fallbacks). Every target gets ten commands; OMP, Claude Code, opencode, AntiGravity use `/pipeline`; Codex uses `$pipeline` or `/skills`. `--target project` writes `$PWD/.agents` (`--dest PATH` elsewhere); `--target all` includes `project`; `--payload PATH` installs only the 17 bundled skills and 10 commands, then run `/setup` there. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`, `USERPROFILE`, `Path.home`) are refused before writing; legitimate subdirectories under home are allowed. Normal subdirectories and home targets are unchanged.
 
 ## 3. Learning path
 

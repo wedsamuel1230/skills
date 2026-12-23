@@ -502,6 +502,37 @@ def stale_kit_fixes_gate_problems(text: str) -> List[str]:
     return problems
 
 
+def stale_worktree_claim_problems(text: str) -> List[str]:
+    hits: List[str] = []
+    pattern = re.compile(
+        r"\b(?:untracked|uncommitted)\b|pending the next frozen commit|"
+        r"not committed in this tree|working-tree fixes are uncommitted",
+        re.IGNORECASE,
+    )
+    for line in text.splitlines():
+        for segment in re.split(r"(?<=。)|(?<=\.)\s+", line):
+            if pattern.search(segment):
+                hits.append(segment.strip()[:140])
+    return hits
+
+
+def installer_guard_doc_problems(text: str) -> List[str]:
+    required = (
+        "filesystem roots",
+        "configured",
+        "actual OS home",
+        "HOME",
+        "USERPROFILE",
+        "Path.home",
+        "--dest",
+        "--commands",
+        "--payload",
+        "refused before writing",
+        "legitimate subdirectories under home are allowed",
+    )
+    return [token for token in required if token not in text]
+
+
 def stale_provenance_problems(text: str) -> List[str]:
     hits: List[str] = []
     pattern = re.compile(
@@ -583,9 +614,10 @@ def handover_zip_parked_problems(handover: str, zip_evidenced: bool) -> List[str
 
 
 ARCHIVE_CONCRETE_RE = re.compile(
-    r"(?:9b3a8bc4|222a1404|ee79d925|5d0355|7b681d)"
-    r"|\b(?:3,?345,?140|3,?391,?917|3,?343,?790|3,?301,?945|3,?251,?954)\b"
-    r"|\b(?:483|495|475|467|459)\s+(?:entries/files|entries|files)\b",
+    r"(?:9b3a8bc4|222a1404|ee79d925|5d0355|7b681d|a52c956f)"
+    r"|\b(?:3,?345,?140|3,?391,?917|3,?343,?790|3,?301,?945|3,?251,?954|5,?986,?365)\b"
+    r"|\b(?:483|495|475|467|459)\s+(?:entries/files|entries|files)\b"
+    r"|\b721/721\b|\b721\s+(?:entries/files|entries|files|members)\b",
     re.IGNORECASE,
 )
 
@@ -775,7 +807,7 @@ if child.exists():
 
 REFUSE_CODE = r'''
 import contextlib, importlib.util, io, pathlib, shutil, sys
-install_path, root_s, home_s = sys.argv[1:4]
+install_path, root_s, configured_s, actual_s, mode = sys.argv[1:6]
 spec = importlib.util.spec_from_file_location("install_refuse_mod", install_path)
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
@@ -800,20 +832,43 @@ shutil.copy2 = attempted
 shutil.copytree = attempted
 
 root = pathlib.Path(root_s)
-home = pathlib.Path(home_s)
-cases = (
-    ("--dest", "filesystem root", ["--target", "project", "--dest", str(root), "--home", str(home)]),
-    ("--commands", "filesystem root", ["--target", "omp", "--commands", str(root), "--home", str(home)]),
-    ("--payload", "filesystem root", ["--target", "omp", "--payload", str(root), "--home", str(home)]),
-    ("--dest", "home directory", ["--target", "project", "--dest", str(home), "--home", str(home)]),
-    ("--commands", "home directory", ["--target", "omp", "--commands", str(home), "--home", str(home)]),
-    ("--payload", "home directory", ["--target", "omp", "--payload", str(home), "--home", str(home)]),
+configured = pathlib.Path(configured_s)
+actual = pathlib.Path(actual_s)
+base_cases = (
+    ("--dest", "filesystem root", ["--target", "project", "--dest", str(root)]),
+    ("--commands", "filesystem root", ["--target", "omp", "--commands", str(root)]),
+    ("--payload", "filesystem root", ["--target", "omp", "--payload", str(root)]),
+    ("--dest", "home directory", ["--target", "project", "--dest", str(configured)]),
+    ("--commands", "home directory", ["--target", "omp", "--commands", str(configured)]),
+    ("--payload", "home directory", ["--target", "omp", "--payload", str(configured)]),
 )
+actual_cases = (
+    ("--dest", "home directory", ["--target", "project", "--dest", str(actual)]),
+    ("--commands", "home directory", ["--target", "omp", "--commands", str(actual)]),
+    ("--payload", "home directory", ["--target", "omp", "--payload", str(actual), "--force"]),
+)
+tilde_cases = (
+    ("--dest", "home directory", ["--target", "project", "--dest", "~"]),
+    ("--commands", "home directory", ["--target", "omp", "--commands", "~"]),
+    ("--payload", "home directory", ["--target", "omp", "--payload", "~", "--force"]),
+)
+modes = {
+    "base": base_cases,
+    "actual-dest": actual_cases[:1],
+    "actual-commands": actual_cases[1:2],
+    "actual-payload": actual_cases[2:],
+    "tilde-dest": tilde_cases[:1],
+    "tilde-commands": tilde_cases[1:2],
+    "tilde-payload": tilde_cases[2:],
+}
+cases = modes.get(mode)
+if cases is None:
+    raise SystemExit("unknown mode: %s" % mode)
 for option, expected, argv in cases:
     out = io.StringIO()
     err = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        rc = mod.main(argv)
+        rc = mod.main(argv + ["--home", str(configured)])
     stderr = err.getvalue()
     if rc == 0:
         raise SystemExit("%s %s: expected refusal, got exit 0" % (option, expected))
@@ -1132,18 +1187,95 @@ def check_installer(c: Checker) -> None:
 
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)
-        home = base / "home"
-        home.mkdir()
         root = Path(Path.cwd().anchor)
+        configured = base / "configured-home"
+        configured.mkdir()
+        actual = base / "actual-home"
+        actual.mkdir()
+        sentinel = actual / "README.md"
+        sentinel.write_bytes(b"KEEP ACTUAL HOME\n")
+        env = os.environ.copy()
+        env["HOME"] = str(actual)
+        env["USERPROFILE"] = str(actual)
+
         result = run(
-            [sys.executable, "-B", "-c", REFUSE_CODE, install_py, root, home],
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                REFUSE_CODE,
+                install_py,
+                root,
+                configured,
+                actual,
+                "base",
+            ],
             cwd=base,
+            env=env,
         )
         c.check(
-            result.returncode == 0 and not list(home.iterdir()),
-            "install.py refuses filesystem root and home destinations for --dest/--commands/--payload before writing",
+            result.returncode == 0
+            and not list(configured.iterdir())
+            and sorted(path.name for path in actual.iterdir()) == ["README.md"],
+            "install.py refuses filesystem root and configured-home destinations for --dest/--commands/--payload before writing",
             detail_of(result),
         )
+
+        for mode, option in (
+            ("actual-dest", "--dest"),
+            ("actual-commands", "--commands"),
+            ("actual-payload", "--payload"),
+        ):
+            result = run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-c",
+                    REFUSE_CODE,
+                    install_py,
+                    root,
+                    configured,
+                    actual,
+                    mode,
+                ],
+                cwd=base,
+                env=env,
+            )
+            c.check(
+                result.returncode == 0
+                and sentinel.read_text(encoding="utf-8").strip() == "KEEP ACTUAL HOME"
+                and sorted(path.name for path in actual.iterdir()) == ["README.md"],
+                f"install.py refuses actual OS home {option} with custom --home before writing",
+                detail_of(result),
+            )
+
+        for mode, option in (
+            ("tilde-dest", "--dest"),
+            ("tilde-commands", "--commands"),
+            ("tilde-payload", "--payload"),
+        ):
+            result = run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-c",
+                    REFUSE_CODE,
+                    install_py,
+                    root,
+                    configured,
+                    actual,
+                    mode,
+                ],
+                cwd=base,
+                env=env,
+            )
+            c.check(
+                result.returncode == 0
+                and sentinel.read_text(encoding="utf-8").strip() == "KEEP ACTUAL HOME"
+                and sorted(path.name for path in actual.iterdir()) == ["README.md"],
+                f"install.py refuses literal ~ {option} with custom --home before writing",
+                detail_of(result),
+            )
 
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)
@@ -1172,6 +1304,49 @@ def check_installer(c: Checker) -> None:
             and md_count(commands) == 10
             and not list(home.iterdir()),
             "install.py allows normal temp --dest and --commands destinations",
+            detail_of(result),
+        )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        actual = base / "actual-home"
+        actual.mkdir()
+        configured = base / "configured-home"
+        configured.mkdir()
+        env = os.environ.copy()
+        env["HOME"] = str(actual)
+        env["USERPROFILE"] = str(actual)
+        dest = actual / ".agents" / "skills"
+        commands = actual / "commands-subdir"
+        result = run(
+            [
+                sys.executable,
+                install_py,
+                "--target",
+                "project",
+                "--dest",
+                dest,
+                "--commands",
+                commands,
+                "--home",
+                configured,
+            ],
+            cwd=base,
+            env=env,
+        )
+        c.check(
+            result.returncode == 0 and skill_count(dest) == 27,
+            "install.py allows --dest subdirectory under actual OS home",
+            detail_of(result),
+        )
+        c.check(
+            result.returncode == 0 and md_count(commands) == 10,
+            "install.py allows --commands subdirectory under actual OS home",
+            detail_of(result),
+        )
+        c.check(
+            not list(configured.iterdir()),
+            "install.py leaves unused configured home untouched for project subdirs",
             detail_of(result),
         )
 
@@ -1887,7 +2062,7 @@ def stale_current_claim_problems(text: str) -> List[str]:
 
 
 CURRENT_COUNT_CLAIM_RE = re.compile(
-    r"\bcurrent(?:ly)?\s+(?:verify(?:\.py)?|sensor|docs|bank|validator|green)\b"
+    r"\bcurrent(?:ly)?\s+(?:verify(?:\.py)?|sensor|docs|bank|validator|installer|green)\b"
     r"[^.;\n]{0,60}\b\d{2,}\s*(?:passed|/\s*\d+)"
     r"|\bcurrently\s+green\b[^.;\n]{0,40}\b\d+\s+passed\b"
     r"|\bcurrent\s+verify\s+\d+\s*/\s*\d+\b",
@@ -3920,14 +4095,53 @@ def check_docs(c: Checker) -> None:
 
     installer_guard_docs = ("README.md", "HANDOVER.md")
     installer_guard_problems = [
-        rel
+        f"{rel}: missing {', '.join(installer_guard_doc_problems(read_file(ROOT / rel)))}"
         for rel in installer_guard_docs
-        if not all(token in read_file(ROOT / rel) for token in ("filesystem root", "refuse", "--dest", "home"))
+        if installer_guard_doc_problems(read_file(ROOT / rel))
     ]
     c.check(
         not installer_guard_problems,
-        "README/HANDOVER document installer refusal of filesystem root/current dir/home without explicit --dest",
+        "README/HANDOVER document installer refusal of filesystem roots and configured/actual OS homes before writing while allowing legitimate home subdirs",
         f"missing={installer_guard_problems}",
+    )
+    guard_neg = "Guard: explicit --dest refuses a filesystem root or home directory itself before write."
+    guard_ok = "Guard: explicit --dest/--commands/--payload paths resolving to filesystem roots or both configured and actual OS home directories (HOME, USERPROFILE, Path.home) are refused before writing; legitimate subdirectories under home are allowed."
+    c.check(
+        bool(installer_guard_doc_problems(guard_neg))
+        and not installer_guard_doc_problems(guard_ok),
+        "installer guard docs probe flags incomplete root/configured-home wording and allows full actual-home/subdir wording",
+        f"neg={installer_guard_doc_problems(guard_neg)} ok={installer_guard_doc_problems(guard_ok)}",
+    )
+
+    worktree_current_docs = (
+        "README.md",
+        "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "docs/evidence-history.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/docs-trim-2026-12-23.md",
+    )
+    worktree_hits: List[str] = []
+    for rel in worktree_current_docs:
+        for problem in stale_worktree_claim_problems(read_file(ROOT / rel)):
+            worktree_hits.append(f"{rel}: {problem}")
+    c.check(
+        not worktree_hits,
+        "current docs do not describe rater-9 raw report or post-W fixes as untracked/uncommitted",
+        f"stale={worktree_hits[:10]}",
+    )
+    worktree_neg = "Raw report (unedited, untracked); Post-W fixes (uncommitted, not in W); pending the next frozen commit."
+    worktree_ok = "Raw report preserved in tree/evidence; final post-W fixes are in the current frozen tree; next external rating follows the final frozen commit."
+    c.check(
+        bool(stale_worktree_claim_problems(worktree_neg))
+        and not stale_worktree_claim_problems(worktree_ok),
+        "stale worktree wording probe flags untracked/uncommitted current claims and allows neutral frozen-tree wording",
+        f"neg={stale_worktree_claim_problems(worktree_neg)} ok={stale_worktree_claim_problems(worktree_ok)}",
     )
 
     rater6_artifacts = (
@@ -4338,7 +4552,7 @@ def check_docs(c: Checker) -> None:
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "18 current" in session_index
+        and "19 current" in session_index
         and "11 older" in session_index
         and ("86.0/B" in session_index or "86.0/100" in session_index)
         and "final-verdict-4" in session_index
@@ -4357,6 +4571,9 @@ def check_docs(c: Checker) -> None:
     count_prose_files = (
         "README.md",
         "HANDOVER.md",
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "docs/evidence-history.md",
         "memory-bank/activeContext.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
@@ -4371,12 +4588,12 @@ def check_docs(c: Checker) -> None:
         f"stale={count_hits[:10]}",
     )
     count_negative_probes = (
-        "current verify 326/0, docs 80/0.",
-        "currently green (326 passed, 0 failed; docs 80/0; closure 14/0).",
+        "current verify 393/0, docs 136/0, installer 65/0, bank 150/0.",
+        "currently green (393 passed, 0 failed; docs 136/0; installer 65/0; bank 150/0).",
     )
     count_allowed_probes = (
-        "Run `python scripts/verify.py` for current counts; no current counts are hard-coded.",
-        "Rater-6 recorded 330/0 and docs 84/0 on P (historical run).",
+        "Run `python scripts/verify.py` for current counts; see the latest SESSION Verified entry; no current counts are hard-coded.",
+        "Rater-9 recorded 378/0 and docs 131/0 on W (historical run).",
     )
     c.check(
         all(bool(current_count_claim_problems(probe)) for probe in count_negative_probes),
@@ -4496,6 +4713,7 @@ def check_docs(c: Checker) -> None:
         "HANDOVER.md",
         "RATING.md",
         "RATING-EVIDENCE.md",
+        "docs/evidence-history.md",
         "pages/skills-pipeline.html",
         "evals/README.md",
         "memory-bank/activeContext.md",
@@ -4520,14 +4738,17 @@ def check_docs(c: Checker) -> None:
         "P archive inspected by rater-6: 9b3a8bc4... 483 entries/files.",
         "R archive current sha256 222a1404... 495 files.",
         "Current archive is 3,391,917 bytes with 495 files.",
+        "W archive parity 721/721 with 5,986,365 bytes and sha a52c956f...",
+        "Archive has 721 entries/files and 721/721 parity.",
     )
     archive_allowed_probes = (
         "Final release archive is built from this final frozen commit tree; exact SHA-256/size/entries/integrity/parity are in external sidecar D:/Github/skills-2026-12-23.zip.sha256.",
         "Earlier archives are historical/superseded in docs/rating-history.md.",
+        "Exact final archive metadata is recorded in external sidecar D:/Github/skills-2026-12-23.zip.sha256; old archive numbers are historical only.",
     )
     c.check(
         all(stale_archive_claim_problems(probe) for probe in archive_negative_probes),
-        "stale-archive probes flag concrete P/R archive hashes, sizes or entry counts",
+        "stale-archive probes flag concrete P/R/W archive hashes, sizes or entry counts",
         f"probes={[bool(stale_archive_claim_problems(p)) for p in archive_negative_probes]}",
     )
     c.check(

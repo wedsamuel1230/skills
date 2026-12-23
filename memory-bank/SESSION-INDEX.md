@@ -1,6 +1,6 @@
 # Session Index
 
-Compact recovery index. `SESSION.md` is append-only full history (18 current entries); `archive/sessions-2026.md` holds 11 older entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
+Compact recovery index. `SESSION.md` is append-only full history (19 current entries); `archive/sessions-2026.md` holds 11 older entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
 
 ## Current entries (newest last) — [SESSION.md](SESSION.md)
 
@@ -24,6 +24,7 @@ Compact recovery index. `SESSION.md` is append-only full history (18 current ent
 | 16 | 2026-12-23 | [Rater-8 88.5/B at T and round-9 fixes](SESSION.md) | T rated; R8-02/R8-03 fixed | `verify.py` 363/0; docs 116/0; bank 148/0 |
 | 17 | 2026-12-23 | [Round-10 provenance, implement-spec and follow-up-2 artifacts](SESSION.md) | 17/17 online; 16/17 identical; local fork; `evidence/live/skill-following-ab-2-2026-12-23.md` caveat 33 pp | `verify.py` 378/0; docs 131/0; bank 149/0 |
 | 18 | 2026-12-23 | [Post-W rater-9 record, F-01/F-02 fixes and docs/context trim](SESSION.md) | Rater-9 86.0/B at W; stale counts/divergence fixed; recovery trimmed | `verify.py` 384/0; `--check docs` 135/0; `bank` 152/0; static 66/66; outcome 7/0/0 |
+| 19 | 2026-12-23 | [R12-02/R12-03 wording, archive metadata and installer guard docs](SESSION.md) | Neutral current-doc wording; generic archive sidecar; guard refuses roots + configured/actual OS homes before writing, allows home subdirs; current rating stays 86.0/B at W | `verify.py` 396/0; docs 138/0; installer 65/0; closure 14/0; context 14/0; mechanisms 41/0; static 66/66; outcome 7/0/0; bank 152/0 |
 
 ## Archived entries (oldest first) — [archive/sessions-2026.md](archive/sessions-2026.md)
 

@@ -24,7 +24,7 @@
 ## Completed
 
 - [x] Memory bank initialized; 17-skill snapshot pinned; pipeline/playbooks/RULES/AGENTS.
-- [x] Cross-platform stdlib installer/verifier; first-write guard refuses explicit `--dest`/`--commands`/`--payload` resolving to filesystem roots or home directory itself (normal subdirs/home unchanged).
+- [x] Cross-platform stdlib installer/verifier; first-write guard refuses explicit `--dest`/`--commands`/`--payload` resolving to filesystem roots or both configured and actual OS home directories (`HOME`/`USERPROFILE`/`Path.home`) before writing; legitimate subdirectories under home allowed.
 - [x] Provenance/lockfile/sync workflow/overrides; 17/17 commits/trees verified; 16/17 upstream-identical bodies; hook local fork documented.
 - [x] Trigger/outcome evals + verification generator; static 66/66, outcome 7/0/0; real-menu DeepSeek 96/96, GLM-5.4 **95/96** (32/32 cases, one false-positive, 0 errors), copilot provider-limited 69/96; raw rerun 203/204; task A/B 0.0 pp lift.
 - [x] GLM real-menu, implement-spec artifacts (38 files/678,598 B; **not production** Ledgerly; 44 tests/46-46 contract), skill-following #1 `skill-following-ab-2026-12-23.md` (null 0/3 vs 0/3, 0.0 lift; rubric not changed; single model/n=3/structural regex; kit `skill://grilling`, control bundled `skill://grill-me`) and #2 `skill-following-ab-2-2026-12-23.md` (primary 0/3 vs 3/3, full 0/3 vs 2/3; **caveat** sensitivity ~+33 pp; no general lift claim).

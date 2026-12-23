@@ -797,3 +797,56 @@ All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/An
 ### Verdict
 
 **ready for commit W + final archive + new external rating** — no blocking defects remain at exact HEAD `36a6b46cd780a55fea6f8cc281d8cc9f26a59cdd`. The R10-01 reproducibility blocker is resolved: fresh clone and `git archive` both pass **131/0**, LF artifact hashes/sizes match recorded values, full verify is **378/0**, bank validation is **149/0**, current rating **88.5/B at T** and its rater-8 raw/prompt/metadata are intact, provenance/implement-spec/skill-following-2 evidence is integrated, and archive docs are generic. Two Low documentation clarifications are recommended before the external rating: update the stale **148/0 -> 149/0** references (**R11-01**) and replace **28/28 byte-identical** with the verified **28/28 normalized-content parity (0 diffs), 24/28 raw-byte parity, 4 EOL-only differences** wording (**R11-02**). Then freeze commit W and rebuild/verify the external archive/sidecar from W (**R11-03**).
+
+## Final re-review after round-11 installer guard/docs trim
+
+**Reviewed exact HEAD:** `a655aee3ca954503c1308b0661de702ecb56ea0d` (commit X, post-W). No paid/live calls, no push; no edits except this review append; worktree clean and no caches/strays; Ledgerly `49c3cc0` clean.
+
+### Commands and observed results
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` (worktree) | **384 passed, 0 failed** (F1-F11 PASS) | 0 |
+| `verify.py --check docs` / `closure` / `context` / `mechanisms` / `installer` | **135/0** / **14/0** / **14/0** / **41/0** / **56/0** | 0 |
+| `verify_feature.py 2026-12-22-mega-improvement` | **11/11 PASS** | 0 |
+| `eval_skills.py --static` / `--outcome` | **66/66** / **7 passed, 0 failed, 0 pending** | 0 |
+| `sync-skills.py --check` / `validate_memory_bank.py .` | OK (17 skills, 2 sources, 17 overrides, 0 pending pins); **152 passed, 0 failed** | 0 |
+| Fresh `git clone` / `git archive HEAD` -> `verify.py --check docs` | both **135 passed, 0 failed**; only `install.ps1` CRLF per `.gitattributes` | 0 |
+| Current rating/rater-9 | raw report **25,711 B** sha256 `d1f5da11efdcaa0b399a791ed811f98d191172bbf3e593161b4c360c1f971d2d`; prompt 7,383 B `9845c6a1...`; metadata 6,032 B `8e0a3eaf...`; **86.0/B at W `8b0644e`**; prior 88.5/B at T and earlier ratings historical | 0 |
+| Artifact hashes/sizes (LF) | implement-spec 38/678,598 B (`MANIFEST.md` sha `9c2bee77...`); live artifacts manifest 50,043 B sha `8335ea2b...`; skill-following 89/1,449,381 B (`results.json` `d129aaa4...`); skill-following-2 89/1,122,448 B (`results.json` `d8459206...`); rater-9 raw/prompt/metadata present | 0 |
+| Provenance / Ledgerly | 17/17 commits/trees online, 16/17 upstream-identical bodies, intentional hook local fork; `sync-skills --check` OK; Ledgerly `49c3cc0` clean; pack **28/28 normalized-content parity, 24/28 raw-byte parity, 0 content diffs** (4 EOL-only files) | 0 |
+| Archive/sidecar | `D:/Github/skills-2026-12-23.zip` sha256 `a52c956fb1f623df87c8b60a4ebee4ba37f7ce3f06df6283bae99036f3712ac5` matches sidecar; **5,986,365 B / 721 files**; sidecar source W `8b0644e`; `unzip -t` OK; current docs mostly generic; final Y archive not built | 0 |
+| **Guard bypass probe** (temp simulated OS home, `--home <other>`) | `--commands` wrote **10 `.md` files** into simulated OS home; `--payload --force` **overwrote its sentinel `README.md`**; dry-run accepted `--dest ~`, `--commands ~`, `--payload ~` when `--home` differed | **0 (bug)** |
+
+### New findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| **R12-01** | **High (blocking)** | `install.py:68-89` (`home_base`/`validate_destination`; compare at `install.py:73,84`); `scripts/verify.py:804-811`; `README.md:42`; `HANDOVER.md:23`; `RATING.md:27`; `RATING-EVIDENCE.md:10` | The first-write guard compares destinations only against the **configured** `home_base(home)`, not the actual OS home. If `--home` is any other directory (the normal test/isolation pattern), explicit `--dest ~`, `--commands ~`, or `--payload ~` resolve via `expanduser()` to the actual home and are accepted. In a temp simulation with `--home <other>`, `--commands <simulated home>` wrote 10 files and `--payload <simulated home> --force` overwrote a sentinel `README.md`; no real home was touched. Thus the documented “home directory itself is refused before any write” claim is false for this supported flag combination. | Refuse both `home_base(home).resolve()` and `Path.home().resolve()` (deduplicated) before any write; add regression cases with `--home` distinct from actual home and `~`/literal actual-home destinations for all three flags, asserting zero writes/overwrites; update docs/tests and guard message. |
+| **R12-02** | **Low (stale current-state wording)** | `RATING-EVIDENCE.md:8,12`; `docs/evidence-history.md:7,11`; `verification.md:6,35,53`; `plan.md:8`; `evidence/zip-2026-12-23.md:4`; `risks.md:12` | At HEAD X, the rater-9 raw report is tracked/committed and post-W fixes are committed, but current docs still call them **untracked**/or **uncommitted in this working tree** / "final fixes uncommitted". These were true at W/rating time but are stale at exact HEAD X; fresh readers may think the fixes are absent from the tree. | Replace with “tracked/committed at X” or explicitly label those sentences as the state at W/rating time; retain unedited raw report wording. |
+| **R12-03** | **Low (archive-doc consistency)** | `docs/evidence-history.md:9`; `verification.md:27` (vs `verification.md:39`; `evidence/zip-2026-12-23.md:5`; `plan.md:14`; `projectbrief.md:32`; `docs/rating-history.md:33`) | Current docs say exact current archive hash/size/entry metadata lives only in the external sidecar and current docs are generic, but two current evidence rows still publish concrete `archive W parity 721/721` counts. The W archive itself is valid (`a52c...`, 5,986,365 B, 721 files), so this is a documentation consistency defect rather than a false archive hash; it violates the stated generic-only policy. | Remove concrete `721/721` parity counts from current docs or label them as historical rater-9 evidence; keep exact metadata in the external sidecar (or define the parity-count exception consistently). |
+| **R12-04** | **Low (finalization condition)** | `evidence/zip-2026-12-23.md`; external sidecar; `RATING.md`/`verification.md` next-step rows | Disk archive/sidecar are W (rater-9-inspected); HEAD is X and final Y does not exist yet. Current docs should say W archive verified, final Y rebuild pending. | After fixing R12-01 and any doc wording, freeze Y, rebuild archive/sidecar from Y, verify 0-diff parity/integrity, and keep W archive historical. |
+
+### Per-finding status
+
+| Prior finding | Status at HEAD X | Evidence |
+|---|---|---|
+| **R10-01** CRLF-worktree vs LF committed hashes/sizes | **Resolved** | Fresh clone and `git archive` both pass docs **135/0**; full worktree **384/0**; all evidence artifact hashes/sizes match LF bytes; only `install.ps1` remains CRLF. |
+| **R10-02/R11-03** final archive W/final Y | **Partially advanced; Low condition R12-04** | W archive/sidecar `a52c956f...`, 5,986,365 B, 721 files, integrity OK; final Y archive pending after this review/fix. |
+| **R11-01** stale 148/0 bank count | **Resolved** | Actual bank validation **152/0**; latest `SESSION.md`, `SESSION-INDEX.md`, log and docs-trim use **152/0**; old 148/149/130 values are historical entries. |
+| **R11-02** Ledgerly pack normalized vs raw parity | **Resolved in current docs** | Current docs state 28/28 normalized-content parity / 24/28 raw-byte / 4 EOL-only; independent check confirms 28 common, 0 content diffs, 4 raw EOL diffs; historical snapshots/raw notes retain old wording under their labels. |
+| R10-01 / R10-02 / R11-01 / R11-02 | **As above; no regression** | Fresh-clone/archive docs and full verify green; artifact manifests/hashes intact. |
+| R8-02/R8-03 stale gate/harness wording | **Resolved** | Docs checks 135/0; probes still present; current docs use current pointers and precise harness wording. |
+| R8-04 `verify.py` monolith | **Acknowledged open** | ~207.6 KB/5,136 lines; lexical/regex sensor still open; no false claim. |
+| R8-05 provenance/local fork | **Recorded verified** | 17/17 commits/trees online, 16/17 upstream-identical bodies, intentional hook local fork documented; `sync-skills.py --check` OK; no online re-run in this pass. |
+| R8-06 eval realism ceiling | **Acknowledged bounded** | Current evidence caps eval realism 3.5/5; skill-following #1 null, #2 primary + marker/post-hoc caveat documented; no general/task-outcome lift claim. |
+| R8-07 implement-spec temp-only | **Preserved/bounded** | LF artifacts 38/678,598 B, manifest 37 rows/668,375 B verified; docs state temp-clone only/not production. |
+| R8-08 residual doc verbosity | **Acknowledged / trimmed** | Metrics table matches actual current sizes; context/docs targets met, residual density disclosed. |
+| R8-09 Ledgerly pack parity Info | **Content parity verified; raw wording corrected** | `49c3cc0` clean; 28/28 normalized content, 24/28 raw-byte; current docs updated (historical notes unchanged). |
+| R9-01 stale SESSION count/pointer | **Resolved** | Actual 18 current + 11 archived; `SESSION-INDEX` latest pointer is W 86.0/B/final-verdict-4; e2e summary current claim updated; no stale pointer found. |
+| Rater-9 F4-01 installer guard | **Partially fixed; blocking bypass R12-01** | Root refusal works (dry-run `--dest /` refused), configured-home refusal works, but actual-home refusal bypasses when `--home` differs; 56/0 regression tests do not cover it. |
+| Rater-9 F4-02/F4-03 stale pointers/e2e | **Resolved** | `SESSION-INDEX:47` points to W 86.0/B/final-verdict-4; `e2e/ledgerly-summary.md` current claim updated to W/86 and 17/17/16/17 local fork; docs checks pass. |
+
+### Verdict
+
+**blocked** — **R12-01 is a blocking installer safety defect**: explicit `--dest`, `--commands`, or `--payload` destinations resolving to the actual home directory are accepted whenever `--home` points elsewhere, and a forced payload can overwrite files in that home; I demonstrated this in a temp simulated-home probe without touching the real home. The normalization/fresh-clone checks, current rating 86.0/B at W and rater-9 artifacts, artifact hashes, provenance/pack parity, docs trim, and 384/0/152/0 checks otherwise pass. Fix R12-01 (include actual OS home in the guard and add regression coverage), update the stale current-state/archive wording (R12-02/R12-03), then freeze commit Y, rebuild/verify the final archive/sidecar from Y (R12-04), and rerun fresh-clone/archive docs and full verification before the new external rating.
