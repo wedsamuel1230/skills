@@ -5,7 +5,7 @@ These rules load in every session and subagent context. `PIPELINE.md` holds stag
 ## Stages and gates
 - One stage, one owner, one gate. A stage may write several artifacts.
 - Artifacts live under `memory-bank/plans/<date>-<feature>/`. Stages 1-3 (Discover, Define, Plan) share one context.
-- Read `memory-bank/activeContext.md` and `memory-bank/SESSION.md` on open. Write `activeContext.md` before compaction.
+- Read `memory-bank/activeContext.md` and `memory-bank/SESSION-INDEX.md` on open, then only the latest `SESSION.md` entry. Write `activeContext.md` before compaction.
 - Build uses one fresh context per ticket.
 - Verify requires a fresh-context reviewer against an exact commit SHA plus an acceptance audit. Never use self-review as sole evidence.
 - Gates fail closed. Never flip a status or delete/edit a check to make it pass. Never say done without naming the check and its result.

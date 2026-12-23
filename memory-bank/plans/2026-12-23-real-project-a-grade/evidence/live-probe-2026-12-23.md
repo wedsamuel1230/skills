@@ -173,3 +173,16 @@ timeouts, 0 secrets, table-vs-raw parity verified. Details and artifact hashes:
 `evidence/live/real-menu-copilot-2026-12-23.md`. Artifacts:
 `evals/results-live-2026-12-23-realmodel-copilot.md` and
 `evidence/live/raw-live-realmodel-copilot-2026-12-23.jsonl.gz`.
+
+---
+
+# Second strong-model real-menu live eval — GLM-5.4 (2026-12-23)
+
+Full `--real-menu --raw` run with `opencode-go/glm-5.4`: exit 0, 32 cases × 3 =
+96 trials, 32/32 cases >=0.5, 95/96 trials passed (`memory-bank-management` avg
+0.92; one false-positive on `memory-bank-management-neg-en-train` trial 3, other
+7 skills 1.00), 36 manual-only cases skipped, 0 errors/timeouts/unparseable
+choices, 0 secrets, table-vs-raw parity verified. Details:
+`evidence/live/real-menu-glm-5.4-2026-12-23.md`; artifacts:
+`evals/results-live-2026-12-23-realmodel-glm-5.4.md` and
+`evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz`.

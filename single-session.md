@@ -2,12 +2,12 @@
 
 Use when the change fits one context window, has no parallel work, and can close today. Do not run the full spec/ticket chain for a one-context change.
 
-Read `RULES.md` first. Read `memory-bank/activeContext.md` and `memory-bank/SESSION.md` on open.
+Read `RULES.md` first. Read `memory-bank/activeContext.md` and `memory-bank/SESSION-INDEX.md` on open, then only the latest `SESSION.md` entry.
 
 ## Flow
 
 0. **Recover** (if the repo has a memory bank)
-   - Fast path: read `activeContext.md` and `SESSION.md`. Full order is in `PIPELINE.md`.
+   - Fast path: read `activeContext.md` and `SESSION-INDEX.md`, then the latest `SESSION.md` entry. Full order is in `PIPELINE.md`.
    - Resume from the recovery instructions in `activeContext.md`.
 
 1. **Discover** (optional, 3-5 questions)

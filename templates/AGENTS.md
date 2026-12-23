@@ -4,7 +4,7 @@ This project uses the `skills` pipeline. If the kit payload supplied `RULES.kit.
 
 ## Default on open
 
-Fast path: read `RULES.kit.md` (when present), `memory-bank/activeContext.md` and `memory-bank/SESSION.md`. Read plan artifacts only for the active feature. Read `PIPELINE.md` only when a stage gate is unclear.
+Fast path: read `RULES.kit.md` (when present), `memory-bank/activeContext.md` and `memory-bank/SESSION-INDEX.md`, then only the latest `memory-bank/SESSION.md` entry. Read plan artifacts only for the active feature. Read `PIPELINE.md` only when a stage gate is unclear.
 
 ## Commands
 

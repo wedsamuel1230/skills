@@ -48,9 +48,9 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 
 ### 0 Recover
 
-- Fast path: read `activeContext.md` and `SESSION.md`, then resume.
-- Full Recover: read `projectbrief.md` -> `activeContext.md` -> `SESSION.md` -> `master-plan.md`.
-- If the SESSION index exceeds 20 entries, archive the oldest and keep the latest 10.
+- Fast path: read `activeContext.md` and `SESSION-INDEX.md`, then only the latest `SESSION.md` entry, then resume.
+- Full Recover: read `projectbrief.md` -> `activeContext.md` -> `SESSION-INDEX.md` -> latest `SESSION.md` entry -> `master-plan.md`.
+- If the SESSION index exceeds 20 entries, archive the oldest and keep the latest 10; keep `SESSION-INDEX.md` current.
 - Resume from `activeContext.md`.
 
 ### 1 Discover
@@ -146,6 +146,7 @@ Supporting skills: Discover uses `grilling`, `research`, `domain-modeling`; Defi
 | Machine gate | `memory-bank/plans/<date>-<feature>/features.json` |
 | TDD card | `memory-bank/plans/<date>-<feature>/tdd.md` |
 | Session | `memory-bank/SESSION.md` |
+| Session index | `memory-bank/SESSION-INDEX.md` |
 | Daily log | `memory-bank/logs/YYYY-MM-DD.md` |
 
 ## Anti-patterns

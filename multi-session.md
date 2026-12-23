@@ -6,8 +6,8 @@ Read `RULES.md` first. Copy playbook steps verbatim into the todo tool before st
 
 ## Phase 0: Recover
 
-- Fast path: read `activeContext.md` and `SESSION.md`. Full order is in `PIPELINE.md`.
-- If the SESSION index exceeds 20 entries, archive the oldest and keep the latest 10.
+- Fast path: read `activeContext.md` and `SESSION-INDEX.md`, then only the latest `SESSION.md` entry. Full order is in `PIPELINE.md`.
+- If the SESSION index exceeds 20 entries, archive the oldest and keep the latest 10; keep `SESSION-INDEX.md` current.
 - Resume from `activeContext.md`.
 
 ## Phase 1: Discover, Define, Plan (one context)

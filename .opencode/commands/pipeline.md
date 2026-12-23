@@ -2,7 +2,7 @@
 description: Run the seven-stage pipeline for the current task
 ---
 
-Read `RULES.md`, `AGENTS.md`, `memory-bank/activeContext.md` and `memory-bank/SESSION.md`.
+Read `RULES.md`, `AGENTS.md`, `memory-bank/activeContext.md` and `memory-bank/SESSION-INDEX.md`, then only the latest `memory-bank/SESSION.md` entry.
 
 Read `PIPELINE.md` only when a gate is unclear.
 

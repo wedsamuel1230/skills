@@ -245,3 +245,25 @@
 - [DEC] Review chain is recorded in `evidence/kit-review-fresh.md`; final release archive is built from this final post-round-6 frozen commit tree with external sidecar; next step new external fresh-context rating. No commit/push; no Ledgerly edits.
 
 **Status:** ✅ Round-6 docs/evidence integration applied; review chain in `evidence/kit-review-fresh.md`; final release archive built from this final post-round-6 frozen commit tree with external sidecar; checks green; next step new external fresh-context rating; no push.
+
+---
+
+## 2026-12-23 — Round-7 evidence integration: GLM-5.4 real-menu and implement-spec exercise
+
+**Objective:** Integrate the two new round-7 post-rating artifacts (second strong-model real-menu `opencode-go/glm-5.4` and temp-clone `implement-spec` exercise) into kit docs, evidence, verification and bank while keeping P as the rated tree at 85.0/B and leaving raw artifacts/Ledgerly unedited; no push.
+
+**Actions:**
+- Integrated **GLM-5.4 full real-menu**: `evals/results-live-2026-12-23-realmodel-glm-5.4.md` (8934 B, sha256 `13d6405a2f72191a6485e0e480f59d40fb14bb74e05d1f36919a63327be9a78b`; evidence copy same), `evidence/live/real-menu-glm-5.4-2026-12-23.md`, raw gzip `evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz` (5628 B, sha256 `9ec913428e115244f8fcc87a77b4f27dfcf47f309e55b818847be7fd45f35ed5`; 96 records/32 cases×3): 32/32 cases ≥0.5, **95/96 trials**, 0 errors/parse/`?`/timeouts, 36 manual-only skipped; one false-positive negative `memory-bank-management-neg-en-train` trial 3 chose `memory-bank-management` (case 2/3; memory-bank-management avg 0.92, other 7 skills 1.00); two strong models now 32/32 cases (DeepSeek 96/96; GLM 95/96); still synthetic 8-skill menu/single prompt. Integrated references into README/HANDOVER/README.payload/evals README/RATING-EVIDENCE/plan/tickets/risks/verification/activeContext/docs/evidence-history.
+- Integrated **implement-spec exercise** PASS (`evidence/implement-spec-2026-12-23.md`, raw unedited): temp Ledgerly baseline clone (`4174309`), branch `exercise/implement-spec`, T1→T2 vertical graph, two fresh `omp` sessions (`01a2a0ca...` T1 commit `7e7405e`/merge `10a3e1b`; `01a2a0cb...` T2 commit `492424c`/merge `00f5b77`), baseline 39 tests → T1 41 tests/15-15 contract → T2/final 44 tests/46-46 contract + `check.py` OK; closes exercise gap on temp clone only, not production Ledgerly; tracker/PR/code-review-agent steps skipped as recorded. Integrated into README/HANDOVER/evals README/RATING-EVIDENCE/plan/tickets/risks/verification (R11/R13/R14 + R18)/activeContext/docs/evidence-history/SESSION-INDEX.
+- Extended `scripts/verify.py` checks for round-7 artifacts (existence, 8934/5628 byte sizes, recorded SHA-256, docs references/honesty, GLM-96/96 overclaim probe) and updated SESSION-INDEX to 13 current + 11 archived; current rating remains 85.0/B at P (rater-6), next external fresh-context rating follows this final frozen tree; no Grade A/new rating claim.
+- Updated `evidence/docs-trim-2026-12-23.md` with round-7 integration/metrics/checks; raw files (GLM results/raw/report, implement-spec evidence, rater reports, review appends) untouched; no Ledgerly edits.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **342 passed, 0 failed** (exit 0; F1-F11); `verify.py --check docs` -> **96/0**; `--check closure` -> **14/0**; `--check context` -> **14/0**; `verify_feature.py 2026-12-22-mega-improvement` -> **F1-F11 PASS**; `eval_skills.py --static` -> **66/66**; `--outcome` -> **7/0/0**; `sync-skills.py --check` -> OK (17 skills, 2 sources, 17 overrides, 0 pending pins); `validate_memory_bank.py .` -> **118/0**; `bash -n` wrappers 5/5 OK; `python -m py_compile` install.py + 7 scripts OK; no caches. Raw gzip re-parsed: 96 records/32 cases, 0 errors, 95 passed, one `memory-bank-management-neg-en-train` trial 3 false-positive; raw gzip/results SHA-256 match recorded values.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **85.0/B at P**; GLM-5.4 real-menu and implement-spec exercise are post-rating round-7 evidence, not a self-assigned new rating; no Grade A claim.
+- [DEC] Two strong models now 32/32 real-menu cases (GLM 95/96, one false positive), but still synthetic menu/single prompt; limits recorded; no 96/96 claim for GLM.
+- [DEC] implement-spec exercise is bounded temp-clone evidence (not production Ledgerly; tracker/PR/code-review-agent skipped); no overclaim.
+- [DEC] No push; raw reports/evidence and Ledgerly untouched.
+
+**Status:** ✅ Round-7 evidence integrated in this tree; SESSION 13 entries (<20; index updated, no archive needed); checks green; P remains rated tree at 85.0/B; next external fresh-context rating follows this final frozen tree; no push.

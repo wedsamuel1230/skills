@@ -38,8 +38,9 @@ Optional context. Read when changing the pipeline or the artifacts.
 ## Context model
 
 - Always-on: `RULES.md`, slim `AGENTS.md` and the skill descriptions.
-- On open: `activeContext.md` + `SESSION.md`.
-- Full Recover: projectbrief -> activeContext -> SESSION -> master-plan.
+- On open: `activeContext.md` + `SESSION-INDEX.md` + latest `SESSION.md` entry.
+- Full Recover: projectbrief -> activeContext -> SESSION-INDEX -> latest SESSION entry -> master-plan.
+- `SESSION.md` is append-only full history; `SESSION-INDEX.md` is the compact current/archive index.
 - On demand: plan artifacts, research notes, logs, archive, `GLOSSARY.md`.
 
 ## Failure modes

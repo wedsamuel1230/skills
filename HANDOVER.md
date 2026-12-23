@@ -2,26 +2,27 @@
 
 Upstream skill snapshot date: **2026-12-22**; release/validation date: **2026-12-23**.
 
-This repository is a working example of an AI-agent engineering setup: 17 portable skills, a seven-stage pipeline, and a memory bank that keeps state across sessions. Adapt it; do not memorise it.
+A working example of an AI-agent engineering setup: 17 portable skills, a seven-stage pipeline and a memory bank that keeps state across sessions. Adapt it; do not memorise it.
 
 ## 1. Read these first
 
 | Order | File | Why |
 |---|---|---|
-| 1 | `README.md` | Repo contents and install |
+| 1 | `README.md` | Contents, install, commands |
 | 2 | `RULES.md` | Always-on hard rules |
-| 3 | `PIPELINE.md` | Seven stages, artifacts and gates |
-| 4 | `single-session.md`, `multi-session.md` | Playbooks by scope |
-| 5 | `AGENTS.md` | Slim agent bootstrap |
-| 6 | `MANIFEST.md` | 17 skills, stage and upstream source |
-| 7 | `memory-bank/projectbrief.md` | Example project state |
-| 8 | `GLOSSARY.md` | Repo terms |
+| 3 | `memory-bank/activeContext.md` | Terse current state, parked list, recovery |
+| 4 | `memory-bank/SESSION-INDEX.md` | Compact index of current + archived entries |
+| 5 | `memory-bank/SESSION.md` | Append-only history; read the latest entry only unless needed |
+| 6 | `PIPELINE.md` | Stages, artifacts and gates (when a gate is unclear) |
+| 7 | `single-session.md`, `multi-session.md` | Playbooks by scope |
+| 8 | `AGENTS.md`, `MANIFEST.md`, `GLOSSARY.md` | Bootstrap, 17-skill inventory, terms |
+| 9 | `RATING.md`, `RATING-EVIDENCE.md` | Current external verdict and evidence |
 
 Read one skill only when its stage is active. Do not read all 17 at once.
 
 ## 2. Install for your agent
 
-Python >= 3.9 is the only runtime prerequisite. Installation is copy-only. From this directory:
+Python >= 3.9 is the only prerequisite. Installation is copy-only; it never runs `npx`, `skills.sh` or skill scripts.
 
 ```bash
 ./install.sh --target omp          # ~/.omp/agent/skills + commands
@@ -30,17 +31,12 @@ Python >= 3.9 is the only runtime prerequisite. Installation is copy-only. From 
 ./install.sh --target antigravity  # ~/.gemini/config/skills
 ./install.sh --target project      # $PWD/.agents/skills + commands
 ./install.sh --target all          # all five targets
+./install.sh --target omp --payload /path/to/repo
 ```
 
-On Windows use `.\install.ps1 --target omp`; see `README.md` for browser-download `Unblock-File`, `ExecutionPolicy Bypass` and `python install.py` fallbacks.
+Windows: `.\install.ps1 --target omp` (see `README.md` for browser-download `Unblock-File` and `ExecutionPolicy Bypass` fallbacks). Every target gets the ten commands; invocation differs — OMP, Claude Code, opencode and AntiGravity use `/pipeline`; Codex uses `$pipeline` or the `/skills` menu.
 
-Every target gets the same ten commands. Invocation differs: OMP, Claude Code, opencode and AntiGravity use `/pipeline`; Codex uses `$pipeline` or the `/skills` menu.
-
-Notes:
-
-- `--target project` writes to `$PWD/.agents` (17 skills plus 10 command-skill wrappers in `.agents/skills/`, and 10 raw commands in `.agents/commands/`); use `--dest PATH` for another repo.
-- `--target all` includes the project target, so run it from the repo that should receive `.agents/` or use individual targets.
-- `--payload PATH` installs the full pipeline into a new project and keeps `.agents/skills/` to the bundled skills (no wrappers): `./install.sh --target omp --payload /path/to/your/repo`. Then open that repo and run `/setup`.
+Notes: `--target project` writes to `$PWD/.agents` (17 skills + 10 wrappers, 10 raw commands; `--dest PATH` for another repo). `--target all` includes `project`, so run it from the intended repo. `--payload PATH` installs the pipeline into a project and keeps `.agents/skills/` to the bundled skills (no wrappers); then open that repo and run `/setup`.
 
 ## 3. Learning path
 
@@ -56,19 +52,15 @@ Run one small feature through all seven stages; do not skip a gate.
 | 5 Verify | `/verify` | `code-review` | `verification.md` |
 | 6 Learn | `/learn` | `retro`, `handoff` | `SESSION.md`, lessons |
 
-`/pipeline` routes to the earliest unfinished stage; `/setup` configures the tracker, labels and domain docs. Use `single-session.md` when the change fits one context and can close today; use `multi-session.md` when work spans sessions, tickets or parallel implementers. `optional/writing-plans/` is not bundled or installed; `/plan` writes the authoritative plan under `memory-bank/plans/`.
+`/pipeline` routes to the earliest unfinished stage; `/setup` configures tracker, labels and domain docs. Use `single-session.md` when the change fits one context and closes today; `multi-session.md` when work spans sessions, tickets or parallel implementers. `optional/writing-plans/` is not bundled or installed.
 
 ## 4. First exercise
 
-1. Pick a small repository or toy feature.
-2. Run `/setup` and choose the local-markdown tracker.
-3. Run `/discover`; grill one decision frontier; write a spec with three acceptance rows.
-4. Cut tickets with blocking edges.
-5. Build one ticket with TDD; run the narrow test after each edit.
-6. Run `/verify`; do not mark a row done without command output.
-7. Run `/learn` and write one lesson.
-
-The exercise is complete when `python scripts/verify_feature.py <feature>` passes and every acceptance row has evidence.
+1. Pick a small repository or toy feature; run `/setup`.
+2. Run `/discover`, grill one decision frontier, write a spec with three acceptance rows.
+3. Cut tickets with blocking edges; build one with TDD and run the narrow test after each edit.
+4. Run `/verify`; do not mark a row done without command output.
+5. Run `/learn` and write one lesson. Complete when `python scripts/verify_feature.py <feature>` passes and every acceptance row has evidence.
 
 ## 5. Check the kit
 
@@ -81,50 +73,49 @@ python scripts/eval_skills.py --static
 python scripts/eval_skills.py --outcome
 ```
 
-On Windows run the same `python` commands from PowerShell or cmd. `./scripts/verify.sh` and `./scripts/verify-feature.sh` remain compatibility wrappers where Bash is installed. Expected final line: `N passed, 0 failed` (the count comes from the command, not this file).
+On Windows use the same `python` commands; `./scripts/verify.sh` and `./scripts/verify-feature.sh` remain compatibility wrappers. The verifier uses only the Python standard library (no `uv`/network) and checks skills, installer, manifest, bank, commands, sources, templates, supply chain, mechanisms, docs and feature gates. Counts come from command output / the latest `SESSION` `Verified` entry; see `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/docs-trim-2026-12-23.md` for the latest recorded run.
 
-The verifier checks skill count, installer, manifest, memory bank, command targets, source map, templates, supply chain, mechanisms, docs and feature gates using only the Python standard library (no `uv` or network).
-
-The evals include a static coverage gate for all 17 skills and deterministic outcome checks. `--live` is an opt-in paid 3-trial runner; the bounded 2026-12-23 run was executed on one pinned model (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`): 68/68 cases, 204/204 trials, all 17 skills avg 1.00 (`evals/results-live-2026-12-23.md`). Round-2 evidence adds a gpt-4o-mini subset (11/12 cases ≥0.5, 18/24 correct, 2 parsed wrong, 4 unparseable, one 0/2), a harness-level session observing `skill://grilling`, and task-level A/B 12 runs (6/6 vs 6/6, 0.0 pp lift ceiling; no skill reads in kit runs). Live Codex/AntiGravity remain parked.
+The opt-in `--live` paid runner requires a pinned model. Recorded 2026-12-23 runs: synthetic 68×3 204/204 historical; raw rerun 203/204 trials; real-menu `opencode-go/deepseek-v4.1-flash` 8 skills/32/32 cases/96/96 trials/36 manual-only skipped; `opencode-go/glm-5.4` 32/32 cases/**95/96 trials**, 0 errors, one false-positive negative (`memory-bank-management-neg-en-train` trial 3; memory-bank-management 0.92, other 7 skills 1.00); copilot gpt-4o-mini provider-limited 27/32 cases/69/96 trials/27 token-limit failures; A/B 12 runs 0.0 pp lift. Further paid runs require separate approval and a pinned model.
 
 ## 6. How updates work
 
-`sources.json` maps every bundled skill to its upstream repo, path and pinned commit SHA; `sources.lock.json` records tree/body hashes (and any documented pending pin). `scripts/sync-skills.py` is symlink-safe, applies `overrides/descriptions.json` deterministically and supports `--check`. Skill bodies remain upstream snapshots; only declared frontmatter descriptions differ. The `sync-skills` GitHub Actions workflow runs weekly and opens a reviewed pull request; it never pushes directly to `main`.
+`sources.json` pins every bundled skill to its upstream repo, path and commit SHA; `sources.lock.json` records tree/body hashes. `scripts/sync-skills.py` is symlink-safe, applies `overrides/descriptions.json` deterministically and supports `--check`. Skill bodies remain upstream snapshots; only declared frontmatter descriptions differ. The weekly `sync-skills` GitHub Actions workflow opens a reviewed pull request and never pushes directly to `main`.
 
 ```bash
 python scripts/sync-skills.py --check
 python scripts/sync-skills.py --dry-run
-python scripts/sync-skills.py
 python scripts/verify.py --check supply-chain
 ```
 
+**Upstream divergence (`memory-bank-management`):** its snapshot body references `uv run scripts/...` and a missing `templates.obsidian/`; the kit copies upstream bodies verbatim, never auto-runs skill scripts, and its own scripts are stdlib-only with no `uv` requirement. Review skill scripts before use; see `NOTICE.md`.
+
 ## 7. Rules that keep the setup honest
 
-- Read `RULES.md`; the hard rules are always-on.
+- Read `RULES.md`; hard rules are always-on.
 - A skill is a snapshot, not a fork: refresh upstream; local description changes go in `overrides/descriptions.json`.
 - One repository has one `memory-bank/`; plans, specs, tickets and evidence live under `memory-bank/plans/<date>-<feature>/`.
 - Every stage writes an artifact; every gate has a command; never mark a task done without output.
 - Keep each skill short; push detail into `references/`. Delete skills you do not use.
 - Distribution is copy-only: no `npx`, no `skills.sh`, no auto-running skill scripts.
 
-## 8. Current state and parked items (2026-12-23 update)
+## 8. Current state (2026-12-23)
 
-- **Historical 2026-12-22 mega-improvement (T01-T10):** complete; prior fresh plain-agent rating **85/100 (B)** recorded in `RATING.md` and `memory-bank/plans/2026-12-22-mega-improvement/rating-2026-12-22.md`; release zip `D:/Github/skills-2026-12-22.zip` built and integrity-verified (`unzip -t`, `zipfile.testzip`).
-- **2026-12-23 validation plan** `memory-bank/plans/2026-12-23-real-project-a-grade/`: kit validated on Ledgerly (`D:/Github/skills-e2e-project-2026-12-23`, final commit `49c3cc0e887b6f1645d3e624f6ae221c31c6cede`; plan re-review correction); kit review chain and appends are recorded in `evidence/kit-review-fresh.md` (historical closure at `cd008aa`; L `dabdd97` returned blocked on R5-01/R5-04; M fixed them). Current recorded external fresh-context verdict: **87.0/100 (B)** at frozen snapshot M `45fe1bc51ee4d6998d0243859bbc9c95a97c89a8` (`evidence/rater/raw-report-2026-12-23-final-verdict.md`, sha256 `59ef7cc8...`, prompt/metadata `prompt-2026-12-23-final-verdict.md`/`metadata-2026-12-23-final-verdict.md`); historical **85.5/100 (B)** at commit K `ecff964` (`evidence/rater/raw-report-2026-12-23-verdict.md`), **88.0/100 (B)** at `eb5e88c` (`evidence/rater/raw-report-2026-12-23-final.md`), **86.5/100 (B)** at `4253dd7`, **84.0/100 (B)** at `f95dfe4` and **85/100 (B)** at `25a8f63`. Round-2/3/4/5/6 evidence: real GNU Bash 3.2.57 Linux (`evidence/bash32-2026-12-23.md`), Docker Linux (`evidence/docker-2026-12-23.md`: Docker Desktop 28.4.0, Debian 13, bash 5.2.37, Python 3.11.14; installer 53/0, verification 50/0, static 66/66, bash -n 6/6), harness session observing `skill://grilling` (`evidence/live/harness-2026-12-23.md`; counts **286/294** parsed `<skills>` entries and **362/370** rendered `- ` bullet lines in skill-listing section excluding 3 preamble bullets, control 365 / kit 373; manifest final SHA `bdb2714ff05217f6b7c085598d661bbe91acec910b9d4850e0d7d225f3da35a9`), A/B 12 runs 0.0 pp lift (`evidence/live/ab-2026-12-23.md`; 194 artifacts), official raw rerun (`evals/results-live-2026-12-23-rerun.md`; 68/68 cases ≥0.5, 203/204 trials, 204 raw JSONL records), authoritative real-menu (`evals/results-live-2026-12-23-realmodel.md`; 8 model-invocable, 32/32 cases ≥0.5, 96/96 trials, 36 manual-only skipped; raw gzip sha `f252bc7f...`), gpt-4o-mini subset 18/24 correct/2 wrong/4 unparseable/one 0/2. Round-6 docs: F-07/F-08 wording fixed; prior ratings historical; M archive `ee79d925...` is historical/superseded; final release archive is built from this final post-round-6 frozen commit tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256` (no old numbers current). Review chain in `evidence/kit-review-fresh.md`; no pending-review label; next step new external fresh-context rating; no Grade A/new score claim. See `memory-bank/activeContext.md` for current status.
+- **Current recorded rating:** independent external fresh-context **85.0/100 (B)** at frozen snapshot P `aa19cf306ef78a8217a2805fe2585d3d33208992` (rater-6; raw report `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-verdict-final.md`, sha256 `86e55586...`; prompt/metadata `prompt-2026-12-23-verdict-final.md`/`metadata-2026-12-23-verdict-final.md`; criteria W13/I14/V17/S13.5/C7.5/Cont8.5/Docs8.5/Eval3.0; high confidence; no P0). P is the rated tree; next external fresh-context rating follows this final frozen tree; no Grade A claim. Prior 87.0/B at M and earlier ratings are historical; see `docs/rating-history.md`.
+- **Ledgerly validation:** `memory-bank/plans/2026-12-23-real-project-a-grade/` validated on Ledgerly (`D:/Github/skills-e2e-project-2026-12-23`, `49c3cc0`, 60 tests, 10/10 gates, static 48/48, outcome 7/0/0, bank 31/0, pack parity 28/28); review chain/appends in `evidence/kit-review-fresh.md`.
+- **Latest docs/context trim (post-P, in this tree):** `evidence/docs-trim-2026-12-23.md` — terse activeContext + SESSION-INDEX, trimmed README/RATING with history in `docs/`, F-01/F-02 fixes; P remains the rated tree.
+- **Round-7 post-rating evidence (post-P, in this tree; not in P):** GLM-5.4 full real-menu 32/32 cases/95/96 trials, one false-positive negative, 0 errors (`evals/results-live-2026-12-23-realmodel-glm-5.4.md` sha256 `13d6405a...`; evidence copy same; raw gzip `evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz` sha256 `9ec91342...`; report `evidence/live/real-menu-glm-5.4-2026-12-23.md`); two strong models now 32/32 cases. `implement-spec` exercise PASS on temp Ledgerly baseline clone (`evidence/implement-spec-2026-12-23.md`): branch `exercise/implement-spec`, T1→T2 vertical graph, fresh `omp` sessions `01a2a0ca...` (T1 commit `7e7405e`, merge `10a3e1b`) and `01a2a0cb...` (T2 commit `492424c`, merge `00f5b77`), baseline 39 tests → T1 41 tests/15-15 contract → T2/final 44 tests/46-46 contract + `check.py` OK; temp clone only, not production Ledgerly; no tracker/PR/code-review-agent run. Current rating stays 85.0/B at P until new rating; no A claim.
 
-**Post-87.0/B evidence (current rating remains 87.0/B at frozen snapshot M `45fe1bc`; not self-scored):** partial independent provenance from `evidence/provenance-2026-12-23.md` — `mattpocock/skills` pinned commit `6634aff3...` verified online (HTTP 200, 16/16 folder trees and bodies match lock), local 17/17 body hashes match, while `wedsamuel1230/hook` `7c437cee...` is private/inaccessible anonymously (1/17 remains credentialed; no full provenance claim). Second-model real-menu `github-copilot/gpt-4o-mini` (`evals/results-live-2026-12-23-realmodel-copilot.md` sha256 `8fc4fd06...`; `evidence/live/real-menu-copilot-2026-12-23.md`; raw gzip sha256 `30ca64b5...`): 32 cases ×3 = 96 trials, **27/32 cases ≥0.5, 69/96 trials passed**, 27 provider HTTP-400 prompt-token-limit failures (12,288 cap), all 69 completed trials correct, 36 manual-only skipped — provider-limited lower bound, real-menu mechanics on two models, no clean capability claim. See `memory-bank/activeContext.md` for current state.
 Parked — not claimed as done:
-
-- Live Codex/AntiGravity runtime — parked (Codex temp-home skill load unobservable / exec blocked 403; AntiGravity CLI absent).
-- Remote CI matrix and any remote push — parked; requires Wed's confirmation, no push performed.
-- Real macOS runtime — parked (Bash 3.2.57 and Docker Linux proofs are recorded).
+- Remote CI matrix and any remote push — parked; requires Wed's confirmation.
+- macOS runtime — parked (real GNU Bash 3.2.57 and Docker Linux proofs recorded).
+- Live Codex/AntiGravity runtime — parked.
 - Human manual Ledgerly UI visual/mobile and spreadsheet-open checks — parked (`Manual: not performed`).
-- Further paid evaluations require separate approval and a pinned model; a new external fresh-context rating of the corrected final tree follows that approval.
+- Further paid evaluations and a new external fresh-context rating — require separate approval and a pinned model.
 
 ## 9. Where to go next
 
-- Read `RATING.md` and `RATING-EVIDENCE.md` for the recorded rating and evidence.
-- Read `docs/adr/` for design decisions (0001-0008) and `evals/` for trigger and outcome cases.
-- Compare with `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md` and `memory-bank/plans/2026-12-22-mega-improvement/research/`.
+- `RATING.md`, `RATING-EVIDENCE.md`, `docs/rating-history.md`, `docs/evidence-history.md`.
+- `docs/adr/` for decisions 0001–0008; `evals/` for trigger/outcome cases and recorded results.
+- `memory-bank/plans/2026-11-30-skill-pipeline/research/` and `memory-bank/plans/2026-12-22-mega-improvement/research/` for historical research.
 
 Then change one thing. Run `python scripts/verify.py`. Keep what survives.

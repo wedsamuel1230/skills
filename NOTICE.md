@@ -33,3 +33,7 @@ Each of the 17 bundled skill folders ships its own `LICENSE` file matching upstr
 The 17 snapshots are copied from the pinned upstream commits. **No upstream skill body was edited.** Frontmatter `description` values are adapted locally through `overrides/descriptions.json` (negative boundaries and short Cantonese/mixed trigger phrases), applied deterministically by `scripts/sync-skills.py`; the bodies remain upstream snapshots. The kit adds its own docs, commands, ADRs, memory bank, scripts and templates.
 
 If you redistribute this repo, keep this file, the root licence, and each skill's `LICENSE` notice with the skills.
+
+## Upstream divergence in `memory-bank-management` (F-02)
+
+The `memory-bank-management` upstream snapshot contains instructions referencing `uv run scripts/...` automation commands and a `templates.obsidian/` starter directory that is not present in the snapshot. The kit keeps upstream bodies verbatim (no in-place body edits), never auto-runs skill-provided scripts, and its own installer/verify/evals are standard-library Python only (no `uv` or network requirement). Review skill-provided scripts before running them; do not treat the upstream `uv` commands as kit requirements or as executed by this repo. This skill is also the one whose upstream source is private/anonymously blocked: online provenance is verified for 16/17 bundled skills (`mattpocock/skills` locked tree/body hashes); the `wedsamuel1230/hook` pin remains credentialed/unverified (1/17). No full provider-independent provenance claim is made.

@@ -6,7 +6,7 @@ This repo is a portable skill kit, not an application.
 
 ## Default on open
 
-Read `RULES.md`. Fast path: read `memory-bank/activeContext.md` and `memory-bank/SESSION.md`. Full Recover order is in `PIPELINE.md` (projectbrief -> activeContext -> SESSION -> master-plan). Read `PIPELINE.md` only when a stage gate is unclear. Read plan artifacts only for the active feature.
+Read `RULES.md`. Fast path: read `memory-bank/activeContext.md` and `memory-bank/SESSION-INDEX.md`, then only the latest `SESSION.md` entry. Full Recover order is in `PIPELINE.md` (projectbrief -> activeContext -> SESSION-INDEX -> latest SESSION entry -> master-plan). Read `PIPELINE.md` only when a stage gate is unclear. Read plan artifacts only for the active feature.
 
 ## Install in three steps
 

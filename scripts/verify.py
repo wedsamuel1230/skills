@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 import re
@@ -1550,7 +1551,8 @@ def live_claim_problems(text: str) -> List[str]:
 
 
 CURRENT_HISTORICAL_RE = re.compile(
-    r"\b(?:historical|history|previously|earlier|formerly|superseded)\b"
+    r"\b(?:historical|history|previously|earlier|prior|previous|formerly|superseded)\b"
+    r"|歷史|先前"
     r"|\b(?:at|in)\s+(?:this|that|the)\s+(?:snapshot|time)\b",
     re.IGNORECASE,
 )
@@ -1564,17 +1566,17 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0)?)(?!\.\d)\b"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)\b"
     r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
 )
 STALE_CURRENT_RATING_RE = re.compile(
     r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
-    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
-    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
     r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
-    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|88(?:\.0)?)(?!\.\d)",
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)",
     re.IGNORECASE,
 )
 CURRENT_SELF_REFUTING_RE = re.compile(
@@ -1648,6 +1650,24 @@ def stale_current_claim_problems(text: str) -> List[str]:
                     continue
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
     return problems
+
+
+CURRENT_COUNT_CLAIM_RE = re.compile(
+    r"\bcurrent(?:ly)?\s+(?:verify(?:\.py)?|sensor|docs|bank|validator|green)\b"
+    r"[^.;\n]{0,60}\b\d{2,}\s*(?:passed|/\s*\d+)"
+    r"|\bcurrently\s+green\b[^.;\n]{0,40}\b\d+\s+passed\b"
+    r"|\bcurrent\s+verify\s+\d+\s*/\s*\d+\b",
+    re.IGNORECASE,
+)
+
+
+def current_count_claim_problems(text: str) -> List[str]:
+    hits: List[str] = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for segment in re.split(r"(?<=。)|(?<=\.)\s+|</(?:p|li|td|h\d|div)>", line):
+            if CURRENT_COUNT_CLAIM_RE.search(segment):
+                hits.append(f"{line_no}: {segment.strip()[:140]}")
+    return hits
 
 
 def live_results_problems(text: str) -> List[str]:
@@ -3664,6 +3684,206 @@ def check_docs(c: Checker) -> None:
         f"missing={missing_round6}",
     )
 
+    rater6_artifacts = (
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-verdict-final.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-verdict-final.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-verdict-final.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/docs-trim-2026-12-23.md",
+        "docs/rating-history.md",
+        "docs/evidence-history.md",
+        "memory-bank/SESSION-INDEX.md",
+    )
+    missing_rater6 = [rel for rel in rater6_artifacts if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_rater6,
+        "rater-6 verdict, docs-trim evidence, history docs and SESSION-INDEX exist",
+        f"missing={missing_rater6}",
+    )
+
+    session_index = read_file(ROOT / "memory-bank" / "SESSION-INDEX.md")
+    c.check(
+        nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
+        and "SESSION.md" in session_index
+        and "archive/sessions-2026.md" in session_index
+        and "13 current" in session_index
+        and "11 older" in session_index
+        and ("85.0/B" in session_index or "85.0/100" in session_index),
+        "SESSION-INDEX.md indexes current and archived entries and links both files",
+    )
+
+    count_prose_files = (
+        "README.md",
+        "HANDOVER.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+    )
+    count_hits: List[str] = []
+    for rel in count_prose_files:
+        for problem in current_count_claim_problems(read_file(ROOT / rel)):
+            count_hits.append(f"{rel}:{problem}")
+    c.check(
+        not count_hits,
+        "current docs do not hard-code stale current verify/docs counts",
+        f"stale={count_hits[:10]}",
+    )
+    count_negative_probes = (
+        "current verify 326/0, docs 80/0.",
+        "currently green (326 passed, 0 failed; docs 80/0; closure 14/0).",
+    )
+    count_allowed_probes = (
+        "Run `python scripts/verify.py` for current counts; no current counts are hard-coded.",
+        "Rater-6 recorded 330/0 and docs 84/0 on P (historical run).",
+    )
+    c.check(
+        all(bool(current_count_claim_problems(probe)) for probe in count_negative_probes),
+        "stale current-count fixtures flag hard-coded current verify/docs counts",
+        f"probes={[bool(current_count_claim_problems(p)) for p in count_negative_probes]}",
+    )
+    c.check(
+        not any(bool(current_count_claim_problems(probe)) for probe in count_allowed_probes),
+        "pointer/historical-count wording is not flagged as a current count claim",
+        f"allowed={[bool(current_count_claim_problems(p)) for p in count_allowed_probes]}",
+    )
+
+    divergence_docs = {
+        "README.md": read_file(ROOT / "README.md"),
+        "NOTICE.md": read_file(ROOT / "NOTICE.md"),
+    }
+    uv_run = _UV + " run"
+    divergence_problems: List[str] = []
+    for rel, text in divergence_docs.items():
+        low = text.lower()
+        if "memory-bank-management" not in text:
+            divergence_problems.append(f"{rel}: missing memory-bank-management")
+        if uv_run not in low:
+            divergence_problems.append(f"{rel}: missing {uv_run}")
+        if "templates.obsidian" not in text:
+            divergence_problems.append(f"{rel}: missing templates.obsidian")
+        if "verbatim" not in low:
+            divergence_problems.append(f"{rel}: missing verbatim-copy note")
+        if not re.search(r"never\s+auto[- ]?runs?", text, re.IGNORECASE):
+            divergence_problems.append(f"{rel}: missing never-auto-run note")
+        if not re.search(r"stdlib|standard[- ]library", low):
+            divergence_problems.append(f"{rel}: missing stdlib note")
+    c.check(
+        not divergence_problems,
+        "README and NOTICE document memory-bank-management uv/missing-template divergence honestly",
+        f"problems={divergence_problems}",
+    )
+    notice = read_file(ROOT / "NOTICE.md")
+    c.check(
+        "16/17" in notice
+        and "wedsamuel1230/hook" in notice
+        and "1/17" in notice
+        and ("blocked" in notice.lower() or "unverified" in notice.lower()),
+        "NOTICE records partial independent provenance (16/17 online, hook pin blocked)",
+    )
+
+    round7_artifacts = {
+        "evals/results-live-2026-12-23-realmodel-glm-5.4.md": 8934,
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/results-live-2026-12-23-realmodel-glm-5.4.md": 8934,
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz": 5628,
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/real-menu-glm-5.4-2026-12-23.md": None,
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/implement-spec-2026-12-23.md": None,
+    }
+    missing_round7 = [rel for rel in round7_artifacts if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_round7,
+        "round-7 GLM real-menu and implement-spec artifacts exist",
+        f"missing={missing_round7}",
+    )
+    round7_size_problems = [
+        f"{rel}: expected {size} found {(ROOT / rel).stat().st_size}"
+        for rel, size in round7_artifacts.items()
+        if size is not None
+        and (ROOT / rel).is_file()
+        and (ROOT / rel).stat().st_size != size
+    ]
+    c.check(
+        not round7_size_problems,
+        "round-7 results (8934 B) and raw gzip (5628 B) match recorded sizes",
+        f"problems={round7_size_problems}",
+    )
+    round7_hashes = (
+        (
+            "evals/results-live-2026-12-23-realmodel-glm-5.4.md",
+            "13d6405a2f72191a6485e0e480f59d40fb14bb74e05d1f36919a63327be9a78b",
+        ),
+        (
+            "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz",
+            "9ec913428e115244f8fcc87a77b4f27dfcf47f309e55b818847be7fd45f35ed5",
+        ),
+    )
+    round7_hash_problems = [
+        rel
+        for rel, expected in round7_hashes
+        if not (ROOT / rel).is_file()
+        or hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != expected
+    ]
+    c.check(
+        not round7_hash_problems,
+        "round-7 GLM results and raw gzip match recorded SHA-256",
+        f"mismatch={round7_hash_problems}",
+    )
+
+    def round7_overclaim_problems(text: str) -> List[str]:
+        hits: List[str] = []
+        for line_no, line in enumerate(text.splitlines(), 1):
+            if re.search(r"glm-5\.4[^.;\n]{0,120}\b96/96\b", line, re.IGNORECASE):
+                hits.append(f"{line_no}: {line.strip()[:140]}")
+        return hits
+
+    round7_docs = (
+        "README.md",
+        "HANDOVER.md",
+        "evals/README.md",
+        "RATING-EVIDENCE.md",
+        "memory-bank/activeContext.md",
+        "memory-bank/SESSION-INDEX.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/docs-trim-2026-12-23.md",
+    )
+    round7_doc_problems: List[str] = []
+    for rel in round7_docs:
+        text = read_file(ROOT / rel)
+        low = text.lower()
+        if "glm-5.4" not in low:
+            round7_doc_problems.append(f"{rel}: missing glm-5.4")
+        if "95/96" not in text:
+            round7_doc_problems.append(f"{rel}: missing 95/96")
+        if "implement-spec" not in text:
+            round7_doc_problems.append(f"{rel}: missing implement-spec")
+        if not re.search(r"\btemp\b", low):
+            round7_doc_problems.append(f"{rel}: missing temp-scope note")
+        if "not production" not in low:
+            round7_doc_problems.append(f"{rel}: missing not-production note")
+        if "44" not in text or not re.search(r"46[-/]46", text):
+            round7_doc_problems.append(f"{rel}: missing 44/46-46 exercise counts")
+        if not re.search(r"false[- ]positive", low):
+            round7_doc_problems.append(f"{rel}: missing false-positive note")
+        if round7_overclaim_problems(text):
+            round7_doc_problems.append(f"{rel}: overclaims GLM 96/96")
+    c.check(
+        not round7_doc_problems,
+        "current docs reference GLM-5.4/95-96/false-positive and temp-clone implement-spec with limits",
+        f"problems={round7_doc_problems[:12]}",
+    )
+    overclaim_negative_probe = "GLM-5.4 full real-menu recorded 96/96 trials."
+    overclaim_allowed_probe = (
+        "GLM-5.4 full real-menu recorded 95/96 trials; DeepSeek 96/96."
+    )
+    c.check(
+        bool(round7_overclaim_problems(overclaim_negative_probe))
+        and not round7_overclaim_problems(overclaim_allowed_probe),
+        "round-7 overclaim probe flags GLM 96/96 and allows honest 95/96 wording",
+        f"neg={round7_overclaim_problems(overclaim_negative_probe)} "
+        f"allowed={round7_overclaim_problems(overclaim_allowed_probe)}",
+    )
+
     live_results_path = ROOT / "evals" / "results-live-2026-12-23.md"
     if live_results_path.is_file():
         live_text = read_file(live_results_path)
@@ -3854,17 +4074,20 @@ def check_docs(c: Checker) -> None:
         "External fresh-context final rating：85／100（B）。",
         "Current external fresh-context verdict：85.5／100（B）at frozen tree K `ecff964`.",
         "Current recorded rating is 85.5/B.",
+        "Current external fresh-context verdict：87.0／100（B）at frozen snapshot M `45fe1bc`.",
+        "Current recorded rating remains 87.0/B at M `45fe1bc`.",
     )
     r5_allowed_probes = (
         "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
         "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
-        "Current external fresh-context verdict：87.0／100（B）at frozen snapshot M `45fe1bc`.",
+        "Current external fresh-context verdict：85.0／100（B）at frozen snapshot P `aa19cf3`.",
         "Historical record: 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
-        "Prior external 88.0/B at `eb5e88c` is historical.",
+        "Prior external 87.0/B at `45fe1bc` is historical.",
+        "Current recorded rating is 85.0/B at P `aa19cf3`.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),
-        "stale-rating fixtures flag old 84/85/85.5/86.5/88 current claims",
+        "stale-rating fixtures flag old 84/85/85.5/86.5/87/88 current claims",
         f"probes={[bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes]}",
     )
     c.check(
