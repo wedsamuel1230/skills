@@ -26,6 +26,7 @@ if __package__:
         stale_archive_claim_problems,
         strip_code_blocks,
     )
+    from .check_docs_claims import evaluate as docs_claims_evaluate
 else:
     from verify_core import (
         EXPECTED_DATE,
@@ -42,6 +43,7 @@ else:
         stale_archive_claim_problems,
         strip_code_blocks,
     )
+    from check_docs_claims import evaluate as docs_claims_evaluate
 
 RESEARCH_FEATURE = PLANS / "2026-12-22-mega-improvement"
 OLD_FEATURE = PLANS / "2026-11-30-skill-pipeline"
@@ -607,6 +609,8 @@ def live_results_problems(text: str) -> List[str]:
     return problems
 
 def check_docs(c: Checker) -> None:
+    for claim_name, detail in docs_claims_evaluate():
+        c.check(not detail, f"docs-claims: {claim_name}", detail)
     for name in TEMPLATE_NAMES:
         c.check(
             nonblank(ROOT / "templates" / name),

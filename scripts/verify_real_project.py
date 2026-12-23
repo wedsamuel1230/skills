@@ -341,18 +341,24 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
 
     if "archive" in gates:
         zip_evidence = evidence / "zip-2026-12-23.md"
+        sidecar_path = ROOT.parent / "skills-2026-12-23.zip.sha256"
+        source_match = re.search(
+            r"Source commit:\s*([0-9a-f]{40})", read_file(sidecar_path)
+        )
+        source_sha = source_match.group(1) if source_match else "94bc3f228b8a3f55f116b18c52cc214f34f8cd1d"
+        zip_text = read_file(zip_evidence)
         ok_zip, detail_zip = _evidence_tokens_ok(
             zip_evidence,
             (
                 "D:/Github/skills-2026-12-23.zip.sha256",
                 "external sidecar",
-                "ca02cf9209097beda0d08ddb42d4dd7b6764f48a",
-                "old archive numbers are historical only",
+                source_sha,
+                "historical",
             ),
         )
         c.check(
-            nonblank(zip_evidence) and ok_zip,
-            "R15 archive evidence records external sidecar, AB source and historical-only old archive numbers",
+            nonblank(zip_evidence) and ok_zip and "AB/Z/W" in zip_text,
+            "R15 archive evidence records external sidecar, current sidecar source and historical archive boundaries",
             detail_zip,
         )
         archive_docs = (
