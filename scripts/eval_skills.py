@@ -838,7 +838,12 @@ def parse_choice(output: str, names: list[str]) -> str | None:
 
 
 def live_checks(
-    root: Path, model: str, trials: int, limit: int | None, raw_path: str | None = None
+    root: Path,
+    model: str,
+    trials: int,
+    limit: int | None,
+    raw_path: str | None = None,
+    real_menu: bool = False,
 ) -> int:
     if trials < 1:
         print("FAIL  --trials must be at least 1")
@@ -858,7 +863,20 @@ def live_checks(
         print(f"FAIL  could not load eval inputs: {exc}")
         return 1
 
-    names = bundled_skills(root)
+    if real_menu:
+        _, skills_dir, all_names = resolve_skills(root)
+        manual_names = [
+            name
+            for name in all_names
+            if has_disable_model_invocation(skills_dir / name / "SKILL.md")
+        ]
+        names = [name for name in all_names if name not in manual_names]
+        skipped_cases = [case for case in cases if case["skill"] in manual_names]
+        cases = [case for case in cases if case["skill"] in names]
+    else:
+        names = bundled_skills(root)
+        manual_names = []
+        skipped_cases = []
     if limit is not None:
         if limit < 1:
             print("FAIL  --limit must be at least 1")
@@ -936,6 +954,9 @@ def live_checks(
                     "error": "; ".join(trial_errors) if trial_errors else None,
                     "passed": ok,
                 }
+                if real_menu:
+                    raw_record["menu_mode"] = "real"
+                    raw_record["menu_skills"] = names
                 raw_handle.write(json.dumps(raw_record, ensure_ascii=False) + "\n")
                 raw_handle.flush()
         rate = success / trials
@@ -954,7 +975,8 @@ def live_checks(
         by_skill.setdefault(result["case"]["skill"], []).append(result["rate"])
 
     today = dt.date.today().isoformat()
-    out_path = root / "evals" / f"results-live-{today}.md"
+    out_suffix = "-realmodel" if real_menu else ""
+    out_path = root / "evals" / f"results-live-{today}{out_suffix}.md"
     total_errors = sum(len(result["errors"]) for result in results)
     errored_trials = sum(
         1
@@ -970,6 +992,17 @@ def live_checks(
         f"- Harness: `omp` at `{omp}`",
         f"- Trials per case: {trials}",
         f"- Cases: {len(cases)}",
+    ]
+    if real_menu:
+        lines += [
+            f"- Menu: real model-visible ({len(names)} skills); "
+            f"{len(manual_names)} manual-only excluded",
+            "- Model-visible skills: " + ", ".join(f"`{name}`" for name in names),
+            "- Manual-only skills excluded: "
+            + ", ".join(f"`{name}`" for name in manual_names),
+            f"- Skipped manual-only cases: {len(skipped_cases)}",
+        ]
+    lines += [
         f"- Errors recorded: {total_errors}",
         f"- Errored trials: {errored_trials}/{len(results) * trials}",
         "",
@@ -988,6 +1021,23 @@ def live_checks(
         avg = sum(by_skill[skill]) / len(by_skill[skill])
         lines.append(f"| `{skill}` | {avg:.2f} |")
     lines.append("")
+    if real_menu and skipped_cases:
+        lines += [
+            "## Skipped manual-only cases",
+            "",
+            f"Excluded because `disable-model-invocation: true` "
+            f"({len(skipped_cases)} cases across {len(manual_names)} skills).",
+            "",
+            "| Case | Skill | Expect | Split | Lang | Reason |",
+            "|---|---|---|---|---|---|",
+        ]
+        for case in skipped_cases:
+            lines.append(
+                f"| {case['id']} | `{case['skill']}` | {case['expect']} "
+                f"| {case['split']} | {case['language']} "
+                "| `disable-model-invocation: true` |"
+            )
+        lines.append("")
     with out_path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
 
@@ -996,6 +1046,11 @@ def live_checks(
         f"live: {len(results) - len(failed_cases)}/{len(results)} cases at >=0.5 pass rate "
         f"({trials} trials/case, {total_errors} errors); wrote {out_path.relative_to(root).as_posix()}"
     )
+    if real_menu:
+        print(
+            f"real-menu: {len(names)} model-invocable skills; skipped {len(skipped_cases)} "
+            f"manual-only cases ({len(manual_names)} skills: disable-model-invocation: true)"
+        )
     for result in failed_cases:
         case = result["case"]
         print(f"FAIL  {case['id']}: pass rate {result['success']}/{trials} choices={result['choices']}")
@@ -1014,6 +1069,11 @@ def main() -> int:
         "--raw",
         help="for --live, write one JSONL record per trial (raw stdout/stderr, choice, pass) to PATH",
     )
+    parser.add_argument(
+        "--real-menu",
+        action="store_true",
+        help="for --live, use only SKILL.md model-invocable skills (exclude disable-model-invocation: true) and skip their cases",
+    )
     args = parser.parse_args()
 
     selected = sum(bool(flag) for flag in (args.static, args.outcome, args.live))
@@ -1028,7 +1088,7 @@ def main() -> int:
         return outcome_checks(ROOT)
     if not args.model:
         parser.error("--live requires --model <model>")
-    return live_checks(ROOT, args.model, args.trials, args.limit, args.raw)
+    return live_checks(ROOT, args.model, args.trials, args.limit, args.raw, args.real_menu)
 
 
 if __name__ == "__main__":

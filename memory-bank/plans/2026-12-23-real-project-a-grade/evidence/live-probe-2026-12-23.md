@@ -145,3 +145,18 @@ An auditable rerun with per-trial raw model answers is recorded in
 203/204 trials passed (one `implement-pos-en-train` trial chose `none`, 2/3),
 `implement` avg 0.92, other 16 skills 1.00, no timeouts, no errors,
 0 unparseable choices, full table-vs-raw parity verified.
+
+---
+
+# Real-menu live eval (2026-12-23)
+
+To close the eval-realism gap (9/17 skills are `disable-model-invocation: true`),
+a `--real-menu` run was executed on the 8 model-invocable skills only. Full details
+are in `evidence/live/real-menu-2026-12-23.md`; results table at
+`evals/results-live-2026-12-23-realmodel.md` and raw JSONL at
+`evidence/live/raw-live-realmodel-2026-12-23.jsonl.gz`. Summary: exit 0, 32 cases
+× 3 trials = 96 trials, 96/96 passed, all 8 exposed skills 1.00, 36 manual-only
+cases skipped (9 skills, `disable-model-invocation: true`), 0 errors/timeouts/
+unparseable choices, 0 secrets, full table-vs-raw parity verified. The earlier
+68-case runs remain historical synthetic-menu artifacts; this real-menu run is
+authoritative for auto-trigger.

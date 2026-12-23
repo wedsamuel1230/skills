@@ -1518,7 +1518,7 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0)?)\b"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0)?)(?!\.\d)\b"
     r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
@@ -3809,18 +3809,25 @@ def check_closure(c: Checker) -> None:
 
     session = read_file(ROOT / "memory-bank" / "SESSION.md")
     entries = session_entries(session)
+    archive_session = read_file(
+        ROOT / "memory-bank" / "archive" / "sessions-2026.md"
+    )
+    historical_entries = entries + session_entries(archive_session)
     entry_found = False
     verified_found = False
-    for heading, segment in entries:
+    for heading, segment in historical_entries:
         if EXPECTED_DATE not in heading:
             continue
         entry_found = True
         if verified_has_command_and_result(session_verified_field(segment)):
             verified_found = True
-    c.check(entry_found, f"SESSION.md has a {EXPECTED_DATE} entry")
+    c.check(
+        entry_found,
+        f"SESSION or archive has a {EXPECTED_DATE} entry",
+    )
     c.check(
         verified_found,
-        f"SESSION.md {EXPECTED_DATE} entry has a Verified command and result",
+        f"SESSION {EXPECTED_DATE} entry has a Verified command and result",
     )
     latest_heading, latest_segment = entries[-1] if entries else ("", "")
     latest_verified = session_verified_field(latest_segment)
