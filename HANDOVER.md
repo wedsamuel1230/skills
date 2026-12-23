@@ -4,9 +4,9 @@ Upstream snapshot **2026-12-22**; release/validation **2026-12-23**. A working e
 
 ## 1. Read these first
 
-1. `README.md` (contents/install/commands); `RULES.md` (always-on rules).
-2. `memory-bank/activeContext.md` (terse current state/parked/recovery); `memory-bank/SESSION-INDEX.md` (compact index); latest `SESSION.md` entry only unless older detail is needed.
-3. `PIPELINE.md` (stages/artifacts/gates when unclear); `single-session.md`/`multi-session.md` (playbooks); `AGENTS.md`/`MANIFEST.md`/`GLOSSARY.md` (bootstrap/inventory/terms).
+1. `README.md`; `RULES.md`.
+2. `memory-bank/activeContext.md`; `memory-bank/SESSION-INDEX.md`; latest `SESSION.md` entry only unless older detail is needed.
+3. `PIPELINE.md`; `single-session.md`/`multi-session.md`; `AGENTS.md`/`MANIFEST.md`/`GLOSSARY.md`.
 4. `RATING.md`/`RATING-EVIDENCE.md` (current verdict/evidence).
 
 Read one skill only when its stage is active. Do not read all 17 at once.
@@ -64,7 +64,7 @@ python scripts/verify.py --check supply-chain
 
 ## 8. Current state (2026-12-23)
 
-- **Current recorded rating:** independent external fresh-context **86.0/100 (B)** at frozen commit W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4` (rater-9, 2026-12-23; raw report `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha256 `d1f5da11...`; prompt/metadata `final-verdict-4`; W14.0/I13.5/V17.0/S13.5/C8.0/Cont8.5/Docs8.0/Eval3.5; high confidence ~0.85; no P0). W is the rated tree; next rating follows final frozen commit; no Grade A claim. Historical 88.5/B at T and earlier ratings are in `docs/rating-history.md`.
+- **Current recorded rating:** independent external fresh-context **86.0/100 (B)** at frozen commit W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4` (rater-9, 2026-12-23; raw report `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha256 `d1f5da11...`; no P0; no Grade A claim). W is the rated tree; next rating follows final frozen commit. Historical ratings in `docs/rating-history.md`.
 - **Provenance:** 17/17 commits/folder trees verified online (16 Matt + private hook via authenticated `gh`); 16/17 upstream-identical bodies; `memory-bank-management` intentional local fork (Option B; `body_sha256` local snapshot; `sync-skills.py --check` offline/local-only); `evidence/{provenance,hook-upstream-diff}-2026-12-23.md`.
 - **Evidence (no rating change):** GLM-5.4 real-menu 32/32 cases/95/96 trials, one false-positive negative, 0 errors (`evals/results-live-2026-12-23-realmodel-glm-5.4.md`); `implement-spec` temp-clone PASS (44 tests/46-46 contract/`check.py` OK; **not production Ledgerly**) with 37 artifacts + MANIFEST = 38 files/678,598 B under `evidence/implement-spec/` and report `implement-spec-2026-12-23.md`; skill-following A/B #1 `evidence/live/skill-following-ab-2026-12-23.md` null 0/3 vs 0/3 (single model/n=3/structural regex; kit `skill://grilling`, control bundled `skill://grill-me`); #2 `evidence/live/skill-following-ab-2-2026-12-23.md` primary 0/3 vs 3/3, full 0/3 vs 2/3, **caveat** sensitivity ~+33 pp (post-hoc, not primary); no general/task-outcome lift claim.
 - **Ledgerly:** `D:/Github/skills-e2e-project-2026-12-23`, `49c3cc0`: 60 tests, 10/10 gates, 48/48, 7/0/0, bank 31/0, pack 28/28 normalized parity (24/28 raw-byte); `evidence/e2e/ledgerly-summary.md`, `evidence/kit-review-fresh.md`; trim metrics `evidence/docs-trim-2026-12-23.md`; archive metadata only in external sidecar `D:/Github/skills-2026-12-23.zip.sha256`.

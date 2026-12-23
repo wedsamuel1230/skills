@@ -850,3 +850,48 @@ All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/An
 ### Verdict
 
 **blocked** — **R12-01 is a blocking installer safety defect**: explicit `--dest`, `--commands`, or `--payload` destinations resolving to the actual home directory are accepted whenever `--home` points elsewhere, and a forced payload can overwrite files in that home; I demonstrated this in a temp simulated-home probe without touching the real home. The normalization/fresh-clone checks, current rating 86.0/B at W and rater-9 artifacts, artifact hashes, provenance/pack parity, docs trim, and 384/0/152/0 checks otherwise pass. Fix R12-01 (include actual OS home in the guard and add regression coverage), update the stale current-state/archive wording (R12-02/R12-03), then freeze commit Y, rebuild/verify the final archive/sidecar from Y (R12-04), and rerun fresh-clone/archive docs and full verification before the new external rating.
+
+## Final re-review after round-12 actual-home guard/docs fixes
+
+**Reviewed exact HEAD:** `2218b2ce5ced887210b13d59a30e877453d49a95` (commit Y, post-W). No paid/live calls, no push; no edits except this review append; worktree clean and no caches/strays; Ledgerly `49c3cc0` clean.
+
+### Commands and observed results
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` (worktree) | **396 passed, 0 failed** (F1-F11 PASS) | 0 |
+| `verify.py --check docs` / `closure` / `context` / `mechanisms` / `installer` | **138/0** / **14/0** / **14/0** / **41/0** / **65/0** | 0 |
+| `verify_feature.py 2026-12-22-mega-improvement` | **11/11 PASS** | 0 |
+| `eval_skills.py --static` / `--outcome` | **66/66** / **7 passed, 0 failed, 0 pending** | 0 |
+| `sync-skills.py --check` / `validate_memory_bank.py .` | OK (17 skills, 2 sources, 17 overrides, 0 pending pins); **152 passed, 0 failed** | 0 |
+| Fresh `git clone` / `git archive HEAD` -> `verify.py --check docs` | both **138 passed, 0 failed**; only `install.ps1` CRLF per `.gitattributes` | 0 |
+| Updated guard probes | Configured home, actual OS home via temp `HOME`/`USERPROFILE`/`Path.home`, literal `~`, and filesystem roots are refused for `--dest`/`--commands`/`--payload`; normal subdirectory under actual home is allowed; **installer 65/0**; no real home/root touched | 0 |
+| Current rating/rater-9 | raw report **25,711 B** sha256 `d1f5da11efdcaa0b399a791ed811f98d191172bbf3e593161b4c360c1f971d2d`; prompt 7,383 B sha `9845c6a1...`; metadata 6,032 B sha `8e0a3eaf...`; **86.0/B at W `8b0644e`**; prior 88.5/B at T and earlier historical | 0 |
+| Artifacts / provenance / pack | implement-spec 38/678,598 B (`MANIFEST.md` `9c2bee77...`); live artifacts manifest 50,043 B `8335ea2b...`; skill-following 89/1,449,381 B; skill-following-2 89/1,122,448 B; 17/17 commits/trees, 16/17 upstream-identical bodies, hook local fork; Ledgerly `49c3cc0` clean; pack **28/28 normalized-content parity, 24/28 raw-byte, 0 content diffs** | 0 |
+| Archive/sidecar | `D:/Github/skills-2026-12-23.zip` sha256 `a52c956fb1f623df87c8b60a4ebee4ba37f7ce3f06df6283bae99036f3712ac5` matches sidecar; **5,986,365 B / 721 files**; sidecar source W; `unzip -t` OK; current docs generic (no concrete W counts/hashes) | 0 |
+| Actual doc bytes at Y | `activeContext.md` **2,112 B/22 lines**; `README.md` **11,318 B/113**; `RATING.md` **8,130 B/55**; `RATING-EVIDENCE.md` **8,383 B/43**; `HANDOVER.md` **8,119 B/82**; docs-trim table matches these actual bytes | 0 |
+
+### Findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| **R12-05** | **Low (documentation/target-budget claim; non-blocking)** | `RATING.md:33`; `RATING-EVIDENCE.md:37` (compare actual metrics in `evidence/docs-trim-2026-12-23.md:19-40`) | Current rating docs still claim the context targets are restored: `activeContext <=2 KB/25 lines`, `README <=11 KB`, `RATING/RATING-EVIDENCE <=8 KB`. At Y the measured files are **2,112 B** activeContext, **11,318 B** README, and **8,383 B** RATING-EVIDENCE, all above even binary 2/11/8 KiB thresholds (2,048/11,264/8,192); RATING 8,130 B and HANDOVER 8,119 B pass 8 KiB but not a decimal 8 KB threshold. The docs-trim table correctly reports the actual values, so the stale statement is the target-claim text. The user-provided prior-round values (1,921 / 11,213 / 8,017 / 8,169 / 8,014) are no longer the Y measurements. | Trim the three over-budget docs below the claimed thresholds or replace the “targets restored” sentence with measured actuals/over-budget wording in RATING and RATING-EVIDENCE; add a check if the targets are intended as acceptance gates. |
+| **R12-06** | **Low (finalization condition)** | `evidence/zip-2026-12-23.md`; `D:/Github/skills-2026-12-23.zip.sha256`; archive/next-step prose | Disk archive/sidecar remain W (`a52c...`, 5,986,365 B, 721 files), while HEAD is Y; final Z archive does not exist yet. Current docs are generic and correctly avoid concrete current archive numbers. | After freezing Z (including any R12-05 wording correction), rebuild archive/sidecar from Z, verify 0-diff parity/integrity, and keep W historical. |
+
+### Per-finding status
+
+| Prior finding | Status at HEAD Y | Evidence |
+|---|---|---|
+| **R12-01** actual OS home guard | **Resolved** | `install.py:69-116` now collects configured home, `Path.home()`, `HOME`, and `USERPROFILE`, resolves and deduplicates them; actual-home, literal `~`, and root probes refuse for all three flags before writes; normal subdirs allowed; installer **65/0**. |
+| **R12-02** stale untracked/uncommitted wording | **Resolved** | Current docs grep finds no current `untracked`/`uncommitted` claims; rater-9 report/evidence and post-W fixes are described as preserved/in tree; docs **138/0**. |
+| **R12-03** concrete current archive counts in generic docs | **Resolved** | Current docs grep finds no current `721/721`, W size/hash, or concrete current archive claims; generic final-tree + external-sidecar wording retained; docs **138/0**. |
+| **R12-04** final archive W/Z | **Open Low condition (R12-06)** | W archive/sidecar verified (`a52c...`, 5,986,365 B, 721 files); final Z rebuild pending. |
+| **R11-01** stale bank count | **Resolved** | Actual bank validation **152/0**; latest SESSION/INDEX/log and docs-trim use 152/0; historical 148/149/130 entries remain historical. |
+| **R11-02** Ledgerly pack normalized/raw wording | **Resolved** | Current docs consistently state 28/28 normalized-content parity / 24/28 raw-byte / 4 EOL-only; independent check confirms 28 common, 0 content diffs, 4 raw EOL diffs; historical records retain old labels. |
+| **R10-01** CRLF/LF hashes | **Resolved** | Fresh clone and archive docs **138/0**; only `install.ps1` CRLF; LF artifact hashes/sizes match. |
+| R8/R9 residuals | **Retained/tracked** | Provenance 17/17/16/17 local fork, implement-spec temp-only, skill-following #1 null/#2 primary + caveat, eval realism ceiling, sensor monolith and residual doc density remain as documented; **19 current + 11 archived** SESSION entries are indexed, `SESSION-INDEX` latest pointer W 86.0/B/final-verdict-4. |
+| Rater-9 F4-02/F4-03 stale pointers/e2e | **Resolved** | Pointers and e2e current claim updated to W/86, 17/17/16/17 local fork; docs checks pass. |
+
+### Verdict
+
+**ready for commit Z + final archive + new external rating** — no functional/evidence blockers remain at exact HEAD `2218b2ce5ced887210b13d59a30e877453d49a95`: full verify **396/0**, docs **138/0**, fresh clone/archive **138/0**, installer **65/0**, bank **152/0**, and current rating **86.0/B at W** with rater-9 raw/prompt/metadata intact. One Low documentation correction is recommended in Z before external rating: **R12-05** stale “targets restored” wording (actual Y sizes are 2,112/11,318/8,383 B and exceed the claimed 2/11/8 KiB targets). Then freeze commit Z and rebuild/verify the final archive/sidecar from Z (**R12-06**).

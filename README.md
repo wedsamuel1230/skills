@@ -8,7 +8,7 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 
 ## Read first (fast path)
 
-Read [RULES.md](RULES.md), [memory-bank/activeContext.md](memory-bank/activeContext.md) and [memory-bank/SESSION-INDEX.md](memory-bank/SESSION-INDEX.md), then only the latest `SESSION.md` entry. Full Recover order is in [PIPELINE.md](PIPELINE.md) (`projectbrief.md` -> `activeContext.md` -> `SESSION-INDEX.md` -> latest `SESSION.md` entry -> `master-plan.md`). Read plan artifacts only for the active feature.
+Read [RULES.md](RULES.md), [memory-bank/activeContext.md](memory-bank/activeContext.md) and [memory-bank/SESSION-INDEX.md](memory-bank/SESSION-INDEX.md), then only the latest `SESSION.md` entry. Full Recover order is in [PIPELINE.md](PIPELINE.md). Read plan artifacts only for the active feature.
 
 - [HANDOVER.md](HANDOVER.md) guide; [AGENTS.md](AGENTS.md) bootstrap; [GLOSSARY.md](GLOSSARY.md) terms; [MANIFEST.md](MANIFEST.md) inventory; [NOTICE.md](NOTICE.md) provenance/licensing; [RATING.md](RATING.md)/[RATING-EVIDENCE.md](RATING-EVIDENCE.md) verdict/evidence.
 - [single-session.md](single-session.md) one-context work; [multi-session.md](multi-session.md) tickets/sessions/parallel implementers; `SESSION.md` append-only history (`archive/sessions-2026.md` older).
@@ -75,11 +75,11 @@ bash scripts/verify.sh                 # compatibility wrapper where Bash exists
 
 On Windows run the same `python` commands. Counts come from command output / `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/docs-trim-2026-12-23.md` / the latest `SESSION` `Verified` entry. `verify_feature.py` fails closed on blank/missing/failing gates.
 
-The opt-in `--live` runner is paid and requires a pinned model. Recorded 2026-12-23: synthetic 68×3 204/204 historical; raw rerun 203/204 trials; real-menu DeepSeek 32/32 cases/96/96 trials (`evals/results-live-2026-12-23-realmodel.md`); GLM-5.4 32/32/95/96 trials, one false-positive, 0 errors (`evals/results-live-2026-12-23-realmodel-glm-5.4.md`); copilot 27/32/69/96 (provider-limited). Task A/B 12 runs: 0.0 pp lift/0 skill reads; no capability claim. Further paid runs need approval + pinned model.
+The opt-in `--live` runner is paid and requires a pinned model. Recorded: synthetic 68×3 204/204 historical; raw rerun 203/204; real-menu DeepSeek 32/32/96/96 (`evals/results-live-2026-12-23-realmodel.md`); GLM-5.4 32/32/95/96, one false-positive, 0 errors (`evals/results-live-2026-12-23-realmodel-glm-5.4.md`); copilot 27/32/69/96 (provider-limited). Task A/B 12 runs: 0.0 pp lift/0 skill reads; no capability claim. Further paid runs need approval + pinned model.
 
 ## Current rating and evidence
 
-Current recorded rating: independent external fresh-context **86.0/100 (B)** at frozen commit W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4` (rater-9, 2026-12-23; raw report `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha256 `d1f5da11...`; prompt/metadata `prompt-2026-12-23-final-verdict-4.md`/`metadata-2026-12-23-final-verdict-4.md`; W14.0/I13.5/V17.0/S13.5/C8.0/Cont8.5/Docs8.0/Eval3.5; high confidence ~0.85; no P0; no Grade A claim). W is the rated tree; next external rating follows the final frozen commit.
+Current recorded rating: independent external fresh-context **86.0/100 (B)** at frozen commit W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4` (rater-9, 2026-12-23; raw report `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha256 `d1f5da11...`; no P0; no Grade A claim). W is the rated tree; next external rating follows the final frozen commit.
 
 - Breakdown/gaps/next actions: [RATING.md](RATING.md); evidence pack: [RATING-EVIDENCE.md](RATING-EVIDENCE.md).
 - Historical ratings (88.5/B at T `00655c0`, 87.0/B at R `cd6f05b`, 85.0/B at P `aa19cf3`, 87.0/B at M `45fe1bc`, 85.5/B at K `ecff964`, 88.0/B, 86.5/B, 84.0/B, plain-agent 85/B, 2026-11-30 baseline): [docs/rating-history.md](docs/rating-history.md); evidence/review chain: [docs/evidence-history.md](docs/evidence-history.md).
