@@ -6,7 +6,7 @@
 | ID | Risk | Likelihood | Impact | Mitigation / status |
 |---|---|---|---|---|
 | R1 | Fabricated evidence or false rating claim | Low | High | Raw reports/JSONL preserved; independent external ratings with audit trail; current 88.5/B at T `00655c0`; historical ratings labelled; no Grade A claim |
-| R2 | Ledgerly/kit work cross-contaminates | Low | Medium | Kit work only in `D:/Github/skills`; Ledgerly read-only at `49c3cc0`, clean; pack parity verified |
+| R2 | Ledgerly/kit work cross-contaminates | Low | Medium | Kit work only in `D:/Github/skills`; Ledgerly read-only at `49c3cc0`, clean; pack 28/28 normalized-content parity verified (0 content diffs); 24/28 raw-byte parity; 4 EOL-only files |
 | R3 | Paid/live eval misuse or unapproved push | Low | High | Live runner opt-in; recorded artifacts only; no push; remote CI parked pending Wed confirmation |
 | R4 | AntiGravity/Codex live invocation unavailable | High | Medium | Codex 0.130.0 temp-home skill load unobserved (`exec` 403); AntiGravity absent; parked not claimed verified |
 | R5 | External rater anchored by prior scores | Medium | High | Isolation rules and raw reports preserved; rater 5 incidental exposure disclosed; rater-6/7/8 independent tables written before RATING/RATING-EVIDENCE (incidental prior numbers disclosed, ignored); raw reports preserved unedited |

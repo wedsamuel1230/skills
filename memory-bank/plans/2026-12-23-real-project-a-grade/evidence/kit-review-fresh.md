@@ -749,3 +749,51 @@ All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/An
 ### Verdict
 
 **blocked** — **R10-01 is a blocking evidence/reproducibility defect**: the claimed deterministic docs/evidence gate passes only in the accidental CRLF worktree, while a fresh clone, `git archive`, and the release archive contain LF blobs and fail **6 docs checks**. The provenance, implement-spec, skill-following-2, rater-8, stale-probe, archive-integrity, and Ledgerly-parity facts were verified on the worktree, and the independent stale/overclaim probes are real (they add failures), but the kit is not yet safe for a fresh independent rating or final archive. After normalizing/regenerating artifacts, updating recorded hashes/sizes and `verify.py`, committing V, and rebuilding the archive/sidecar from V, rerun `verify.py` and `verify.py --check docs` from a fresh clone/archive before the new external rating.
+
+## Final re-review after R10-01 EOL/hash normalization
+
+**Reviewed exact HEAD:** `36a6b46cd780a55fea6f8cc281d8cc9f26a59cdd` (commit V, post-U). No paid/live calls, no push; no edits except this review append; worktree clean and no `__pycache__`/caches; Ledgerly `49c3cc0` clean.
+
+### Commands and observed results
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` (worktree) | **378 passed, 0 failed** (F1-F11 PASS) | 0 |
+| `verify.py --check docs` / `closure` / `context` / `mechanisms` | **131/0** / **14/0** / **14/0** / **41/0** | 0 |
+| `verify_feature.py 2026-12-22-mega-improvement` | **11/11 PASS** | 0 |
+| `eval_skills.py --static` / `--outcome` | **66/66** / **7 passed, 0 failed, 0 pending** | 0 |
+| `sync-skills.py --check` / `validate_memory_bank.py .` | OK (17 skills, 2 sources, 17 overrides, 0 pending pins); **149 passed, 0 failed** | 0 |
+| **Fresh `git clone` -> `verify.py --check docs`** | **131 passed, 0 failed**; only `install.ps1` is CRLF per `.gitattributes`; evidence artifacts are LF | 0 |
+| **`git archive HEAD \| tar -x` -> `verify.py --check docs`** | **131 passed, 0 failed** | 0 |
+| LF artifact hashes/sizes | implement-spec **38 files/678,598 B**; `MANIFEST.md` 10,223 B sha `9c2bee77...` (37 rows/668,375 B); report 14,624 B sha `cc3e790d...`; artifacts `MANIFEST.md` 50,043 B sha `8335ea2b...`; skill-following **89/1,449,381 B**, report 7,178 B sha `962bc29c...`, results 5,730 B sha `d129aaa4...`; skill-following-2 **89/1,122,448 B**, report 8,414 B sha `91bc0fc0...`, results 8,444 B sha `d8459206...` | 0 |
+| Current rating/rater-8 | raw report 20,059 B sha `5ec4d6aa897a1908354d36c46a4088494f075d08a37344cec43b9ad315ffbdf1`; prompt sha `0a1f89f2...`; metadata sha `fe4b8446...`; **88.5/B at T `00655c0`**; prior ratings historical | 0 |
+| Archive/sidecar | disk T zip sha `44ae741b...`, 4,755,688 B, 588 files; current docs generic final-tree+external-sidecar wording, no concrete current-archive numbers; final W archive does not exist yet | 0 |
+| Ledgerly evidence pack vs `49c3cc0` | **28 common files; 24 raw-byte identical + 4 EOL-only differences; 0 content differences after LF normalization**; differing files: `ledgerly-plans/evidence/build-2026-12-23.md`, `ledgerly-plans/tickets.md`, `ledgerly-plans/verification.md`, `ledgerly-docs/FEATURE_REQUEST.md`; generated `verify-ledgerly/SKILL.md` raw-identical | 0 |
+
+### Findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| **R11-01** | **Low (count wording; non-blocking)** | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/eol-hash-normalization-2026-12-23.md:61`; `memory-bank/SESSION.md:349`; `memory-bank/SESSION-INDEX.md:25`; `memory-bank/logs/2026-12-23.md:455` | Current/latest records say `validate_memory_bank.py .` -> **148/0**, while actual at HEAD V is **149 passed, 0 failed** (the new EOL report added a validated item). Earlier `148/0` entries in historical SESSION/kit-fixes sections are historical at their round. | Update the latest current/latest-gate references to **149/0** (or label 148 as before the report addition). |
+| **R11-02** | **Low (documentation accuracy; non-blocking, clarify before external rating)** | `docs/evidence-history.md:43`; `memory-bank/plans/2026-12-23-real-project-a-grade/verification.md:14`; `memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md:11`; historical notes `evidence/kit-fixes-2026-12-23.md:442`, `evidence/e2e/ledgerly-summary.md:42` | Current evidence claims still say the Ledgerly evidence pack is **28/28 byte-identical**. Independent comparison shows **28/28 normalized-content parity** but only **24/28 raw-byte parity**: 4 text files differ only LF vs CRLF (normalized kit pack vs Ledgerly CRLF). The verification/traceability claim is therefore inaccurate as raw-byte wording. | Clarify current claims to **28/28 content-identical after LF/EOL normalization (0 content diffs); 24/28 raw-byte identical; 4 files differ only CRLF/LF** and name the four files. Historical records can remain if labelled historical; add a docs check if desired. |
+| **R11-03** | **Low (finalization condition)** | `evidence/zip-2026-12-23.md`; `RATING.md`/`RATING-EVIDENCE.md` archive prose | Disk archive/sidecar remain the T artifact (`44ae741b...`, 588 files) while HEAD is V; docs intentionally generic and contain no concrete current-archive numbers. | After freezing final commit W (and any preceding doc clarifications), rebuild archive/sidecar from W, verify 0-diff parity vs W export, and keep T historical. |
+
+### Per-finding status
+
+| Prior finding | Status at HEAD V | Evidence |
+|---|---|---|
+| **R10-01** CRLF-worktree vs LF committed evidence hashes/sizes | **Resolved** | Fresh clone and `git archive` both pass `verify.py --check docs` **131/0**; worktree full verify **378/0**; only `install.ps1` remains CRLF; LF artifact hashes/sizes match recorded constants and docs; no caches/strays. |
+| R10-02 final archive/sidecar freshness | **Open Low condition (R11-03)** | T archive/sidecar unchanged; docs generic; final W rebuild pending. |
+| R8-02/R8-03 stale gate/harness wording | **Resolved (LF tree)** | Docs checks 131/0 in worktree, fresh clone, and archive; stale probes present. |
+| R8-04 residual monolith | **Acknowledged** | `verify.py` remains lexical/regex heavy; disclosed; no false claim. |
+| R8-05 provenance/local fork | **Resolved in recorded evidence** | 17/17 commits/trees, 16/17 upstream-identical bodies, intentional hook local fork documented in NOTICE/MANIFEST/README and evidence; `sync-skills.py --check` OK. Online re-run not performed in this pass. |
+| R8-06 eval realism ceiling | **Acknowledged bounded** | Skill-following-2 primary 0/3 vs 3/3, full 0/3 vs 2/3, control-t1/t3 bold-marker caveat and post-hoc ~2/3 sensitivity documented; no general/task-outcome lift claim. |
+| R8-07 implement-spec temp-only | **Resolved artifacts; bounded** | LF artifacts 38/678,598 B, MANIFEST 37 rows verified in clone/archive; report and docs state temp-clone only, not production, skipped tracker/PR/code-review. |
+| R8-08 residual doc verbosity | **Acknowledged** | Metrics/document density disclosed; no false claim. |
+| R8-09 Ledgerly pack parity info | **Content parity verified; raw wording R11-02** | Ledgerly `49c3cc0` clean; 28/28 content parity 0 diffs, 24/28 raw-byte parity; `verification.md`/`docs/evidence-history.md`/`tickets.md` wording needs R11-02 clarification. |
+| R9-01 SESSION current count | **Resolved** | 17 current entries + 11 archived; docs-trim metrics match current files; actual bank 149/0. |
+| R9-02/R10-02 final archive | **Open Low condition** | Final W archive/sidecar rebuild pending; current docs generic. |
+
+### Verdict
+
+**ready for commit W + final archive + new external rating** — no blocking defects remain at exact HEAD `36a6b46cd780a55fea6f8cc281d8cc9f26a59cdd`. The R10-01 reproducibility blocker is resolved: fresh clone and `git archive` both pass **131/0**, LF artifact hashes/sizes match recorded values, full verify is **378/0**, bank validation is **149/0**, current rating **88.5/B at T** and its rater-8 raw/prompt/metadata are intact, provenance/implement-spec/skill-following-2 evidence is integrated, and archive docs are generic. Two Low documentation clarifications are recommended before the external rating: update the stale **148/0 -> 149/0** references (**R11-01**) and replace **28/28 byte-identical** with the verified **28/28 normalized-content parity (0 diffs), 24/28 raw-byte parity, 4 EOL-only differences** wording (**R11-02**). Then freeze commit W and rebuild/verify the external archive/sidecar from W (**R11-03**).

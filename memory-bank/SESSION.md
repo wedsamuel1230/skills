@@ -346,7 +346,7 @@
 - **Checks:** `scripts/verify.py` adds provenance docs checks (17/17, 16/17, local fork, `body_sha256`, hook diff), provenance/hook-diff size+sha256, implement-spec directory 38/678,598 B + MANIFEST 37 rows/668,375 B + report hash/size, skill-following-2 dir 89/1,122,448 B + core/session hashes + JSON aggregates + primary/caveat/report docs checks + overclaim helper/probe; updated SESSION-INDEX check to 17 current; docs-trim metrics refreshed.
 - Raw reports/artifacts/Ledgerly untouched; no commit/push.
 
-**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **378 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **131/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **148/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **378 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **131/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **149/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
 
 **Decisions:**
 - [DEC] Current recorded rating remains **88.5/B at T `00655c0`**; post-T artifact integration is not self-scored and adds no external rating; next external fresh-context rating follows this final frozen tree; no Grade A claim.

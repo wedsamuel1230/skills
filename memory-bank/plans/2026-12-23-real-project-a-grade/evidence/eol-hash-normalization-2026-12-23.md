@@ -58,7 +58,7 @@ values remain only in unedited raw rater reports and reviewer appends.
   mechanisms **41/0**; installer **54/0**; feature F1-F11 **11 PASS**.
 - `eval_skills.py --static` -> **66/66**; `--outcome` -> **7 passed, 0 failed, 0 pending**;
   `sync-skills.py --check` -> OK (17 skills/2 sources/17 overrides/0 pending pins);
-  `validate_memory_bank.py .` -> **148 passed, 0 failed**; `bash -n` wrappers OK;
+  `validate_memory_bank.py .` -> **149 passed, 0 failed**; `bash -n` wrappers OK;
   `py_compile` OK; no caches left.
 
 ## Fresh-clone / archive simulation
