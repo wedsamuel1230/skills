@@ -7,7 +7,7 @@ Self-contained summary and index for the Ledgerly validation vehicle. This pack 
 ## Repository
 
 - **Path:** `D:/Github/skills-e2e-project-2026-12-23` (Ledgerly — local-first personal expense tracker, Python stdlib only, plain HTML/CSS/JS, `requires-python >=3.11`).
-- **Final commit:** `43c208c8f0e1a600855480df851127c756bf5d07` — `docs: record completed fresh re-review and final closure state` (local `main`, never pushed).
+- **Final commit:** `49c3cc0e887b6f1645d3e624f6ae221c31c6cede` — `docs: correct stale plan re-review status` (local `main`, never pushed; prior closure record `43c208c8f0e1a600855480df851127c756bf5d07`).
 - **Baseline commit:** `4174309a1d48c7e3e4c5d21d19b2f9775945ff9f` — `4174309 Initial Ledgerly baseline` (39 tests passing, no CSV code).
 - **Working tree at pack assembly:** clean (`git status --short` empty); no `__pycache__`/`.pyc` present.
 - **Scope:** Ledgerly only; the kit repo is `D:/Github/skills` (never edited by Ledgerly workers). The kit was validated on this project; no pre-existing `D:/Github` project was modified.
@@ -39,7 +39,7 @@ Self-contained summary and index for the Ledgerly validation vehicle. This pack 
 | Fresh-context review | `960cb5acd6d2fecaafae210ee27aba305a3cb7eb` reviewed | `review-fresh.md` verdict **blocked**, findings F1–F7 |
 | Remediation | `0595a50a62f5c1f956768d395839244cc26e0b24` fix; `91838a0` evidence; `17f63080cf5c95095d804899edc101161dc7ee25` activeContext; `960cb5a`/`9e0e799` Learn | F1–F7 fixed; CLI subprocess raw-byte test red→green; 60 tests; Gate F6 rewritten; scripted 390px Chrome check; kit-exercise accounting file |
 | Fresh re-review | exact SHA `17f63080cf5c95095d804899edc101161dc7ee25` | appended `review-fresh.md` verdict **ready for kit closure**; all F1–F7 resolved; new Low docs nit N1 |
-| Final closure | `49435a08cd0cc875f741ed818a690d83932fb5a1` N1 fix; `43c208c8f0e1a600855480df851127c756bf5d07` final closure | N1 fixed in `docs/SECTIONS.md`; closure records finalized |
+| Final closure | `49435a08cd0cc875f741ed818a690d83932fb5a1` N1 fix; `43c208c8f0e1a600855480df851127c756bf5d07` closure record; `49c3cc0e887b6f1645d3e624f6ae221c31c6cede` plan correction | N1 fixed in `docs/SECTIONS.md`; closure records finalized; Ledgerly plan.md re-review status corrected and pack copy refreshed byte-identically |
 
 ## Acceptance counts (independently re-run from the pack's final Ledgerly tree, 2026-12-23)
 

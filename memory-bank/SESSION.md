@@ -392,3 +392,22 @@
 - [DEC] Both live runs reported honestly: original 204/204 aggregate-only preserved historical; official raw-answer-backed rerun 203/204 with implement 2/3 and 204 raw JSONL records; no cherry-pick. Docker Linux proved; macOS, remote CI, live Codex/AntiGravity and human manual checks remain parked.
 
 **Status:** ✅ Round-4 finalization applied in this tree (uncommitted); final archive rebuild/sidecar architecture documented; next step new external fresh-context rating of corrected final tree; no commit, no push.
+
+---
+
+## 2026-12-23 — Round-4 integration (J), R4-03 fix and final freeze K
+
+**Actions:**
+- Committed round-4 evidence/docs as commit J (raw-answer-backed rerun: 204 JSONL records, 68 cases, 203/204 passed, 0 parse errors; Docker Linux proof; external final 88.0/B report at `eb5e88c`; prior raw reports untouched).
+- R4-03: added `LIVE_CONTRADICTION_RE` to `scripts/verify.py` live/current checks with recorded-but-never negative probes and allowed truthful probes; documented red/green in `evidence/kit-fixes-2026-12-23.md`.
+- R4-02: refreshed `evidence/e2e/ledgerly-plans/plan.md` from new Ledgerly HEAD `49c3cc0e887b6f1645d3e624f6ae221c31c6cede` (`docs: correct stale plan re-review status`); verified 24/24 plan files, 3/3 docs subset and generated `verify-ledgerly/SKILL.md` byte-identical to the new Ledgerly HEAD; updated current-state Ledgerly references from `43c208c` to `49c3cc0` (historical closure references retained).
+- Included the appended round-4 reviewer review in `evidence/kit-review-fresh.md` (preserved verbatim; raw reports untouched).
+- Final archive architecture: archive built from this frozen commit K committed tree; exact SHA-256/size/entries/SKILL.md/integrity/parity recorded in external sidecar `D:/Github/skills-2026-12-23.zip.sha256` outside the archive; old `7b681d` archive is historical/superseded only. No push; no Ledgerly edits.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **322 passed, 0 failed** (exit 0); `verify.py --check docs` -> **76 passed, 0 failed**; `verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS**; `eval_skills.py --static` -> **66/66**; `--outcome` -> **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> **100 passed, 0 failed**; `bash -n` wrappers -> OK; `py_compile` -> OK; caches removed. Ledgerly read-only at `49c3cc0e` clean: `check.py` 60 tests OK, 10/10 feature gates PASS, payload static 48/48, outcome 7/0/0, bank 31/0.
+
+**Decisions:**
+- [DEC] Current recorded rating remains external **88.0/100 (B)** at `eb5e88c`; prior 86.5/B (`4253dd7`), 84.0/B (`f95dfe4`) and 85/B (`25a8f63`) historical; no Grade A/new rating claim for the corrected tree until a new external fresh-context rating.
+- [DEC] Final archive built from this frozen commit K committed tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; no rebuild after K; no push.
+
+**Status:** ✅ Frozen at commit K (this commit; SHA in git log/report); final archive built from K committed tree with sidecar outside repo; next step new external fresh-context rating on frozen K + archive/sidecar; no push.

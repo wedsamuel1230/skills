@@ -2,7 +2,7 @@
 
 **Feature:** 2026-12-23-real-project-a-grade
 **Date:** 2026-12-23
-**Project:** Ledgerly at `D:/Github/skills-e2e-project-2026-12-23` (baseline commit `4174309`, 39 tests; final `43c208c8f0e1a600855480df851127c756bf5d07`, 60 tests)
+**Project:** Ledgerly at `D:/Github/skills-e2e-project-2026-12-23` (baseline commit `4174309`, 39 tests; final `49c3cc0e887b6f1645d3e624f6ae221c31c6cede`, 60 tests)
 
 A risk with no detection plan is an incident with no warning. Statuses below reflect the 2026-12-23 integration: closed/resolved items carry evidence; parked items stay open with explicit reason and no claim.
 
@@ -27,7 +27,7 @@ A risk with no detection plan is an incident with no warning. Statuses below ref
 | R15 | Scope/time across T01-T08; context pressure degrades work | Medium | Medium | One fresh context per ticket where used; artifacts carry state; harness/A-B/zip completed; remote CI and extra paid evaluations parked; integration worker assembled pack and verified counts | Ticket statuses, activeContext, evidence index | Main | closed for T01-T05/T07; T08 follow-ups explicit |
 | R16 | Live model results show low trigger rates or no outcome lift | Medium | Medium | Pinned model/cases/trials preregistered; no held-out tuning; honest rates/exit recorded in results file and T06; no A/B lift claim | `evals/results-live-2026-12-23.md` + `evidence/live/` (68/68 cases, 204/204 trials, 17 skills avg 1.00, exit 0, 686.89s); T06 ticket and SESSION | T06 worker | closed for live trigger eval (low-rate risk did not materialize on pinned model); task-level A/B recorded later with null lift and preserved raw artifacts under `evidence/live/artifacts/` (194 files, manifest/sha256, secret scan clean; limits recorded) |
 | R17 | SESSION archive/prune tests pollute real bank | Low | Low | Archive test run in temp copy only; real banks append-only | Ledgerly archive temp test (12 archived/10 kept); kit bank entries appended | T04/T07 workers | closed |
-| R18 | Gates mutate repo/caches and change frozen SHA | Low | Medium | Ledgerly `check.py` compiles in memory; final runs use `PYTHONDONTWRITEBYTECODE=1`; caches removed; clean status checked before pack; kit integration cleans caches before commit | Ledgerly clean tree at `43c208c`; kit status/commit check; SESSION/log | T08 | closed for integration commit |
+| R18 | Gates mutate repo/caches and change frozen SHA | Low | Medium | Ledgerly `check.py` compiles in memory; final runs use `PYTHONDONTWRITEBYTECODE=1`; caches removed; clean status checked before pack; kit integration cleans caches before commit | Ledgerly clean tree at `49c3cc0`; kit status/commit check; SESSION/log | T08 | closed for integration commit |
 | R19 | Ledgerly requires Python >=3.11 while kit floor is >=3.9; host differences cause confusion | Medium | Low | Runtime versions recorded; fake old-runtime probe tests; Ledgerly run on Windows Python 3.13.3 and WSL Python 3.12.3; floor difference documented | `runtime-2026-12-23.md` §1/§3; `kit-fixes` probe tests; `ledgerly-summary.md` | T05 worker | closed (documented) |
 
 ## Residual risks and parked items (after 2026-12-23 integration)

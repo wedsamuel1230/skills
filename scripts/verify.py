@@ -1462,6 +1462,23 @@ MIXED_STALE_CLAIM_RE = re.compile(
     r")",
     re.IGNORECASE,
 )
+# Contradictory live-eval completion claims must not hide behind a historical
+# prefix or a narrower pronoun form ("recorded, but it was never run"; "completed,
+# but not performed"). The completion verb and explicit negative must occur in the
+# same sentence/segment and refer to the same live/paid eval/run.
+LIVE_CONTRADICTION_RE = re.compile(
+    r"(?:\blive\b|\bpaid\b)[^.;\n]{0,50}?\b(?:eval(?:uation)?s?|run|3-trial)\b"
+    r"[^.;\n]{0,120}?\b(?:recorded|completed|executed|was\s+run|passed|exit\s*0)\b"
+    r"[^.;\n]{0,100}?(?:[;,]|\band\b|\bbut\b|\byet\b|\bhowever\b|\balthough\b)"
+    r"[^.;\n]{0,80}?"
+    r"(?:(?:it|this|that|which|the\s+(?:eval(?:uation)?|run))\b\s+)?"
+    r"(?:(?:was|were|is|are|has\s+been|had\s+been)\s+)?"
+    r"(?:never\s+(?:happened|ran|run|executed|occurred|performed)"
+    r"|did\s+not\s+(?:happen|run|execute|occur|perform)"
+    r"|didn't\s+(?:happen|run|execute|occur|perform)"
+    r"|not\s+(?:run|executed|performed))\b",
+    re.IGNORECASE,
+)
 
 
 def live_claim_problems(text: str) -> List[str]:
@@ -1470,6 +1487,9 @@ def live_claim_problems(text: str) -> List[str]:
         segments = re.split(r"(?<=。)|(?<=\.)\s+|(?<=[!?])\s+", line)
         for segment in segments:
             if not segment.strip():
+                continue
+            if LIVE_CONTRADICTION_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if MIXED_STALE_CLAIM_RE.search(segment):
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
@@ -1550,6 +1570,9 @@ def stale_current_claim_problems(text: str) -> List[str]:
         segments = re.split(r"(?<=。)|(?<=\.)\s+|</(?:p|li|td|h\d|div)>", line)
         for segment in segments:
             if not segment.strip():
+                continue
+            if LIVE_CONTRADICTION_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_PRESENT_STALE_RE.search(segment):
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
@@ -3701,6 +3724,8 @@ def check_docs(c: Checker) -> None:
         "historical note: the eval was recorded, but task-level A/B is still parked.",
         "The item remains deferred for future sessions.",
         "parked; multi-model follow-up planned.",
+        "historical note: the live eval was recorded, but it never happened.",
+        "historical note: the live eval was recorded, but it was never run.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r4_negative_probes),
@@ -3716,6 +3741,10 @@ def check_docs(c: Checker) -> None:
         "The live paid 3-trial eval completed and remains parked.",
         "Historical note: the live eval was recorded; it was not performed.",
         "The live eval completed; the run never happened.",
+        "historical note: the live eval was recorded, but it never happened.",
+        "historical note: the live eval was recorded, but it never occurred.",
+        "historical note: the live eval was recorded, but it was never run.",
+        "historical note: the live eval was completed, but it was not run.",
     )
     c.check(
         all(bool(live_claim_problems(probe)) for probe in negative_probes),

@@ -5,7 +5,7 @@
 **Architecture:** `LedgerService.export_transactions_csv` reuses `list_transactions` for filter parity, ordering, and validation, then renders the fixed CSV contract with the standard-library `csv` module. CLI, HTTP, and web are thin adapters; descriptions gain narrow newline support so the CSV newline round-trip requirement holds. See ADR-0001 and ADR-0002.
 
 **Spec:** `spec.md`
-**Status:** Complete (2026-12-23). Tickets 01–05 implemented; Verify/Converge/Learn completed; fresh-review findings F1–F7 remediated. Human manual visual/mobile inspection remains parked/not performed (see `verification.md` U6); follow-up fresh-context re-review is pending.
+**Status:** Complete (2026-12-23). Tickets 01–05 implemented; Verify/Converge/Learn completed; fresh-context review at `960cb5a` (F1–F7) remediated, fresh re-review at `17f6308` completed with verdict `ready for kit closure`, N1 fixed at `49435a0`, final closure record at `43c208c`. Human manual visual/mobile inspection remains parked/not performed (see `verification.md` U6). External kit rating/release is handled by the kit owners and is not claimed here.
 
 ## Global Constraints
 
@@ -82,3 +82,7 @@
 - Types and names match across tasks: one `export_transactions_csv` interface, one fixed filename, one header, one amount format, one confirmation wording.
 - The plan is shorter than the code it describes and keeps each ticket within one fresh context.
 - UI verification in Tasks 4–5 was performed with a temporary scripted headless Chrome CDP harness (download/Visible Filters/error plus 390px layout); human manual visual/mobile inspection was not performed and is parked.
+
+## Closure status correction (2026-12-23)
+
+The earlier "follow-up fresh-context re-review is pending" status was stale. Fresh-context review completed at `960cb5a` (`review-fresh.md` F1–F7); fresh re-review completed at `17f6308` (`review-fresh.md` appended re-review, verdict `ready for kit closure`); the re-review's Low docs nit N1 was fixed at `49435a0`; final Ledgerly closure record is `43c208c`. External kit rating/release is handled by the kit owners and is not claimed here.
