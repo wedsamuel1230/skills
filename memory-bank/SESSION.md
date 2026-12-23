@@ -200,3 +200,24 @@
 - [DEC] No commit/push; no Ledgerly edits; parked items unchanged.
 
 **Status:** ✅ Round-5 and real-menu integration applied in this uncommitted tree; checks green; next step final fresh-context review then new external rating; no commit/push.
+
+---
+
+## 2026-12-23 — Round-5 committed at L; explainer page, rating detector and SESSION correction
+
+**Objective:** Correct the current-state wording at committed HEAD L `dabdd975b110b2810d5e2be429416d430ba1bce4`, update the stale explainer page, strengthen stale-rating detection, and record honest next steps without rewriting history. No commit/push; no Ledgerly edits; reviewer append untouched.
+
+**Actions:**
+- R5-01: updated `pages/skills-pipeline.html` rendered body and hidden `am-source` textarea to current **85.5/100 (B)** at frozen tree K `ecff964681c5be5cd6f034bd7337085ad0d9b912`; prior 88.0/86.5/84.0/85/B clearly historical; added authoritative real-menu evidence (8 model-invocable skills, 32/32 cases ≥0.5, 96/96 trials, 36 manual-only cases skipped for 9 command-driven `disable-model-invocation: true` skills; earlier 68-case runs synthetic-menu historical), Ledgerly current HEAD `49c3cc0`, final archive architecture commit M + external sidecar `D:/Github/skills-2026-12-23.zip.sha256`, and current parked list; removed old current 88.0/B and old zip numbers.
+- R5-02: extended `STALE_CURRENT_RATING_RE` stale-current claims for old 84/85/86.5/88 values (including page text), added page/current RATING consistency check and negative/allowed probes.
+- R5-03: appended this current-state correction to SESSION and log; round-5 fixes are committed in this frozen tree (commit M); the round-5 final review append is committed in this frozen tree; final release archive is built from this frozen final commit (M) tree with checksum/size/entries/integrity/parity in external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next step new external fresh-context rating; current rating remains 85.5/B at K.
+- Updated current docs next-step references to the frozen final tree M and external sidecar; did not edit raw reports, reviewer append, or Ledgerly.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **325 passed, 0 failed** (exit 0; F1-F11); `verify.py --check docs` -> **79 passed, 0 failed**; `--check closure` -> **14 passed, 0 failed**; `eval_skills.py --static` -> **66/66**; `--outcome` -> **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` -> OK (17 skills, 2 sources, 17 overrides, 0 pending pins); `validate_memory_bank.py .` -> **105 passed, 0 failed**; `verify_feature.py 2026-12-22-mega-improvement` -> **11 PASS**; `python -m py_compile scripts/verify.py scripts/eval_skills.py install.py` -> OK; `bash -n` on 5 shell wrappers -> OK.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **85.5/B** at K `ecff964`; round-5 fixes and the final review append are committed in this frozen tree (commit M); final release archive is built from this frozen final commit (M) tree with external sidecar; new external rating next.
+- [DEC] Manual-only skills are command-driven, not claimed auto-triggered.
+- [DEC] SESSION has 11 entries (<20); no archive of the new correction needed. No commit/push; no Ledgerly edits.
+
+**Status:** ✅ R5-01/02/03 fixes and the round-5 final review append are committed in this frozen final tree (commit M); final release archive is built from this frozen final commit (M) tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; next step new external fresh-context rating; no push.

@@ -19,7 +19,7 @@
 - [ ] Human manual Ledgerly UI visual/mobile and spreadsheet-open checks (parked; `Manual: not performed`).
 - [ ] Further paid evaluations and a new external fresh-context rating (require separate approval/pinned model).
 
-**Final state:** the archive inspected by the 85.5/B verdict rater at K (`5d0355567dbeda38513d3c60b165ea5eb45909e694eae7178411bc4b81f527b9`, 3,301,945 bytes, 467 entries/files, 19 `SKILL.md`, 0 parity diffs vs K export) is historical/superseded after round-5 fixes; no old hash/size/entry count is claimed current. Final release archive architecture: built from final review-append commit M after round-5 fixes with external sidecar `D:/Github/skills-2026-12-23.zip.sha256` outside the archive. Next step is a final fresh-context review after round-5 fixes then a new external fresh-context rating of the corrected tree.
+**Final state:** the archive inspected by the 85.5/B verdict rater at K (`5d0355567dbeda38513d3c60b165ea5eb45909e694eae7178411bc4b81f527b9`, 3,301,945 bytes, 467 entries/files, 19 `SKILL.md`, 0 parity diffs vs K export) is historical/superseded after round-5 fixes; no old hash/size/entry count is claimed current. Final release archive: built from this frozen final commit (M) tree with external sidecar `D:/Github/skills-2026-12-23.zip.sha256` outside the archive. The round-5 final review append at L `dabdd975b110b2810d5e2be429416d430ba1bce4` is committed in this frozen tree (commit M); next step is a new external fresh-context rating of the corrected tree.
 
 ## Completed
 

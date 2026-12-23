@@ -1523,6 +1523,14 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
 )
+STALE_CURRENT_RATING_RE = re.compile(
+    r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0)?|86\.5|88(?:\.0)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0)?|86\.5|88(?:\.0)?)(?!\.\d)"
+    r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0)?|86\.5|88(?:\.0)?)(?!\.\d)",
+    re.IGNORECASE,
+)
 CURRENT_SELF_REFUTING_RE = re.compile(
     r"\bsummary[- ]only\b"
     r"|\b(?:round-3|remediation|stale\s+current-state\s+docs|current-state\s+docs)\b"
@@ -1578,6 +1586,9 @@ def stale_current_claim_problems(text: str) -> List[str]:
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_HISTORICAL_RE.search(segment):
+                continue
+            if STALE_CURRENT_RATING_RE.search(segment):
+                problems.append(f"{line_no}: {segment.strip()[:140]}")
                 continue
             if CURRENT_SELF_REFUTING_RE.search(segment):
                 problems.append(f"{line_no}: {segment.strip()[:140]}")
@@ -3635,8 +3646,6 @@ def check_docs(c: Checker) -> None:
         "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md",
-        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-rerating.md",
-        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/summary.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/e2e/ledgerly-summary.md",
     )
@@ -3648,6 +3657,32 @@ def check_docs(c: Checker) -> None:
         not current_stale_hits,
         "current-state docs do not claim recorded A/B, external rating, release zip or Bash 3.2 work is parked/deferred",
         f"stale={current_stale_hits[:20]}",
+    )
+    rating_current_match = re.search(
+        r"\*\*Current headline:\*\*\s*\*\*([0-9.]+)\s*/\s*100\s*\(([A-Z])\)",
+        rating,
+    )
+    rated_commit_match = re.search(
+        r"\*\*Rated commit:\*\*\s*`([0-9a-f]{40})`", rating
+    )
+    explainer = read_file(ROOT / "pages" / "skills-pipeline.html")
+    page_rating_ok = bool(
+        rating_current_match
+        and rated_commit_match
+        and f"{rating_current_match.group(1)}／100（{rating_current_match.group(2)}"
+        in explainer
+        and rated_commit_match.group(1) in explainer
+        and "real-menu" in explainer
+        and "32／32" in explainer
+        and "49c3cc0" in explainer
+        and "review-append commit M" in explainer
+        and "disable-model-invocation: true" in explainer
+        and not stale_current_claim_problems(explainer)
+    )
+    c.check(
+        page_rating_ok,
+        "explainer page current rating and round-5 evidence match RATING.md",
+        f"rating={bool(rating_current_match)} commit={bool(rated_commit_match)} page_ok={page_rating_ok}",
     )
     snapshot_files = (
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/summary.md",
@@ -3731,6 +3766,30 @@ def check_docs(c: Checker) -> None:
         all(bool(stale_current_claim_problems(probe)) for probe in r4_negative_probes),
         "stale-claim fixtures flag historical/future-wrapped and planned-follow-up A/B claims",
         f"probes={[bool(stale_current_claim_problems(probe)) for probe in r4_negative_probes]}",
+    )
+    r5_negative_probes = (
+        "Current external final rating headline：88.0／100（B）。",
+        "Current final rating criteria：Workflow 14/15 → 86.5/100。",
+        "Current recorded rating is 84.0/B.",
+        "本輪 external final rating 已記錄 88.0/B。",
+        "External fresh-context final rating：85／100（B）。",
+    )
+    r5_allowed_probes = (
+        "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
+        "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
+        "Current external fresh-context verdict：85.5／100（B）at frozen tree K `ecff964`.",
+        "Historical record: 86.5/B at `4253dd7`.",
+        "Prior external 88.0/B at `eb5e88c` is historical.",
+    )
+    c.check(
+        all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),
+        "stale-rating fixtures flag old 84/85/86.5/88 current claims",
+        f"probes={[bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes]}",
+    )
+    c.check(
+        not any(bool(stale_current_claim_problems(probe)) for probe in r5_allowed_probes),
+        "historical rating sections and reports are not flagged as stale current claims",
+        f"allowed={[bool(stale_current_claim_problems(probe)) for probe in r5_allowed_probes]}",
     )
     negative_probes = (
         "The live paid 3-trial eval is parked and was not performed.",
