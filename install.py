@@ -93,6 +93,23 @@ def home_dirs(home: Optional[str]) -> List[Path]:
     return resolved_homes
 
 
+def validate_home_base(home: Optional[str]) -> None:
+    """Refuse an explicit --home basis that resolves to a filesystem root."""
+    if home is None:
+        return
+    try:
+        expanded = Path(home).expanduser()
+        resolved = expanded.resolve()
+    except (OSError, RuntimeError) as exc:
+        raise InstallError(f"refusing home: cannot resolve --home {home}: {exc}") from exc
+
+    if resolved == Path(resolved.anchor) or len(resolved.parts) <= 1:
+        raise InstallError(
+            f"refusing home: filesystem root cannot be used as --home: {expanded}; "
+            "pass a real home directory or a temporary home subdirectory"
+        )
+
+
 def validate_destination(path: Path, option: str, home: Optional[str]) -> None:
     """Refuse filesystem roots and any configured or OS home directory."""
     try:
@@ -586,6 +603,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
 
     try:
+        validate_home_base(args.home)
         for option, raw in (
             ("--dest", args.dest),
             ("--commands", args.commands),

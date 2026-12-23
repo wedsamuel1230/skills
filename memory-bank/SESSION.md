@@ -420,3 +420,22 @@
 - [DEC] Current recorded rating is **87.5/100 (B) at Z `7e3bfa38...`** (rater-10); historical 86.0/B at W (rater-9) and prior ratings remain historical; no A/S claim; next external rating follows final frozen commit.
 - [DEC] Historical aggregate-only `evals/results-live-2026-12-23.md` is not edited; a separate NOTE links raw rerun/real-menu evidence.
 - [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push.
+
+---
+
+## 2026-12-23 — Plan-gate fix: feature gates for current plan and CURRENT_FEATURE switch
+
+**Objective:** Fix the rule violation where the current 2026-12-23 plan lacked `memory-bank/plans/2026-12-23-real-project-a-grade/features.json` (`verify_feature.py 2026-12-23-real-project-a-grade` failed closed) and `scripts/verify.py` still pinned `CURRENT_FEATURE` to `2026-12-22-mega-improvement`; preserve historical mega gates, docs/limits and unrelated working-tree edits; no commit/push/Ledgerly edits; raw reports and review appends untouched.
+
+**Actions:**
+- Added `memory-bank/plans/2026-12-23-real-project-a-grade/features.json` with F1–F11 mapping R1–R19 to command-backed `scripts/verify.py` categories/targeted `real-project --gate` checks and `eval_skills.py` checks (no vacuous `true`/`echo`).
+- `scripts/verify.py`: `CURRENT_FEATURE` now points to `2026-12-23-real-project-a-grade` (research notes stay tied to historical `2026-12-22-mega-improvement`); added `real-project` category with eight targeted gates (`ledgerly`, `runtime`, `evals`, `harness_ab`, `implement_spec_ui`, `review_ratings`, `archive`, `remote_ci`) verifying real evidence files, hashes/sizes, live counts, review chain, archive generic wording and parked remote CI; `--gate` only valid with `--check real-project`; closure adapted to feature-date SESSION/log and rating/rater evidence; docs checks assert README/HANDOVER feature-gate example and plan/verification reference `features.json`; category runs remain recursion-free (no feature gates inside `--check`).
+- Updated `README.md`, `HANDOVER.md` feature-gate examples and category list, `memory-bank/plans/2026-12-23-real-project-a-grade/{plan.md,verification.md,features.json}`, `memory-bank/activeContext.md` (1,988 B) and SESSION-INDEX count/row 21; verification R11 status wording now says verified by scripted checks/exercise with manual parked; no rating changes.
+- Feature gates pass for both current and historical mega plans; mega plan `features.json` untouched; raw reports, review appends, Ledgerly and parity artifacts untouched.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-23-real-project-a-grade` -> **11/11 PASS** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> **11/11 PASS** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **430 passed, 0 failed** (exit 0); `--check docs` **146/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **68/0**; `--check verification` **50/0**; `--check real-project` **23/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **156/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current plan `features.json` gates execute only real category/evidence/eval checks; feature-gate category runs never call `verify_feature.py` again, avoiding recursion.
+- [DEC] Historical mega plan gates remain intact and passing; only `CURRENT_FEATURE` and research/closure path handling changed.
+- [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push; current rating remains 87.5/B at Z (no new rating claim).

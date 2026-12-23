@@ -5,7 +5,7 @@
 
 ## Current Task
 - **Rating:** recorded external fresh-context **87.5/100 (B)** at Z `7e3bfa3824eed326d0a90701a65810a46822e161` (rater-10, 2026-12-23; raw `evidence/rater/raw-report-2026-12-23-final-verdict-5.md`, 33,258 B sha `43875817...`, `final-verdict-5`; confidence 0.82; no P0; no A/S claim). Z is rated tree; historical 86.0/B at W and earlier ratings; next external rating follows final commit.
-- **Tasks:** record rater-10 verdict; add historical aggregate-only note `evals/results-live-2026-12-23.NOTE.md`; raw reports, historical results file, review appends and Ledgerly untouched; plan `memory-bank/plans/2026-12-23-real-project-a-grade/`.
+- **Tasks:** record rater-10 verdict; historical note `evals/results-live-2026-12-23.NOTE.md`; raw reports/results/review appends/Ledgerly untouched; plan `memory-bank/plans/2026-12-23-real-project-a-grade/` (`features.json` F1–F11 pass).
 - **Evidence:** 17/17 commits/trees online; 16/17 upstream-identical bodies; intentional local fork; glm-5.4 95/96 (one false-positive); implement-spec 678,598 B temp-only (44 tests/46-46, not production); `skill-following-ab-2026-12-23.md` null 0/3 vs 0/3; `skill-following-ab-2-2026-12-23.md` caveat 33 pp (no general lift); archive sidecar `D:/Github/skills-2026-12-23.zip.sha256`.
 
 ## Pending

@@ -1,6 +1,6 @@
 # Session Index
 
-Compact recovery index. `SESSION.md` is append-only full history (20 current entries); `archive/sessions-2026.md` holds 11 older entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
+Compact recovery index. `SESSION.md` is append-only full history (21 current entries); `archive/sessions-2026.md` holds 11 older entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
 
 ## Current entries (newest last) — [SESSION.md](SESSION.md)
 
@@ -26,6 +26,7 @@ Compact recovery index. `SESSION.md` is append-only full history (20 current ent
 | 18 | 2026-12-23 | [Post-W rater-9 record, F-01/F-02 fixes and docs/context trim](SESSION.md) | Rater-9 86.0/B at W; stale counts/divergence fixed; recovery trimmed | `verify.py` 384/0; `--check docs` 135/0; `bank` 152/0; static 66/66; outcome 7/0/0 |
 | 19 | 2026-12-23 | [R12-02/R12-03 wording, archive metadata and installer guard docs](SESSION.md) | Neutral current-doc wording; generic archive sidecar; guard refuses roots + configured/actual OS homes before writing, allows home subdirs; then-current 86.0/B at W (historical) | `verify.py` 396/0; docs 138/0; installer 65/0; closure 14/0; context 14/0; mechanisms 41/0; static 66/66; outcome 7/0/0; bank 152/0 |
 | 20 | 2026-12-23 | [Rater-10 87.5/B at Z, historical aggregate note and docs refresh](SESSION.md) | Current recorded verdict 87.5/B at Z (rater-10, confidence 0.82); historical W/86 retained; aggregate-only result note added separately; historical file/raw reports/review untouched | `verify.py` 401/0; docs 143/0; feature 11/11; static 66/66; outcome 7/0/0; bank 155/0 |
+| 21 | 2026-12-23 | [Plan-gate fix: current features.json and CURRENT_FEATURE switch](SESSION.md) | Current plan F1-F11 gates added; mega gates intact; docs/verification updated; no commit/push/Ledgerly edits | `verify.py` 430/0; docs 146/0; feature 11/11 both plans; real-project 23/0; bank 156/0 |
 
 ## Archived entries (oldest first) — [archive/sessions-2026.md](archive/sessions-2026.md)
 

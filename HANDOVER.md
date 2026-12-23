@@ -20,7 +20,7 @@ Python >= 3.9 is the only prerequisite. Installation is copy-only; it never runs
 ./install.sh --target omp --payload /path/to/repo
 ```
 
-Windows: `.\install.ps1 --target omp` (see `README.md` fallbacks). Every target gets ten commands; OMP, Claude Code, opencode, AntiGravity use `/pipeline`; Codex uses `$pipeline` or `/skills`. `--target project` writes `$PWD/.agents` (`--dest PATH` elsewhere); `--target all` includes `project`; `--payload PATH` installs only the 17 bundled skills and 10 commands, then run `/setup` there. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`, `USERPROFILE`, `Path.home`) are refused before writing; legitimate subdirectories under home are allowed. Normal subdirectories and home targets are unchanged.
+Windows: `.\install.ps1 --target omp` (see `README.md` fallbacks). Every target gets ten commands; OMP, Claude Code, opencode, AntiGravity use `/pipeline`; Codex uses `$pipeline` or `/skills`. `--target project` writes `$PWD/.agents` (`--dest PATH` elsewhere); `--target all` includes `project`; `--payload PATH` installs only the 17 bundled skills and 10 commands, then run `/setup` there. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`, `USERPROFILE`, `Path.home`) are refused before writing; legitimate subdirectories under home are allowed. An explicit `--home` resolving to a filesystem root is also refused. Normal subdirectories and home targets are unchanged.
 
 ## 3. Learning path
 
@@ -34,8 +34,8 @@ Pick a small repo/feature; run `/setup`, `/discover` (one decision frontier; spe
 
 ```bash
 python scripts/verify.py
-python scripts/verify.py --check docs   # installer|verification|ci|supply-chain|bundle|context|mechanisms|docs|closure
-python scripts/verify_feature.py 2026-12-22-mega-improvement
+python scripts/verify.py --check docs   # installer|verification|ci|supply-chain|bundle|context|mechanisms|docs|closure|real-project
+python scripts/verify_feature.py 2026-12-23-real-project-a-grade
 python scripts/validate_memory_bank.py
 python scripts/eval_skills.py --static
 python scripts/eval_skills.py --outcome

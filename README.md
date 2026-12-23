@@ -39,7 +39,7 @@ python install.py --target omp             # direct
 
 Windows: `.\install.ps1 --target omp` (or `python install.py --target omp`); a browser-downloaded ZIP may need `Unblock-File` or `powershell -ExecutionPolicy Bypass -File .\install.ps1`; never change the global execution policy.
 
-Flags: `--target`, `--dest`, `--commands`, `--payload`, `--dry-run`, `--force`, `--home`. `--target project` writes under `$PWD/.agents` unless `--dest` is given; `--target all` includes `project` in `$PWD/.agents`. `--payload` keeps `.agents/skills/` to the 17 bundled skills (10 raw commands in `.opencode/commands/` and `.agents/commands/`); standalone installs add 10 wrappers. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`, `USERPROFILE`, `Path.home`) are refused before writing; legitimate subdirectories under home are allowed. Normal subdirectories and home targets are unchanged.
+Flags: `--target`, `--dest`, `--commands`, `--payload`, `--dry-run`, `--force`, `--home`. `--target project` writes under `$PWD/.agents` unless `--dest` is given; `--target all` includes `project` in `$PWD/.agents`. `--payload` keeps `.agents/skills/` to the 17 bundled skills (10 raw commands in `.opencode/commands/` and `.agents/commands/`); standalone installs add 10 wrappers. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`, `USERPROFILE`, `Path.home`) are refused before writing; legitimate subdirectories under home are allowed. An explicit `--home` resolving to a filesystem root is also refused. Normal subdirectories and home targets are unchanged.
 
 Quick start: `./install.sh --target omp --payload /path/to/repo`, then run `/setup` once there. Or copy a blank feature: `mkdir -p memory-bank/plans/<feature> && cp -R templates/. memory-bank/plans/<feature>/`.
 
@@ -52,7 +52,7 @@ Commands in `.opencode/commands/` (copied to `.claude/commands/`, `~/.omp/agent/
 | Path | What it is |
 |---|---|
 | `install.py`, `install.sh`, `install.ps1` | Copy-only installer and wrappers |
-| `scripts/` | `verify.py` (single stdlib sensor; categories `installer`, `verification`, `ci`, `supply-chain`, `bundle`, `context`, `mechanisms`, `docs`, `closure`), `verify_feature.py`, `validate_memory_bank.py`, `eval_skills.py`, `new_verification_skill.py`, `render-command-skill.py`, `sync-skills.py` |
+| `scripts/` | `verify.py` (single stdlib sensor; categories `installer`, `verification`, `ci`, `supply-chain`, `bundle`, `context`, `mechanisms`, `docs`, `closure`, `real-project`), `verify_feature.py`, `validate_memory_bank.py`, `eval_skills.py`, `new_verification_skill.py`, `render-command-skill.py`, `sync-skills.py` |
 | `templates/` | Blank discovery/spec/tickets/plan/principles/risks/verification/convergence/features/TDD/AGENTS/`verify-app.md` |
 | `evals/` | Trigger/outcome cases and recorded results |
 | `docs/` | ADRs 0001–0008; [rating history](docs/rating-history.md), [evidence history](docs/evidence-history.md) |
@@ -66,7 +66,7 @@ Commands in `.opencode/commands/` (copied to `.claude/commands/`, `~/.omp/agent/
 ```bash
 python scripts/verify.py
 python scripts/verify.py --check docs   # one category
-python scripts/verify_feature.py 2026-12-22-mega-improvement
+python scripts/verify_feature.py 2026-12-23-real-project-a-grade
 python scripts/validate_memory_bank.py
 python scripts/eval_skills.py --static
 python scripts/eval_skills.py --outcome

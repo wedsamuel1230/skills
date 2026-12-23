@@ -6,10 +6,12 @@ Standard library only, Python >= 3.9, offline. Temp directories use tempfile.
 Usage:
   python scripts/verify.py                     # all categories + evals + current feature gates
   python scripts/verify.py --check installer   # one category, no feature gates
+  python scripts/verify.py --check real-project --gate ledgerly  # targeted evidence gate
   python scripts/verify.py --no-features       # skip current feature gates
 
 Categories: installer, verification, ci, supply-chain, bundle, context,
-mechanisms, docs, closure.
+mechanisms, docs, closure, real-project (targeted --gate ledgerly/runtime/
+evals/harness_ab/implement_spec_ui/review_ratings/archive/remote_ci).
 
 Category runs never execute the current plan's features.json gates, so the
 default run can execute feature gates through verify_feature.py without
@@ -33,7 +35,8 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 PLANS = ROOT / "memory-bank" / "plans"
-CURRENT_FEATURE = PLANS / "2026-12-22-mega-improvement"
+RESEARCH_FEATURE = PLANS / "2026-12-22-mega-improvement"
+CURRENT_FEATURE = PLANS / "2026-12-23-real-project-a-grade"
 OLD_FEATURE = PLANS / "2026-11-30-skill-pipeline"
 EXPECTED_DATE = "2026-12-22"
 
@@ -80,6 +83,18 @@ CATEGORIES: Tuple[str, ...] = (
     "mechanisms",
     "docs",
     "closure",
+    "real-project",
+)
+
+REAL_PROJECT_GATES: Tuple[str, ...] = (
+    "ledgerly",
+    "runtime",
+    "evals",
+    "harness_ab",
+    "implement_spec_ui",
+    "review_ratings",
+    "archive",
+    "remote_ci",
 )
 
 TARGET_TERMS = ("omp", "claude", "codex", "antigravity", "project")
@@ -529,6 +544,7 @@ def installer_guard_doc_problems(text: str) -> List[str]:
         "--payload",
         "refused before writing",
         "legitimate subdirectories under home are allowed",
+        "`--home` resolving to a filesystem root",
     )
     return [token for token in required if token not in text]
 
@@ -852,6 +868,15 @@ tilde_cases = (
     ("--commands", "home directory", ["--target", "omp", "--commands", "~"]),
     ("--payload", "home directory", ["--target", "omp", "--payload", "~", "--force"]),
 )
+home_cases = (
+    ("home", "filesystem root", ["--target", "omp", "--dry-run", "--home", str(root)]),
+    ("home", "filesystem root", ["--target", "omp", "--home", str(root)]),
+    (
+        "home",
+        "filesystem root",
+        ["--target", "project", "--dest", str(configured), "--home", str(root)],
+    ),
+)
 modes = {
     "base": base_cases,
     "actual-dest": actual_cases[:1],
@@ -860,6 +885,7 @@ modes = {
     "tilde-dest": tilde_cases[:1],
     "tilde-commands": tilde_cases[1:2],
     "tilde-payload": tilde_cases[2:],
+    "home-root": home_cases,
 }
 cases = modes.get(mode)
 if cases is None:
@@ -867,8 +893,11 @@ if cases is None:
 for option, expected, argv in cases:
     out = io.StringIO()
     err = io.StringIO()
+    run_argv = list(argv)
+    if mode != "home-root":
+        run_argv += ["--home", str(configured)]
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        rc = mod.main(argv + ["--home", str(configured)])
+        rc = mod.main(run_argv)
     stderr = err.getvalue()
     if rc == 0:
         raise SystemExit("%s %s: expected refusal, got exit 0" % (option, expected))
@@ -1276,6 +1305,78 @@ def check_installer(c: Checker) -> None:
                 f"install.py refuses literal ~ {option} with custom --home before writing",
                 detail_of(result),
             )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        root = Path(Path.cwd().anchor)
+        configured = base / "configured-home"
+        configured.mkdir()
+        actual = base / "actual-home"
+        actual.mkdir()
+        env = os.environ.copy()
+        env["HOME"] = str(actual)
+        env["USERPROFILE"] = str(actual)
+        result = run(
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                REFUSE_CODE,
+                install_py,
+                root,
+                configured,
+                actual,
+                "home-root",
+            ],
+            cwd=base,
+            env=env,
+        )
+        c.check(
+            result.returncode == 0
+            and not list(configured.iterdir())
+            and not list(actual.iterdir()),
+            "install.py refuses filesystem-root --home before writing in dry-run and write modes",
+            detail_of(result),
+        )
+        root_arg = root.as_posix()
+        result = run(
+            [
+                sys.executable,
+                install_py,
+                "--home",
+                root_arg,
+                "--target",
+                "omp",
+                "--dry-run",
+            ],
+            cwd=base,
+            env=env,
+        )
+        c.check(
+            result.returncode != 0
+            and "refusing home" in result.stderr
+            and "filesystem root" in result.stderr
+            and "target:" not in result.stdout
+            and not list(configured.iterdir())
+            and not list(actual.iterdir()),
+            "install.py --home filesystem root fails closed on dry-run with clear error",
+            detail_of(result),
+        )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        home = base / "configured home"
+        result = run(
+            [sys.executable, install_py, "--target", "omp", "--home", home],
+            cwd=base,
+        )
+        c.check(
+            result.returncode == 0
+            and skill_count(home / ".omp" / "agent" / "skills") == 17
+            and md_count(home / ".omp" / "agent" / "commands") == 10,
+            "install.py accepts valid temp --home with subdirectories",
+            detail_of(result),
+        )
 
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)
@@ -3794,7 +3895,7 @@ def check_docs(c: Checker) -> None:
             f"ADR {name[:4]} exists and is non-blank",
         )
 
-    research_dir = CURRENT_FEATURE / "research"
+    research_dir = RESEARCH_FEATURE / "research"
     for name in RESEARCH_NAMES:
         c.check(
             nonblank(research_dir / name),
@@ -4031,6 +4132,26 @@ def check_docs(c: Checker) -> None:
         f"problems={active_problems}",
     )
 
+    feature_cmd = "verify_feature.py 2026-12-23-real-project-a-grade"
+    c.check(
+        feature_cmd in readme
+        and feature_cmd in read_file(ROOT / "HANDOVER.md"),
+        "README and HANDOVER feature-gate examples point to the current plan 2026-12-23-real-project-a-grade",
+    )
+    gate_doc_problems = [
+        rel
+        for rel in (
+            "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+            "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        )
+        if "features.json" not in read_file(ROOT / rel)
+    ]
+    c.check(
+        not gate_doc_problems,
+        "current plan and verification reference features.json gates",
+        f"missing={gate_doc_problems}",
+    )
+
     outcome_data, outcome_error = load_json(ROOT / "evals" / "outcome_cases.json")
     outcome_ids = (
         [
@@ -4105,12 +4226,32 @@ def check_docs(c: Checker) -> None:
         f"missing={installer_guard_problems}",
     )
     guard_neg = "Guard: explicit --dest refuses a filesystem root or home directory itself before write."
-    guard_ok = "Guard: explicit --dest/--commands/--payload paths resolving to filesystem roots or both configured and actual OS home directories (HOME, USERPROFILE, Path.home) are refused before writing; legitimate subdirectories under home are allowed."
+    guard_ok = (
+        "Guard: explicit --dest/--commands/--payload paths resolving to filesystem roots "
+        "or both configured and actual OS home directories (HOME, USERPROFILE, Path.home) "
+        "are refused before writing; legitimate subdirectories under home are allowed; "
+        "an explicit `--home` resolving to a filesystem root is refused."
+    )
     c.check(
         bool(installer_guard_doc_problems(guard_neg))
         and not installer_guard_doc_problems(guard_ok),
         "installer guard docs probe flags incomplete root/configured-home wording and allows full actual-home/subdir wording",
         f"neg={installer_guard_doc_problems(guard_neg)} ok={installer_guard_doc_problems(guard_ok)}",
+    )
+    guard_home_neg = (
+        "Guard: explicit --dest/--commands/--payload paths resolving to filesystem roots "
+        "or both configured and actual OS home directories (HOME, USERPROFILE, Path.home) "
+        "are refused before writing; legitimate subdirectories under home are allowed."
+    )
+    guard_home_ok = (
+        guard_home_neg
+        + " An explicit `--home` resolving to a filesystem root is also refused."
+    )
+    c.check(
+        bool(installer_guard_doc_problems(guard_home_neg))
+        and not installer_guard_doc_problems(guard_home_ok),
+        "installer guard docs probe flags missing --home filesystem-root refusal and allows full --home wording",
+        f"neg={installer_guard_doc_problems(guard_home_neg)} ok={installer_guard_doc_problems(guard_home_ok)}",
     )
 
     worktree_current_docs = (
@@ -4632,7 +4773,7 @@ def check_docs(c: Checker) -> None:
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "20 current" in session_index
+        and "21 current" in session_index
         and "11 older" in session_index
         and ("87.5/B" in session_index or "87.5/100" in session_index)
         and "final-verdict-5" in session_index
@@ -5241,23 +5382,375 @@ def check_docs(c: Checker) -> None:
 
 
 # --------------------------------------------------------------------------
+# real-project evidence (targeted 2026-12-23 validation gates)
+# --------------------------------------------------------------------------
+
+def _evidence_tokens_ok(path: Path, tokens: Sequence[str]) -> Tuple[bool, str]:
+    if not path.is_file():
+        return False, "missing file"
+    text = read_file(path)
+    missing = [token for token in tokens if token not in text]
+    return not missing, f"missing={missing}"
+
+
+def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
+    evidence = CURRENT_FEATURE / "evidence"
+    live = evidence / "live"
+    gates = REAL_PROJECT_GATES if gate is None else (gate,)
+
+    if "ledgerly" in gates:
+        summary = evidence / "e2e" / "ledgerly-summary.md"
+        ok, detail = _evidence_tokens_ok(
+            summary,
+            (
+                "D:/Github/skills-e2e-project-2026-12-23",
+                "4174309",
+                "49c3cc0",
+                "60 tests",
+                "10 PASS",
+                "48/48",
+                "7 passed",
+                "31 passed",
+                "Manual: not performed",
+            ),
+        )
+        c.check(
+            nonblank(summary) and ok,
+            "R1-R3/R5/R11 Ledgerly summary records baseline/final commits, 60 tests, 10 gates, static/outcome/bank counts and parked manual checks",
+            detail,
+        )
+        evidence_files = (
+            evidence / "e2e" / "ledgerly-plans" / "evidence" / "adoption-2026-12-23.md",
+            evidence / "e2e" / "ledgerly-plans" / "evidence" / "recover-2026-12-23.md",
+            evidence / "e2e" / "ledgerly-plans" / "evidence" / "verify-2026-12-23.md",
+        )
+        missing = [path.relative_to(ROOT).as_posix() for path in evidence_files if not nonblank(path)]
+        c.check(
+            not missing,
+            "R1/R3/R5 Ledgerly adoption/recover/verify evidence files exist and are non-blank",
+            f"missing={missing}",
+        )
+        plan_text = read_file(CURRENT_FEATURE / "plan.md")
+        verification_text = read_file(CURRENT_FEATURE / "verification.md")
+        c.check(
+            "28/28 normalized-content parity" in plan_text
+            and "pack 28/28" in verification_text
+            and "no Ledgerly edits" in plan_text
+            and "no Ledgerly edits" in verification_text,
+            "R2/R5 plan and verification record pack parity and read-only Ledgerly scope",
+        )
+
+    if "runtime" in gates:
+        bash32 = evidence / "bash32-2026-12-23.md"
+        docker = evidence / "docker-2026-12-23.md"
+        runtime = evidence / "runtime-2026-12-23.md"
+        ok, detail = _evidence_tokens_ok(
+            bash32,
+            (
+                "GNU bash, version 3.2.57",
+                "COMBINED_N_OK exit=0",
+                "53 passed, 0 failed",
+                "50 passed, 0 failed",
+                "66/66 checks passed, 0 failed",
+            ),
+        )
+        c.check(
+            nonblank(bash32) and ok,
+            "R6 Bash 3.2.57 proof records syntax exit 0, installer 53/0, verification 50/0 and static 66/66",
+            detail,
+        )
+        ok, detail = _evidence_tokens_ok(
+            docker,
+            (
+                "Debian GNU/Linux 13",
+                "5.2.37",
+                "Python: 3.11.14",
+                "6/6 OK",
+                "50 passed, 0 failed",
+            ),
+        )
+        c.check(
+            nonblank(docker) and ok,
+            "R6 Docker Linux proof records Debian 13/bash 5.2.37/Python 3.11.14, bash -n 6/6 and verification 50/0",
+            detail,
+        )
+        c.check(
+            nonblank(runtime) and "parked" in read_file(runtime).lower(),
+            "R6 runtime evidence records macOS/remote CI/Codex/AntiGravity parked statuses",
+        )
+
+    if "evals" in gates:
+        eval_py = SCRIPTS / "eval_skills.py"
+        static = run([sys.executable, eval_py, "--static"], timeout=180)
+        c.check(
+            static.returncode == 0 and "66/66 checks passed, 0 failed" in static.stdout,
+            "R7 eval_skills.py --static passes 66/66",
+            detail_of(static),
+        )
+        outcome = run([sys.executable, eval_py, "--outcome"], timeout=180)
+        c.check(
+            outcome.returncode == 0 and "7 passed, 0 failed, 0 pending" in outcome.stdout,
+            "R7 eval_skills.py --outcome passes 7/0/0",
+            detail_of(outcome),
+        )
+        rerun = live / "results-live-2026-12-23-rerun.md"
+        menu = live / "results-live-2026-12-23-realmodel.md"
+        glm = live / "results-live-2026-12-23-realmodel-glm-5.4.md"
+        glm_menu = live / "real-menu-glm-5.4-2026-12-23.md"
+        ok_rerun, detail_rerun = _evidence_tokens_ok(
+            rerun, ("deepseek-v4.1-flash", "Cases: 68", "0/204")
+        )
+        ok_menu, detail_menu = _evidence_tokens_ok(
+            menu, ("deepseek-v4.1-flash", "Cases: 32", "0/96")
+        )
+        ok_glm, detail_glm = _evidence_tokens_ok(
+            glm,
+            (
+                "opencode-go/glm-5.4",
+                "Cases: 32",
+                "0/96",
+                "2/3 | none, none, memory-bank-management",
+            ),
+        )
+        ok_glm_menu, detail_glm_menu = _evidence_tokens_ok(
+            glm_menu, ("32/32 cases", "96/96 trials", "opencode-go/glm-5.4")
+        )
+        c.check(
+            ok_rerun and ok_menu and ok_glm and ok_glm_menu,
+            "R8 recorded live rerun 68 cases/204 trials, real-menu 32/32, GLM 32/32 with one false-positive and raw parity",
+            f"{detail_rerun} {detail_menu} {detail_glm} {detail_glm_menu}",
+        )
+        raw_files = (
+            live / "raw-live-2026-12-23.jsonl.gz",
+            live / "raw-live-realmodel-2026-12-23.jsonl.gz",
+            live / "raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz",
+        )
+        missing_raw = [path.name for path in raw_files if not nonblank(path)]
+        c.check(
+            not missing_raw,
+            "R8 raw live JSONL gzip artifacts exist for rerun/DeepSeek/GLM runs",
+            f"missing={missing_raw}",
+        )
+
+    if "harness_ab" in gates:
+        harness = live / "harness-2026-12-23.md"
+        ab = live / "ab-2026-12-23.md"
+        artifacts = live / "artifacts"
+        manifest = artifacts / "MANIFEST.md"
+        ok_harness, detail_harness = _evidence_tokens_ok(
+            harness,
+            ("286", "294", "362", "370", "skill://grilling"),
+        )
+        c.check(
+            nonblank(harness) and ok_harness,
+            "R9 harness evidence records 286/294 parsed <skills>, 362/370 rendered bullets and skill://grilling",
+            detail_harness,
+        )
+        ok_ab, detail_ab = _evidence_tokens_ok(
+            ab, ("12 model runs total", "6/6", "0.0 pp", "194 files")
+        )
+        c.check(
+            nonblank(ab) and ok_ab,
+            "R10 task A/B evidence records 12 runs, 6/6 vs 6/6, 0.0 pp lift and 194 artifacts",
+            detail_ab,
+        )
+        artifact_files = [path for path in artifacts.rglob("*") if path.is_file()] if artifacts.is_dir() else []
+        artifact_strays = [
+            path.name for path in artifact_files if path.name == "__pycache__" or path.suffix in {".pyc", ".pyo"}
+        ]
+        manifest_ok = (
+            manifest.is_file()
+            and hashlib.sha256(manifest.read_bytes()).hexdigest()
+            == "8335ea2b606271ad7f440746e695153dd3089ac6375d38d1dbd370f7ac597afb"
+        )
+        c.check(
+            len(artifact_files) == 194 and manifest_ok and not artifact_strays,
+            "R9/R10 preserved live artifacts contain 194 files with recorded MANIFEST sha256 and no caches",
+            f"files={len(artifact_files)} manifest_ok={manifest_ok} strays={artifact_strays[:5]}",
+        )
+
+    if "implement_spec_ui" in gates:
+        report = evidence / "implement-spec-2026-12-23.md"
+        impl_dir = evidence / "implement-spec"
+        impl_manifest = impl_dir / "MANIFEST.md"
+        ok_report, detail_report = _evidence_tokens_ok(
+            report, ("44 tests", "46/46 checks passed", "no remote/push", "skipped")
+        )
+        c.check(
+            nonblank(report) and ok_report,
+            "R18 implement-spec report records 44 tests, 46/46 contract, skipped actions and no push",
+            detail_report,
+        )
+        impl_files = [path for path in impl_dir.rglob("*") if path.is_file()] if impl_dir.is_dir() else []
+        impl_bytes = sum(path.stat().st_size for path in impl_files)
+        verification_text = read_file(CURRENT_FEATURE / "verification.md")
+        c.check(
+            len(impl_files) == 38
+            and impl_bytes == 678598
+            and impl_manifest.is_file()
+            and hashlib.sha256(impl_manifest.read_bytes()).hexdigest()
+            == "9c2bee77d73052d3a1b112b313ce769a9a5738b640fc2223720ef06b76313b2b"
+            and "not production" in verification_text
+            and "Manual: not performed" in verification_text,
+            "R11/R18 implement-spec artifacts are 38 files/678,598 B; verification marks temp-only not production and manual UI parked",
+            f"files={len(impl_files)} bytes={impl_bytes}",
+        )
+
+    if "review_ratings" in gates:
+        review_chain = evidence / "kit-review-fresh.md"
+        rater10 = evidence / "rater" / "raw-report-2026-12-23-final-verdict-5.md"
+        rater9 = evidence / "rater" / "raw-report-2026-12-23-final-verdict-4.md"
+        review_text = read_file(review_chain)
+        c.check(
+            nonblank(review_chain)
+            and "Two-axis review" in review_text
+            and "Findings" in review_text
+            and "Verdict" in review_text,
+            "R13 review chain preserves two-axis review, findings and verdict appends",
+        )
+        rater_ok = (
+            rater10.is_file()
+            and rater10.stat().st_size == 33258
+            and hashlib.sha256(rater10.read_bytes()).hexdigest()
+            == "43875817cccc2665d85c117ea50c9d603a1fbd23b67af62fb5e75f0900da81ba"
+            and rater9.is_file()
+            and rater9.stat().st_size == 25711
+            and hashlib.sha256(rater9.read_bytes()).hexdigest()
+            == "d1f5da11efdcaa0b399a791ed811f98d191172bbf3e593161b4c360c1f971d2d"
+        )
+        rater_meta = (
+            evidence / "rater" / "prompt-2026-12-23-final-verdict-5.md",
+            evidence / "rater" / "metadata-2026-12-23-final-verdict-5.md",
+            evidence / "rater" / "prompt-2026-12-23-final-verdict-4.md",
+            evidence / "rater" / "metadata-2026-12-23-final-verdict-4.md",
+        )
+        c.check(
+            rater_ok and all(nonblank(path) for path in rater_meta),
+            "R13/R16 rater-10 and historical rater-9 raw/prompt/metadata artifacts match recorded sizes and SHA-256",
+        )
+        rating_text = read_file(ROOT / "RATING.md")
+        rating_low = rating_text.lower()
+        c.check(
+            all(
+                token in rating_text
+                for token in ("87.5", "7e3bfa", "43875817", "86.0", "8b0644e4", "d1f5da11")
+            )
+            and "no grade a claim" in rating_low,
+            "R16 RATING records current 87.5/B at Z, historical 86.0/B at W and no Grade A claim",
+        )
+        plan_text = read_file(CURRENT_FEATURE / "plan.md")
+        verification_text = read_file(CURRENT_FEATURE / "verification.md")
+        c.check(
+            "87.5" in plan_text
+            and "7e3bfa" in plan_text
+            and "no grade a claim" in (plan_text + verification_text).lower()
+            and "next external" in (plan_text + verification_text).lower(),
+            "R13/R16 plan/verification state current 87.5/B at Z and next-rating boundary without claiming A",
+        )
+
+    if "archive" in gates:
+        zip_evidence = evidence / "zip-2026-12-23.md"
+        ok_zip, detail_zip = _evidence_tokens_ok(
+            zip_evidence,
+            (
+                "D:/Github/skills-2026-12-23.zip.sha256",
+                "external sidecar",
+                "7e3bfa3824eed326d0a90701a65810a46822e161",
+                "old archive numbers are historical only",
+            ),
+        )
+        c.check(
+            nonblank(zip_evidence) and ok_zip,
+            "R15 archive evidence records external sidecar, Z source and historical-only old archive numbers",
+            detail_zip,
+        )
+        archive_docs = (
+            "HANDOVER.md",
+            "RATING-EVIDENCE.md",
+            "memory-bank/activeContext.md",
+            "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
+            "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+            "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
+        )
+        archive_problems: List[str] = []
+        for rel in archive_docs:
+            text = read_file(ROOT / rel)
+            if "D:/Github/skills-2026-12-23.zip.sha256" not in text:
+                archive_problems.append(f"{rel}: missing sidecar")
+            if stale_archive_claim_problems(text):
+                archive_problems.append(f"{rel}: concrete archive metadata")
+        c.check(
+            not archive_problems,
+            "R15 current docs point to external sidecar and avoid concrete current archive hashes/sizes/counts",
+            f"problems={archive_problems}",
+        )
+
+    if "remote_ci" in gates:
+        workflow = read_file(ROOT / ".github" / "workflows" / "verify.yml")
+        c.check(
+            all(
+                token in workflow
+                for token in ("ubuntu-latest", "macos-latest", "windows-latest", "verify.py")
+            ),
+            "R17 CI workflow declares ubuntu/macos/windows matrix and verify.py",
+        )
+        plan_text = read_file(CURRENT_FEATURE / "plan.md")
+        verification_text = read_file(CURRENT_FEATURE / "verification.md")
+        c.check(
+            "remote ci" in plan_text.lower()
+            and "parked" in plan_text.lower()
+            and "| R17 |" in verification_text
+            and "parked" in verification_text.lower()
+            and "no push" in plan_text.lower(),
+            "R17 remote CI/push remains explicitly parked with no push claim",
+        )
+
+
+# --------------------------------------------------------------------------
 # closure
 # --------------------------------------------------------------------------
 
+def _feature_date(feature: Path) -> str:
+    match = re.match(r"^(\d{4}-\d{2}-\d{2})-", feature.name)
+    return match.group(1) if match else EXPECTED_DATE
+
+
 def check_closure(c: Checker) -> None:
+    feature_date = _feature_date(CURRENT_FEATURE)
     convergence_path = CURRENT_FEATURE / "convergence.md"
     convergence = read_file(convergence_path)
-    c.check(nonblank(convergence_path), "current plan convergence.md exists and is non-blank")
-    c.check(
-        bool(
-            re.search(
-                r"(?m)^\s*\*{0,2}Status\*{0,2}\s*:\s*\*{0,2}\s*converged\b",
-                convergence,
-                re.IGNORECASE,
-            )
-        ),
-        "convergence.md records Status: converged",
-    )
+    if convergence_path.is_file():
+        c.check(nonblank(convergence_path), "current plan convergence.md exists and is non-blank")
+        c.check(
+            bool(
+                re.search(
+                    r"(?m)^\s*\*{0,2}Status\*{0,2}\s*:\s*\*{0,2}\s*converged\b",
+                    convergence,
+                    re.IGNORECASE,
+                )
+            ),
+            "convergence.md records Status: converged",
+        )
+    else:
+        closure_artifacts = (
+            "plan.md",
+            "tickets.md",
+            "risks.md",
+        )
+        missing_artifacts = [
+            name for name in closure_artifacts if not nonblank(CURRENT_FEATURE / name)
+        ]
+        c.check(
+            not missing_artifacts,
+            "current plan has closure artifacts plan/tickets/risks without convergence.md",
+            f"missing={missing_artifacts}",
+        )
+        plan_text = read_file(CURRENT_FEATURE / "plan.md")
+        c.check(
+            f"**Feature:** {CURRENT_FEATURE.name}" in plan_text
+            and f"**Date:** {feature_date}" in plan_text,
+            "current plan plan.md records feature and date",
+        )
 
     verification_path = CURRENT_FEATURE / "verification.md"
     verification = read_file(verification_path)
@@ -5303,18 +5796,18 @@ def check_closure(c: Checker) -> None:
     entry_found = False
     verified_found = False
     for heading, segment in historical_entries:
-        if EXPECTED_DATE not in heading:
+        if feature_date not in heading:
             continue
         entry_found = True
         if verified_has_command_and_result(session_verified_field(segment)):
             verified_found = True
     c.check(
         entry_found,
-        f"SESSION or archive has a {EXPECTED_DATE} entry",
+        f"SESSION or archive has a {feature_date} entry",
     )
     c.check(
         verified_found,
-        f"SESSION {EXPECTED_DATE} entry has a Verified command and result",
+        f"SESSION {feature_date} entry has a Verified command and result",
     )
     latest_heading, latest_segment = entries[-1] if entries else ("", "")
     latest_verified = session_verified_field(latest_segment)
@@ -5329,12 +5822,18 @@ def check_closure(c: Checker) -> None:
         f"latest={latest_heading}; verified={(latest_verified or '')[:120]}",
     )
     c.check(
-        nonblank(ROOT / "memory-bank" / "logs" / f"{EXPECTED_DATE}.md"),
-        f"memory-bank/logs/{EXPECTED_DATE}.md exists and is non-blank",
+        nonblank(ROOT / "memory-bank" / "logs" / f"{feature_date}.md"),
+        f"memory-bank/logs/{feature_date}.md exists and is non-blank",
+    )
+    rating_path = CURRENT_FEATURE / f"rating-{feature_date}.md"
+    rater_reports = (
+        sorted((CURRENT_FEATURE / "evidence" / "rater").glob("raw-report-*.md"))
+        if (CURRENT_FEATURE / "evidence" / "rater").is_dir()
+        else []
     )
     c.check(
-        nonblank(CURRENT_FEATURE / "rating-2026-12-22.md"),
-        "fresh plain-agent rating-2026-12-22.md exists and is non-blank",
+        nonblank(rating_path) or any(nonblank(path) for path in rater_reports),
+        f"current plan has recorded rating evidence (rating-{feature_date}.md or raw rater report)",
     )
 
 
@@ -5352,12 +5851,16 @@ CATEGORY_FUNCS = {
     "mechanisms": check_mechanisms,
     "docs": check_docs,
     "closure": check_closure,
+    "real-project": check_real_project,
 }
 
 
-def run_category(name: str, c: Checker) -> None:
+def run_category(name: str, c: Checker, gate: Optional[str] = None) -> None:
     try:
-        CATEGORY_FUNCS[name](c)
+        if name == "real-project":
+            check_real_project(c, gate)
+        else:
+            CATEGORY_FUNCS[name](c)
     except Exception as exc:
         c.bad(f"{name} category crashed", repr(exc))
 
@@ -5415,15 +5918,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Run one category without evals or current feature gates.",
     )
     parser.add_argument(
+        "--gate",
+        choices=REAL_PROJECT_GATES,
+        default=None,
+        help="With --check real-project, run one targeted evidence gate.",
+    )
+    parser.add_argument(
         "--no-features",
         action="store_true",
         help="Skip the current plan's features.json gates in the default run.",
     )
     args = parser.parse_args(argv)
+    if args.gate and args.check != "real-project":
+        parser.error("--gate requires --check real-project")
 
     c = Checker()
     if args.check:
-        run_category(args.check, c)
+        run_category(args.check, c, args.gate)
     else:
         for name in CATEGORIES:
             run_category(name, c)

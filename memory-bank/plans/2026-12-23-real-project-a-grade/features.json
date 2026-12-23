@@ -1,0 +1,144 @@
+{
+  "feature": "2026-12-23-real-project-a-grade",
+  "updated": "2026-12-23",
+  "rule": "Flip passes to true only with recorded evidence. Never delete or edit a check to make it pass.",
+  "items": [
+    {
+      "id": "F1",
+      "description": "R1-R3/R5 Ledgerly baseline, CSV feature, adoption/recover, scoped kit-only work, pack parity",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "ledgerly"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F2",
+      "description": "R4 Installer copy-only, canonical targets, flags, payload and first-write guard",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "installer"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F3",
+      "description": "R6 Runtime proofs: Bash 3.2.57, Docker Linux Debian 13, parked macOS/remote CI",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "runtime"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F4",
+      "description": "R7/R8 Trigger/outcome evals and recorded live rerun/real-menu/GLM evidence with limits",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "evals"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F5",
+      "description": "R9/R10 Harness skill loading and task-level A/B null result with 194 preserved artifacts",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "harness_ab"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F6",
+      "description": "R11/R18 Scripted UI evidence, parked manual checks, temp implement-spec exercise (not production)",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "implement_spec_ui"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F7",
+      "description": "R12/R14/R19 Honest current/historical docs, stale checks, provenance and local fork",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "docs"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F8",
+      "description": "R13/R16 Review chain, external rater-10 87.5/B at Z, historical rater-9 86.0/B at W",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "review_ratings"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F9",
+      "description": "R15 Archive/sidecar architecture truthful: external sidecar, generic current wording",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "archive"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F10",
+      "description": "R17 Remote CI matrix statically present and explicitly parked with no push claim",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "real-project",
+        "--gate",
+        "remote_ci"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F11",
+      "description": "Current plan closure artifacts: traceability, SESSION Verified/log, rating evidence",
+      "check": [
+        "{python}",
+        "scripts/verify.py",
+        "--check",
+        "closure"
+      ],
+      "passes": true
+    }
+  ]
+}
