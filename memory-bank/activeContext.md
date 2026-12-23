@@ -1,31 +1,22 @@
 # Active Context
 
 ## Agent Context
-
-Portable 17-skill pipeline kit, not an app. Root skills are read-only upstream snapshots; plans/evidence live under `memory-bank/plans/`. Installer targets omp, Claude Code, Codex, AntiGravity, project. 8 skills model-invocable; 9 `disable-model-invocation: true` manual-only.
+- Portable 17-skill pipeline kit (16 Matt + `memory-bank-management`); 8 model-invocable, 9 manual-only (`disable-model-invocation: true`).
 
 ## Current Task
+- **Rating:** external **86.0/100 (B)** at frozen W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4` (rater-9, 2026-12-23; raw `evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha `d1f5da11...`; no P0). W is rated tree; 88.5/B at T historical; next rating follows final commit; no A/S claim.
+- **Tasks:** post-W fixes: installer first-write guard; stale context/plan counts; `uv run`/`templates.obsidian` divergence note; context-economy trim (`evidence/docs-trim-2026-12-23.md`); validation plan `memory-bank/plans/2026-12-23-real-project-a-grade/`.
+- **Evidence:** 17/17 commits/trees verified online; 16/17 upstream-identical bodies; `memory-bank-management` intentional local fork; glm-5.4 95/96 trials (one false-positive); implement-spec 678,598 B artifacts on temp clone only (44 tests/46-46 contract, not production); skill-following `skill-following-ab-2026-12-23.md` null, `skill-following-ab-2-2026-12-23.md` caveat 33 pp (no general lift claim); archive sidecar external.
 
-- **Rating:** independent external fresh-context **88.5/100 (B)** at frozen commit T `00655c01ae657267f1864c98f11d1e4e5fcc29c0` (rater-8, 2026-12-23; raw `evidence/rater/raw-report-2026-12-23-final-verdict-3.md`, 20,059 B sha256 `5ec4d6aa...`, prompt/metadata final-verdict-3 alongside; W14.0/I14.0/V17.5/S13.5/C8.5/Cont9.0/Docs8.5/Eval3.5; high confidence ~0.85; no P0). Historical: 87.0/B at R `cd6f05b`, 85.0/B at P `aa19cf3`, 87.0/B at M `45fe1bc`, 85.5/B at K `ecff964`, earlier ratings. T is rated tree; target archive is built from the final frozen tree; external sidecar `D:/Github/skills-2026-12-23.zip.sha256` is authoritative and no concrete current-archive hash/size/entry counts are repeated in current docs; next external fresh-context rating follows this final frozen tree; rating stays **88.5/B at T** (no new external rating; feature/evidence artifact integration only); no Grade A claim.
-- **Post-T round-9 fixes (in this tree, not in T; not self-scored):** R8-02 stale `kit-fixes` gate block replaced by generic pointer to current run/SESSION; R8-03 harness bullet wording made precise (362/370 = all rendered `- ` bullet lines in the render minus 3 preamble rule bullets, total 365/373; 286/294 parsed `<skills>` entries); rating/evidence/docs updated to T/88.5/B; docs-trim metrics refreshed; raw report/review appends untouched.
-- **Post-T artifact integration (round 10, 2026-12-23; no new rating):**
-  - **Provenance / hook local fork:** `evidence/provenance-2026-12-23.md` + `evidence/hook-upstream-diff-2026-12-23.md` — **17/17 commits/folder trees verified online** (16 `mattpocock/skills` + private `wedsamuel1230/hook` via existing authenticated `gh`; no credentials recorded); **16/17 upstream-identical bodies**; `memory-bank-management` is an intentional local fork: 6 shared content diffs (`SKILL.md`, `references/file-formats.md`, `references/lifecycle-hooks.md`, `scripts/archive_sessions.py`, `scripts/distill_lessons.py`, `templates/SESSION.md`), 17 CRLF/LF-only, local adds preserved `LICENSE` + `agents/openai.yaml`, upstream has 4 committed `.pyc`, both reference absent `templates.obsidian/`; local edits fix missing upstream scripts/behavior; `body_sha256` is local snapshot; `sync-skills.py --check` offline/local-only; Option B documented in NOTICE/MANIFEST/README; no full provider-independent claim.
-  - **Implement-spec artifacts:** `evidence/implement-spec/` 38 files/678,598 B incl `MANIFEST.md` sha256 `9c2bee77...` + 37 preserved artifacts (raw session JSONLs/change logs, prompts, prereg/briefs, contract test, patches, git logs, gate results); report `evidence/implement-spec-2026-12-23.md` (sha256 `cc3e790d...`); temp-clone exercise 44 tests/46-46 contract/`check.py` OK; **not production Ledgerly**; tracker/PR/code-review-agent skipped.
-  - **Skill-following follow-up 2:** `evidence/live/skill-following-ab-2-2026-12-23.md` (sha256 `91bc0fc0...`; 89 files/1,122,448 B under `evidence/live/skill-following-2/`): pre-registered primary (a+b+c+d) **control 0/3 vs kit 3/3 (+100 pp)**; full (a–e) **control 0/3 vs kit 2/3 (+66.7 pp)**; all 6 exit 0/no edits/one round; kit `skill://grilling` 3/3, control bundled `skill://grill-me` 3/3; **caveat** control-t1/t3 wrote 10/9 bold-numbered questions not matched by the pre-registered marker regex; post-hoc descriptive sensitivity ~2/3 control primary (~+33 pp), not primary grade; single model/task/n=3/structural regex/adjacent control skill; no general/task-outcome lift claim. First A/B remains historical/null under old rubric.
-- **Round-8 skill-following A/B (post-R, in T; no rating change):** `evidence/live/skill-following-ab-2026-12-23.md` (sha256 `962bc29c...`; 89 files/1,449,381 bytes under `evidence/live/skill-following/`) — 2 arms×3 trials on Ledgerly `4174309` (`omp/19.8.9`, DeepSeek), control 0-skill home vs kit payload/17 skills; all 6 exit 0, no edits; pre-registered rubric (not changed) overall **control 0/3 vs kit 0/3 (null, 0.0 lift)** because neither emitted literal `Round 1`; subchecks: ≥4 numbered questions/recommendation blocks kit 3/3 vs control 0/3, waits/no Round2 0/3 both, no edits 3/3 both; kit read `skill://grilling` 3/3, control read omp-bundled `skill://grill-me` 3/3 (control not skill-free). Limits: single model, one task, n=3, structural regex rubric, control adjacent bundled skill; no general/capability lift claim.
-- **Round-7 evidence (historical, post-P):** GLM-5.4 full real-menu 32/32 cases, **95/96 trials**, 0 errors, one false-positive negative `memory-bank-management-neg-en-train` trial 3 (skill 0.92, other 7 1.00); two strong models now 32/32 cases. `implement-spec` PASS on temp Ledgerly clone, not production Ledgerly (T1→T2 fresh sessions, 39→41→44 tests, 15-15→46-46 contract, `check.py` OK) with artifacts now preserved above. Artifacts: `evals/results-live-2026-12-23-realmodel-glm-5.4.md`, `evidence/live/real-menu-glm-5.4-2026-12-23.md`.
-- **Bank/plan:** 17 current SESSION entries + 11 archived indexed in `memory-bank/SESSION-INDEX.md`; plan `memory-bank/plans/2026-12-23-real-project-a-grade/`; Ledgerly `49c3cc0` read-only; docs-trim metrics in `evidence/docs-trim-2026-12-23.md`.
-
-## Pending (parked only)
-
-- [ ] Remote CI/push — requires Wed confirmation.
-- [ ] macOS, live Codex/AntiGravity — parked (Bash 3.2.57/Docker proofs recorded).
+## Pending
+- [ ] Remote CI/push — needs Wed confirmation.
+- [ ] macOS; Codex/AntiGravity runtime — parked (Bash 3.2.57/Docker proofs recorded).
 - [ ] Manual Ledgerly UI/spreadsheet checks — parked (`Manual: not performed`).
-- [ ] Further paid evals and a new external fresh-context rating — require approval + pinned model.
+- [ ] Further paid evals/new rating — require approval + pinned model.
 
 ## Recovery Instructions
-
-Read `RULES.md`, this file, `memory-bank/SESSION-INDEX.md`, latest `SESSION.md` entry, then `{plan,verification,risks,tickets}.md`; evidence `kit-review-fresh.md`, `zip-2026-12-23.md`, `docs-trim-2026-12-23.md`, `provenance-2026-12-23.md`, `hook-upstream-diff-2026-12-23.md`, `implement-spec-2026-12-23.md`, `live/skill-following-ab-2-2026-12-23.md`. Rating `RATING.md`/`RATING-EVIDENCE.md`; history `docs/{rating-history,evidence-history}.md`. Run `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py`; counts come from output, not prose. No push or Grade A claims.
+- Read `RULES.md` -> this file -> `SESSION-INDEX.md` -> latest `SESSION.md` entry -> plan/verification/risks/tickets; evidence `evidence/{kit-review-fresh,zip,docs-trim}-2026-12-23.md`; `RATING.md`/`RATING-EVIDENCE.md`; history `docs/{rating-history,evidence-history}.md`.
+- Run `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py`; counts from output; no push/A claim.
 
 ---
 *Last Updated: 2026-12-23*

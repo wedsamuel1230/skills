@@ -518,6 +518,14 @@ def stale_provenance_problems(text: str) -> List[str]:
     return hits
 
 
+def stale_session_index_pointer_problems(text: str) -> List[str]:
+    hits: List[str] = []
+    for line in text.splitlines():
+        if "Latest rater verdict" in line and not ("86.0/B" in line and "final-verdict-4" in line):
+            hits.append(line.strip()[:160])
+    return hits
+
+
 def skill_following_2_overclaim_problems(text: str) -> List[str]:
     hits: List[str] = []
     pattern = re.compile(
@@ -763,6 +771,54 @@ child.mkdir()
 mod.safe_remove(child, root, home)
 if child.exists():
     raise SystemExit("safe child was not removed")
+'''
+
+REFUSE_CODE = r'''
+import contextlib, importlib.util, io, pathlib, shutil, sys
+install_path, root_s, home_s = sys.argv[1:4]
+spec = importlib.util.spec_from_file_location("install_refuse_mod", install_path)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+def attempted(*args, **kwargs):
+    raise SystemExit("write attempted before destination refusal")
+
+for name in (
+    "install_target",
+    "install_commands",
+    "install_payload",
+    "write_payload_bank",
+    "copy_payload_file",
+    "copy_payload_tree",
+    "copy_command_file",
+    "render_command_skill",
+):
+    setattr(mod, name, attempted)
+pathlib.Path.mkdir = attempted
+pathlib.Path.write_bytes = attempted
+shutil.copy2 = attempted
+shutil.copytree = attempted
+
+root = pathlib.Path(root_s)
+home = pathlib.Path(home_s)
+cases = (
+    ("--dest", "filesystem root", ["--target", "project", "--dest", str(root), "--home", str(home)]),
+    ("--commands", "filesystem root", ["--target", "omp", "--commands", str(root), "--home", str(home)]),
+    ("--payload", "filesystem root", ["--target", "omp", "--payload", str(root), "--home", str(home)]),
+    ("--dest", "home directory", ["--target", "project", "--dest", str(home), "--home", str(home)]),
+    ("--commands", "home directory", ["--target", "omp", "--commands", str(home), "--home", str(home)]),
+    ("--payload", "home directory", ["--target", "omp", "--payload", str(home), "--home", str(home)]),
+)
+for option, expected, argv in cases:
+    out = io.StringIO()
+    err = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = mod.main(argv)
+    stderr = err.getvalue()
+    if rc == 0:
+        raise SystemExit("%s %s: expected refusal, got exit 0" % (option, expected))
+    if "refusing " + option not in stderr or expected not in stderr:
+        raise SystemExit("%s %s: unclear error: %r" % (option, expected, stderr))
 '''
 
 
@@ -1071,6 +1127,51 @@ def check_installer(c: Checker) -> None:
         c.check(
             result.returncode == 0,
             "install.py --force removal guard rejects outside/root/home targets",
+            detail_of(result),
+        )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        home = base / "home"
+        home.mkdir()
+        root = Path(Path.cwd().anchor)
+        result = run(
+            [sys.executable, "-B", "-c", REFUSE_CODE, install_py, root, home],
+            cwd=base,
+        )
+        c.check(
+            result.returncode == 0 and not list(home.iterdir()),
+            "install.py refuses filesystem root and home destinations for --dest/--commands/--payload before writing",
+            detail_of(result),
+        )
+
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        home = base / "home"
+        home.mkdir()
+        dest = base / "out" / "skills"
+        commands = base / "commands"
+        result = run(
+            [
+                sys.executable,
+                install_py,
+                "--target",
+                "project",
+                "--dest",
+                dest,
+                "--commands",
+                commands,
+                "--home",
+                home,
+            ],
+            cwd=base,
+        )
+        c.check(
+            result.returncode == 0
+            and skill_count(dest) == 27
+            and md_count(commands) == 10
+            and not list(home.iterdir()),
+            "install.py allows normal temp --dest and --commands destinations",
             detail_of(result),
         )
 
@@ -1679,7 +1780,7 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)\b"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)\b"
     r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
@@ -1688,18 +1789,18 @@ EXPLICIT_STALE_CURRENT_RE = re.compile(
     r"(?:Current\s+(?:recorded\s+)?(?:external\s+)?(?:fresh-context\s+)?"
     r"(?:rating|verdict|headline|criteria)(?:\s+(?:is|remains))?\s*[：:]?\s*(?:\*\*)?"
     r"|本輪\s*current\s+external\s+fresh-context\s+verdict\s*為\s*)"
-    r"(?:\*\*)?\s*(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)",
+    r"(?:\*\*)?\s*(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
     re.IGNORECASE,
 )
 STALE_CURRENT_RATING_RE = re.compile(
     r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
-    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
-    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
     r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
-    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0)?)(?!\.\d)",
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
     re.IGNORECASE,
 )
-# Current score 88.5 is valid only at T; old current claims at R/M/P remain stale.
+# Current score 86.0 is valid only at W; old 88.5/T and earlier current claims remain stale.
 STALE_CURRENT_87_RE = re.compile(
     r"(?:\bcurrent\b[^.;\n]{0,220}\b(?:rating|headline|criteria|verdict)\b"
     r"|本輪[^.;\n]{0,100}|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:])"
@@ -3817,6 +3918,18 @@ def check_docs(c: Checker) -> None:
         f"missing={missing_round6}",
     )
 
+    installer_guard_docs = ("README.md", "HANDOVER.md")
+    installer_guard_problems = [
+        rel
+        for rel in installer_guard_docs
+        if not all(token in read_file(ROOT / rel) for token in ("filesystem root", "refuse", "--dest", "home"))
+    ]
+    c.check(
+        not installer_guard_problems,
+        "README/HANDOVER document installer refusal of filesystem root/current dir/home without explicit --dest",
+        f"missing={installer_guard_problems}",
+    )
+
     rater6_artifacts = (
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-verdict-final.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-verdict-final.md",
@@ -3873,7 +3986,27 @@ def check_docs(c: Checker) -> None:
         "rater-8 raw report is 20,059 B with sha256 matching recorded 5ec4d6aa...",
         f"ok={rater8_hash_ok}",
     )
-    rater8_docs = (
+    rater9_raw = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-4.md"
+    rater9_prompt = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-final-verdict-4.md"
+    rater9_metadata = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final-verdict-4.md"
+    missing_rater9 = [rel for rel in (rater9_raw, rater9_prompt, rater9_metadata) if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_rater9,
+        "rater-9 raw report, prompt and metadata exist",
+        f"missing={missing_rater9}",
+    )
+    rater9_hash_ok = (
+        (ROOT / rater9_raw).is_file()
+        and (ROOT / rater9_raw).stat().st_size == 25711
+        and hashlib.sha256((ROOT / rater9_raw).read_bytes()).hexdigest()
+        == "d1f5da11efdcaa0b399a791ed811f98d191172bbf3e593161b4c360c1f971d2d"
+    )
+    c.check(
+        rater9_hash_ok,
+        "rater-9 raw report is 25,711 B with sha256 matching recorded d1f5da11...",
+        f"ok={rater9_hash_ok}",
+    )
+    rater9_docs = (
         "README.md",
         "HANDOVER.md",
         "RATING.md",
@@ -3886,15 +4019,17 @@ def check_docs(c: Checker) -> None:
         "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
     )
-    rater8_doc_problems = [
+    rater9_doc_problems = [
         rel
-        for rel in rater8_docs
-        if "88.5" not in read_file(ROOT / rel) or "5ec4d6aa" not in read_file(ROOT / rel)
+        for rel in rater9_docs
+        if "86.0" not in read_file(ROOT / rel)
+        or "8b0644e4" not in read_file(ROOT / rel)
+        or "d1f5da11" not in read_file(ROOT / rel)
     ]
     c.check(
-        not rater8_doc_problems,
-        "current docs record 88.5 and rater-8 raw report sha prefix 5ec4d6aa",
-        f"missing={rater8_doc_problems}",
+        not rater9_doc_problems,
+        "current docs record 86.0/B at W 8b0644e4 and rater-9 raw report sha prefix d1f5da11",
+        f"missing={rater9_doc_problems}",
     )
 
     sf_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2026-12-23.md"
@@ -4203,10 +4338,20 @@ def check_docs(c: Checker) -> None:
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "17 current" in session_index
+        and "18 current" in session_index
         and "11 older" in session_index
-        and ("88.5/B" in session_index or "88.5/100" in session_index),
+        and ("86.0/B" in session_index or "86.0/100" in session_index)
+        and "final-verdict-4" in session_index
+        and not stale_session_index_pointer_problems(session_index),
         "SESSION-INDEX.md indexes current and archived entries and links both files",
+    )
+    index_pointer_neg = "Latest rater verdict (87.0/B at R `cd6f05b`): rater-7 `raw-report-2026-12-23-final-verdict-2.md`."
+    index_pointer_ok = "Latest rater verdict (86.0/B at W `8b0644e`): rater-9 `raw-report-2026-12-23-final-verdict-4.md`."
+    c.check(
+        bool(stale_session_index_pointer_problems(index_pointer_neg))
+        and not stale_session_index_pointer_problems(index_pointer_ok),
+        "SESSION-INDEX latest-rater pointer must stay on rater-9 86.0/B at W, not older verdicts",
+        f"neg={stale_session_index_pointer_problems(index_pointer_neg)} ok={stale_session_index_pointer_problems(index_pointer_ok)}",
     )
 
     count_prose_files = (
@@ -4297,6 +4442,7 @@ def check_docs(c: Checker) -> None:
         "memory-bank/plans/2026-12-23-real-project-a-grade/tickets.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/risks.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
+        "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/e2e/ledgerly-summary.md",
         "docs/evidence-history.md",
         "docs/rating-history.md",
     )
@@ -4748,19 +4894,21 @@ def check_docs(c: Checker) -> None:
         "Current recorded rating is 85.0/B at P `aa19cf3`.",
         "Current external fresh-context verdict：87.0／100（B）at frozen commit R `cd6f05b`.",
         "Current recorded rating is 87.0/B at R `cd6f05b`.",
+        "Current external fresh-context verdict：88.5／100（B）at frozen commit T `00655c0`.",
+        "Current recorded rating is 88.5/B at T `00655c0`.",
     )
     r5_allowed_probes = (
         "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
         "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
-        "Current external fresh-context verdict：88.5／100（B）at frozen commit T `00655c0`.",
-        "Historical record: 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
+        "Current external fresh-context verdict：86.0／100（B）at frozen commit W `8b0644e`.",
+        "Historical record: 88.5/B at T `00655c0`, 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
         "Prior external 87.0/B at `45fe1bc` is historical.",
-        "Current recorded rating is 88.5/B at T `00655c0`.",
+        "Current recorded rating is 86.0/B at W `8b0644e`.",
         "Recorded 87.0/B at R `cd6f05b` is historical.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),
-        "stale-rating fixtures flag old 84/85/85.5/86.5/88 and old M/P 87 current claims",
+        "stale-rating fixtures flag old 84/85/85.5/86.5/88/88.5 and old M/P/R/T current claims",
         f"probes={[bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes]}",
     )
     c.check(

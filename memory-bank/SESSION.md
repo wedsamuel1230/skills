@@ -355,3 +355,26 @@
 - [DEC] Raw reports/artifacts/review appends/Ledgerly untouched; no commit/push; parked items unchanged.
 
 **Status:** ✅ Round-10 artifacts integrated; docs/checks green; no cache/commit/push.
+
+---
+
+## 2026-12-23 — Post-W rater-9 record, F-01/F-02 fixes and docs/context economy trim
+
+**Objective:** Record current rater-9 **86.0/B at W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4`** (raw `evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha256 `d1f5da11...`) replacing stale current 88.5/T and old R/M/P pointers; fix F-01 stale sensor/context counts and F-02 upstream `uv run`/`templates.obsidian/` divergence documentation; reduce default recovery/doc bloat while preserving evidence/history; no commit/push.
+
+**Actions:**
+- Recorded current 86.0/B at W across README/HANDOVER/RATING/RATING-EVIDENCE/evals README/activeContext/projectbrief/master-plan/plan/tickets/risks/verification/docs histories/page/SESSION-INDEX; historical T/R/P/M/K etc moved to `docs/{rating-history,evidence-history}.md`; archive metadata stays generic with external sidecar; rater-9 raw/prompt/metadata preserved.
+- Context trim: rewrote activeContext to 1,921 B/23 lines with validator headings; compact SESSION-INDEX (18 current + 11 archived; latest rater pointer rater-9 `final-verdict-4`); updated fast-path recovery in RULES/PIPELINE/playbooks/HANDOVER/README/memory-bank README; trimmed README/RATING/RATING-EVIDENCE/HANDOVER while keeping links/evidence.
+- F-02: NOTICE/README document `memory-bank-management` upstream `uv run scripts/...` and missing `templates.obsidian/` divergence; 16 Matt bodies copied verbatim, kit never auto-runs skill scripts, own scripts stdlib-only; provenance 17/17 commits/folder trees verified online, 16/17 upstream-identical bodies, hook intentional local fork.
+- F-01: replaced stale current sensor counts with pointers to latest SESSION Verified/command output; verify.py checks updated for rater-9 86/W/hash, stale rating/pointer detection (86 allowed; old 88.5/T and earlier current claims flagged), session index 18/11, installer guard docs, provenance/e2e, page tokens; probes updated.
+- Fixed docs check regressions: activeContext required headings, RATING Rated commit line, RATING-EVIDENCE documentation date 2026-12-22, README.payload wrapper script rows, evidence-history full W hash, SESSION-INDEX filenames/44-46 counts, projectbrief parked wording.
+- Metrics note updated `evidence/docs-trim-2026-12-23.md`; raw reports/review appends/Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **384 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **135/0**; `--check installer` **56/0**; `--check verification` **50/0**; feature gates 11/11 PASS; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **152/0**; wrapper `bash -n` OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating is **86.0/B at W `8b0644e4...`** (rater-9); prior 88.5/B at T and earlier ratings historical; no A/S claim; next external rating follows final frozen commit.
+- [DEC] F-01 current counts are not hard-coded; point to latest SESSION Verified/command output. F-02 divergence documented honestly; no upstream body edits.
+- [DEC] No commit/push; raw reports/review appends/Ledgerly untouched; parked items unchanged.
+
+**Status:** ✅ Post-W rater-9 record and docs/context trim integrated; checks green; no cache/commit/push.

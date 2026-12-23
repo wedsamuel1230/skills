@@ -65,6 +65,30 @@ def home_base(home: Optional[str]) -> Path:
     return Path.home()
 
 
+def validate_destination(path: Path, option: str, home: Optional[str]) -> None:
+    """Refuse filesystem roots and the home directory itself as write targets."""
+    try:
+        expanded = Path(path).expanduser()
+        resolved = expanded.resolve()
+        home_res = home_base(home).expanduser().resolve()
+    except OSError as exc:
+        raise InstallError(
+            f"refusing {option}: cannot resolve destination {path}: {exc}"
+        ) from exc
+
+    if resolved == Path(resolved.anchor) or len(resolved.parts) <= 1:
+        raise InstallError(
+            f"refusing {option}: destination is a filesystem root: {expanded}; "
+            "choose a subdirectory such as .agents or .agents/skills"
+        )
+    if resolved == home_res:
+        raise InstallError(
+            f"refusing {option}: destination is the home directory itself: {expanded}; "
+            "choose a subdirectory such as .agents/skills, or pass --home to isolate "
+            "user targets"
+        )
+
+
 def skills_root(
     target: str, dest: Optional[str], cwd: Path, home: Optional[str]
 ) -> Path:
@@ -79,6 +103,7 @@ def skills_root(
         return base / ".gemini" / "config" / "skills"
     if target == "project":
         if dest:
+            validate_destination(Path(dest).expanduser(), "--dest", home)
             return Path(dest).expanduser()
         return cwd / ".agents" / "skills"
     raise InstallError(f"unknown target: {target}")
@@ -413,6 +438,7 @@ def write_payload_bank(dest: Path, force: bool) -> None:
 
 def install_payload(dest_dir: str, force: bool, home: Optional[str]) -> None:
     dest = Path(dest_dir).expanduser()
+    validate_destination(dest, "--payload", home)
     dest.mkdir(parents=True, exist_ok=True)
     home_path = home_base(home)
 
@@ -531,6 +557,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.target not in TARGET_CHOICES:
         print(f"invalid --target: {args.target}", file=sys.stderr)
         return 2
+
+    try:
+        for option, raw in (
+            ("--dest", args.dest),
+            ("--commands", args.commands),
+            ("--payload", args.payload),
+        ):
+            if raw is not None:
+                validate_destination(Path(raw).expanduser(), option, args.home)
+    except InstallError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
 
     cwd = Path.cwd()
     targets: Sequence[str]
