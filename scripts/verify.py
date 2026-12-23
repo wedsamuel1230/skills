@@ -552,7 +552,7 @@ def stale_provenance_problems(text: str) -> List[str]:
 def stale_session_index_pointer_problems(text: str) -> List[str]:
     hits: List[str] = []
     for line in text.splitlines():
-        if "Latest rater verdict" in line and not ("86.0/B" in line and "final-verdict-4" in line):
+        if "Latest rater verdict" in line and not ("87.5/B" in line and "final-verdict-5" in line):
             hits.append(line.strip()[:160])
     return hits
 
@@ -1955,7 +1955,7 @@ CURRENT_STALE_CLAIM_RE = re.compile(
     r"|Bash\s+3\.2(?:\.\d+)?[^\n]{0,220}"
     r"\b(?:parked|deferred|blocked|unavailable|not\s+run)\b"
     r"|(?:fresh(?:\s+plain-agent)?\s+(?:headline|rating)|current\s+(?:headline|recorded\s+rating))"
-    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)\b"
+    r"[^.;\n]{0,100}\b(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)\b"
     r"|\bDocker(?:\s+(?:Linux|Desktop)(?:\s+(?:runtime|container|daemon))?)?\b"
     r"[^.;\n]{0,120}\b(?:parked|deferred|unavailable|blocked|unrun|not\s+run)\b",
     re.IGNORECASE,
@@ -1964,18 +1964,18 @@ EXPLICIT_STALE_CURRENT_RE = re.compile(
     r"(?:Current\s+(?:recorded\s+)?(?:external\s+)?(?:fresh-context\s+)?"
     r"(?:rating|verdict|headline|criteria)(?:\s+(?:is|remains))?\s*[：:]?\s*(?:\*\*)?"
     r"|本輪\s*current\s+external\s+fresh-context\s+verdict\s*為\s*)"
-    r"(?:\*\*)?\s*(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
+    r"(?:\*\*)?\s*(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
     re.IGNORECASE,
 )
 STALE_CURRENT_RATING_RE = re.compile(
     r"\bcurrent\b(?=[^.;\n]{0,260}\b(?:rating|headline|criteria|verdict)\b)"
-    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
-    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
+    r"[^.;\n]{0,260}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
+    r"|本輪[^.;\n]{0,220}(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)"
     r"|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:]\s*"
-    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86\.5|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
+    r"(?<![\d.])(?:84(?:\.0)?|85(?:\.0|\.5)?|86(?:\.0|\.5)?|87(?:\.0)?|88(?:\.0|\.5)?)(?!\.\d)",
     re.IGNORECASE,
 )
-# Current score 86.0 is valid only at W; old 88.5/T and earlier current claims remain stale.
+# Current score 87.5 is valid only at Z; old W 86.0 and earlier current claims remain stale.
 STALE_CURRENT_87_RE = re.compile(
     r"(?:\bcurrent\b[^.;\n]{0,220}\b(?:rating|headline|criteria|verdict)\b"
     r"|本輪[^.;\n]{0,100}|External\s+(?:fresh-context\s+)?final\s+rating\s*[：:])"
@@ -4220,7 +4220,27 @@ def check_docs(c: Checker) -> None:
         "rater-9 raw report is 25,711 B with sha256 matching recorded d1f5da11...",
         f"ok={rater9_hash_ok}",
     )
-    rater9_docs = (
+    rater10_raw = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/raw-report-2026-12-23-final-verdict-5.md"
+    rater10_prompt = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/prompt-2026-12-23-final-verdict-5.md"
+    rater10_metadata = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/rater/metadata-2026-12-23-final-verdict-5.md"
+    missing_rater10 = [rel for rel in (rater10_raw, rater10_prompt, rater10_metadata) if not (ROOT / rel).is_file()]
+    c.check(
+        not missing_rater10,
+        "rater-10 raw report, prompt and metadata exist",
+        f"missing={missing_rater10}",
+    )
+    rater10_hash_ok = (
+        (ROOT / rater10_raw).is_file()
+        and (ROOT / rater10_raw).stat().st_size == 33258
+        and hashlib.sha256((ROOT / rater10_raw).read_bytes()).hexdigest()
+        == "43875817cccc2665d85c117ea50c9d603a1fbd23b67af62fb5e75f0900da81ba"
+    )
+    c.check(
+        rater10_hash_ok,
+        "rater-10 raw report is 33,258 B with sha256 matching recorded 43875817...",
+        f"ok={rater10_hash_ok}",
+    )
+    rater10_docs = (
         "README.md",
         "HANDOVER.md",
         "RATING.md",
@@ -4233,17 +4253,77 @@ def check_docs(c: Checker) -> None:
         "memory-bank/plans/2026-12-23-real-project-a-grade/plan.md",
         "memory-bank/plans/2026-12-23-real-project-a-grade/verification.md",
     )
-    rater9_doc_problems = [
+    rater10_doc_problems = [
         rel
-        for rel in rater9_docs
+        for rel in rater10_docs
+        if "87.5" not in read_file(ROOT / rel)
+        or "7e3bfa" not in read_file(ROOT / rel)
+        or "43875817" not in read_file(ROOT / rel)
+    ]
+    c.check(
+        not rater10_doc_problems,
+        "current docs record 87.5/B at Z 7e3bfa3 and rater-10 raw report sha prefix 43875817",
+        f"missing={rater10_doc_problems}",
+    )
+    historical_rater9_docs = (
+        "RATING.md",
+        "RATING-EVIDENCE.md",
+        "docs/rating-history.md",
+        "docs/evidence-history.md",
+        "evals/README.md",
+        "memory-bank/SESSION-INDEX.md",
+        "pages/skills-pipeline.html",
+    )
+    historical_rater9_problems = [
+        rel
+        for rel in historical_rater9_docs
         if "86.0" not in read_file(ROOT / rel)
         or "8b0644e4" not in read_file(ROOT / rel)
         or "d1f5da11" not in read_file(ROOT / rel)
     ]
     c.check(
-        not rater9_doc_problems,
-        "current docs record 86.0/B at W 8b0644e4 and rater-9 raw report sha prefix d1f5da11",
-        f"missing={rater9_doc_problems}",
+        not historical_rater9_problems,
+        "current docs retain historical 86.0/B at W 8b0644e4 with rater-9 raw report sha prefix d1f5da11",
+        f"missing={historical_rater9_problems}",
+    )
+    result_live_file = ROOT / "evals" / "results-live-2026-12-23.md"
+    result_live_note = ROOT / "evals" / "results-live-2026-12-23.NOTE.md"
+    historical_live_ok = (
+        result_live_file.is_file()
+        and result_live_file.stat().st_size == 8899
+        and hashlib.sha256(result_live_file.read_bytes()).hexdigest()
+        == "6db28b4a6bf4d31deaf4c98e9639dda155fec334280cb13c68a4a30be5e13bdb"
+    )
+    c.check(
+        historical_live_ok,
+        "historical aggregate-only results-live-2026-12-23.md stays unedited/hash-matched",
+        f"ok={historical_live_ok}",
+    )
+    live_note_text = read_file(result_live_note) if result_live_note.is_file() else ""
+    live_note_problems = [
+        token
+        for token in (
+            "historical aggregate-only",
+            "superseded",
+            "results-live-2026-12-23-rerun.md",
+            "results-live-2026-12-23-realmodel.md",
+            "results-live-2026-12-23-realmodel-glm-5.4.md",
+            "results-live-2026-12-23-realmodel-copilot.md",
+            "6db28b4a",
+        )
+        if token not in live_note_text
+    ]
+    live_note_refs = [
+        rel
+        for rel in ("evals/README.md", "docs/evidence-history.md", "README.md")
+        if "results-live-2026-12-23.NOTE.md" not in read_file(ROOT / rel)
+    ]
+    c.check(
+        result_live_note.is_file()
+        and not live_note_problems
+        and not live_note_refs,
+        "historical aggregate-only results note exists, points to rerun/real-menu evidence, and is referenced by docs",
+        f"missing={live_note_problems} refs={live_note_refs}",
     )
 
     sf_report = "memory-bank/plans/2026-12-23-real-project-a-grade/evidence/live/skill-following-ab-2026-12-23.md"
@@ -4552,19 +4632,19 @@ def check_docs(c: Checker) -> None:
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "19 current" in session_index
+        and "20 current" in session_index
         and "11 older" in session_index
-        and ("86.0/B" in session_index or "86.0/100" in session_index)
-        and "final-verdict-4" in session_index
+        and ("87.5/B" in session_index or "87.5/100" in session_index)
+        and "final-verdict-5" in session_index
         and not stale_session_index_pointer_problems(session_index),
         "SESSION-INDEX.md indexes current and archived entries and links both files",
     )
-    index_pointer_neg = "Latest rater verdict (87.0/B at R `cd6f05b`): rater-7 `raw-report-2026-12-23-final-verdict-2.md`."
-    index_pointer_ok = "Latest rater verdict (86.0/B at W `8b0644e`): rater-9 `raw-report-2026-12-23-final-verdict-4.md`."
+    index_pointer_neg = "Latest rater verdict (86.0/B at W `8b0644e`): rater-9 `raw-report-2026-12-23-final-verdict-4.md`."
+    index_pointer_ok = "Latest rater verdict (87.5/B at Z `7e3bfa3`): rater-10 `raw-report-2026-12-23-final-verdict-5.md`."
     c.check(
         bool(stale_session_index_pointer_problems(index_pointer_neg))
         and not stale_session_index_pointer_problems(index_pointer_ok),
-        "SESSION-INDEX latest-rater pointer must stay on rater-9 86.0/B at W, not older verdicts",
+        "SESSION-INDEX latest-rater pointer must stay on rater-10 87.5/B at Z, not older verdicts",
         f"neg={stale_session_index_pointer_problems(index_pointer_neg)} ok={stale_session_index_pointer_problems(index_pointer_ok)}",
     )
 
@@ -5117,19 +5197,21 @@ def check_docs(c: Checker) -> None:
         "Current recorded rating is 87.0/B at R `cd6f05b`.",
         "Current external fresh-context verdict：88.5／100（B）at frozen commit T `00655c0`.",
         "Current recorded rating is 88.5/B at T `00655c0`.",
+        "Current external fresh-context verdict：86.0／100（B）at frozen commit W `8b0644e`.",
+        "Current recorded rating is 86.0/B at W `8b0644e`.",
     )
     r5_allowed_probes = (
         "Historical headlines: **88.0 / 100 (B)** on `eb5e88c`; prior ratings are historical.",
         "| K | 2026-12-23 final tree (eb5e88c; historical) | 88.0 |",
-        "Current external fresh-context verdict：86.0／100（B）at frozen commit W `8b0644e`.",
+        "Current external fresh-context verdict：87.5／100（B）at frozen commit Z `7e3bfa3`.",
         "Historical record: 88.5/B at T `00655c0`, 85.5/B at `ecff964` and 86.5/B at `4253dd7`.",
-        "Prior external 87.0/B at `45fe1bc` is historical.",
-        "Current recorded rating is 86.0/B at W `8b0644e`.",
+        "Prior external 87.0/B at `45fe1bc` is historical; historical 86.0/B at W `8b0644e`.",
+        "Current recorded rating is 87.5/B at Z `7e3bfa3`.",
         "Recorded 87.0/B at R `cd6f05b` is historical.",
     )
     c.check(
         all(bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes),
-        "stale-rating fixtures flag old 84/85/85.5/86.5/88/88.5 and old M/P/R/T current claims",
+        "stale-rating fixtures flag old 84/85/85.5/86/86.5/88/88.5 and old K/M/P/R/T/W current claims",
         f"probes={[bool(stale_current_claim_problems(probe)) for probe in r5_negative_probes]}",
     )
     c.check(

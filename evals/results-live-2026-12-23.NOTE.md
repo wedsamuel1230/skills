@@ -1,0 +1,5 @@
+# Historical aggregate-only live trigger result — 2026-12-23
+
+`evals/results-live-2026-12-23.md` is the historical aggregate-only original live trigger result (100 lines, 8,899 bytes; sha256 `6db28b4a6bf4d31deaf4c98e9639dda155fec334280cb13c68a4a30be5e13bdb`). It is preserved unedited for history.
+
+It is **superseded for auto-trigger interpretation** by the raw-answer-backed rerun `evals/results-live-2026-12-23-rerun.md` (68/68 cases ≥0.5; 203/204 trials; raw JSONL records preserved) and, for the authoritative real-menu result, by `evals/results-live-2026-12-23-realmodel.md` (8 model-invocable skills; 32 cases × 3 trials; raw JSONL preserved), with second strong-model evidence in `evals/results-live-2026-12-23-realmodel-glm-5.4.md` (**95/96 trials**, one false positive) and provider-limited evidence in `evals/results-live-2026-12-23-realmodel-copilot.md` (69/96, 27 token-cap failures). Limits remain: synthetic 8-skill menu/single prompt; 9 manual-only skills excluded; no general/task-outcome lift claim.

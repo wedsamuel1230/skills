@@ -401,3 +401,22 @@
 - [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push.
 
 **Status:** ✅ R12-02/R12-03 and guard-doc wording fixed; checks green; no cache/commit/push.
+---
+
+## 2026-12-23 — Rater-10 87.5/B at Z, historical aggregate-only note and docs refresh
+
+**Objective:** Record external rater-10 verdict **87.5/100 (B)** at frozen Z `7e3bfa3824eed326d0a90701a65810a46822e161` (raw report 33,258 B sha256 `43875817...`; criteria W13.5/I14.0/V17.5/S13.5/C8.0/Cont9.0/Docs8.0/Eval4.0; confidence 0.82; no P0); keep historical 86.0/B at W and earlier ratings; add prompt/metadata final-verdict-5 from `history://external-rater-10`; annotate historical aggregate-only `evals/results-live-2026-12-23.md` separately without editing it; refresh current docs/checks; kit only; no Ledgerly/commit/push; raw/review/results untouched.
+
+**Actions:**
+- Created `evidence/rater/prompt-2026-12-23-final-verdict-5.md` (verbatim prompt from `history://external-rater-10`) and `metadata-2026-12-23-final-verdict-5.md`; raw report `raw-report-2026-12-23-final-verdict-5.md` preserved unedited (33,258 B sha256 `43875817cccc2665d85c117ea50c9d603a1fbd23b67af62fb5e75f0900da81ba`).
+- Added `evals/results-live-2026-12-23.NOTE.md` stating the original aggregate-only file is historical, superseded for auto-trigger by raw-backed `results-live-2026-12-23-rerun.md` and authoritative real-menu `results-live-2026-12-23-realmodel.md` (+ GLM-5.4/copilot evidence); original `results-live-2026-12-23.md` untouched (8,899 B sha `6db28b4a...`); linked from evals README/README/docs evidence history.
+- Updated current docs from W/86 to Z/87.5 and criteria: README, README.payload, HANDOVER, RATING, RATING-EVIDENCE, docs/rating-history, docs/evidence-history, evals/README, pages/skills-pipeline.html (visible + hidden source), memory-bank activeContext/projectbrief/master-plan, plan/tickets/risks/verification, evidence/zip/docs-trim, SESSION-INDEX/SESSION/log; historical 86.0/B at W and prior ratings retained historical.
+- `scripts/verify.py`: added rater-10 raw/prompt/metadata size/hash checks, current Z/87.5/hash docs check, historical rater-9 retention check, historical aggregate-only file hash check and NOTE content/reference checks; updated stale-current regex/probes to treat W/86 as stale current while allowing Z/87.5; SESSION-INDEX expects 20 current + 11 archived and rater-10 pointer.
+- Raw reports, prompt/metadata-5, historical results-live file, review appends, JSONL/artifacts and Ledgerly were not modified; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **401 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **143/0**; `--check closure` 14/0; `--check context` 14/0; `--check mechanisms` 41/0; `--check installer` 65/0; `verify_feature.py 2026-12-22-mega-improvement` 11/11 PASS; `eval_skills.py --static` 66/66; `--outcome` 7/0/0; `sync-skills.py --check` OK; `validate_memory_bank.py .` 155/0; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating is **87.5/100 (B) at Z `7e3bfa38...`** (rater-10); historical 86.0/B at W (rater-9) and prior ratings remain historical; no A/S claim; next external rating follows final frozen commit.
+- [DEC] Historical aggregate-only `evals/results-live-2026-12-23.md` is not edited; a separate NOTE links raw rerun/real-menu evidence.
+- [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push.

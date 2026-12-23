@@ -3,7 +3,7 @@
 **Feature:** 2026-12-23-real-project-a-grade
 **Date:** 2026-12-23
 **Project:** `D:/Github/skills-e2e-project-2026-12-23` (Ledgerly, baseline `4174309`, 39 tests; final `49c3cc0`, 60 tests)
-**Status:** T01–T08 executed and evidenced through W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4`; current recorded rating **86.0/100 (B)** at W (`evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha `d1f5da11...`, prompt/metadata `prompt-2026-12-23-final-verdict-4.md`/`metadata-2026-12-23-final-verdict-4.md`; W14.0/I13.5/V17.0/S13.5/C8.0/Cont8.5/Docs8.0/Eval3.5). W is rated tree; prior 88.5/B at T, 87.0/B at R, 85.0/B at P, 87.0/B at M, 85.5/B at K, 88.0/B, 86.5/B, 84.0/B, plain-agent 85/B historical (`docs/rating-history.md`); next rating follows final frozen commit; no Grade A claim.
+**Status:** T01–T08 executed and evidenced through Z `7e3bfa3824eed326d0a90701a65810a46822e161`; current recorded rating **87.5/100 (B)** at Z (`evidence/rater/raw-report-2026-12-23-final-verdict-5.md`, 33,258 B sha `43875817...`, prompt/metadata `prompt-2026-12-23-final-verdict-5.md`/`metadata-2026-12-23-final-verdict-5.md`; W13.5/I14.0/V17.5/S13.5/C8.0/Cont9.0/Docs8.0/Eval4.0). Z is rated tree; historical 86.0/B at W `8b0644e`, prior 88.5/B at T, 87.0/B at R, 85.0/B at P, 87.0/B at M, 85.5/B at K, 88.0/B, 86.5/B, 84.0/B, plain-agent 85/B (`docs/rating-history.md`); next rating follows final frozen commit; no Grade A claim.
 
 ## T01–T08 records
 
@@ -14,7 +14,7 @@
 - [x] **T05 Runtime/platform proofs:** real GNU Bash 3.2.57 Linux and Docker Linux (Debian 13, bash 5.2.37, Python 3.11.14) recorded; `bash -n` 5/5; macOS/remote CI parked.
 - [x] **T06 Live/eval evidence:** synthetic rerun 68/68 cases/203/204 trials (204 JSONL); real-menu DeepSeek 32/32 cases/96/96 trials, 36 manual-only skipped, 0 errors; GLM-5.4 32/32 cases, **95/96 trials**, 0 errors, one false-positive negative `memory-bank-management-neg-en-train` trial 3 (case 2/3; skill 0.92, other 7 skills 1.00); copilot provider-limited 27/32 cases/69/96 trials (27 token-limit failures, completed correct); harness `skill://grilling`, counts 286/294 parsed `<skills>` and 362/370 total rendered `- ` bullets in full render minus 3 preamble (total 365/373); task A/B 12 runs 0.0 pp lift/0 skill reads, 194 artifacts; still synthetic 8-skill menu/single prompt.
 - [x] **T07 Documentation honesty/checks:** stale-doc/link/outcome-ID/command-render/closure/provenance/archive/round-7/skill-following checks + probes in `scripts/verify.py`; rater-7/8/9 findings fixed; rater-9 F4-01..F4-08 tracked/handled; docs/context re-trim in `evidence/docs-trim-2026-12-23.md`; raw reports/review appends untouched.
-- [x] **T08 External ratings/review loop:** ratings 84.0/B → 86.5/B → 88.0/B → 85.5/B (K) → 87.0/B (M) → 85.0/B (P) → 87.0/B (R) → 88.5/B (T) → **86.0/B (W `8b0644e`)**; review chain/appends in `evidence/kit-review-fresh.md`; install/plan fixes documented; next rating after final frozen commit; no Grade A claim.
+- [x] **T08 External ratings/review loop:** ratings 84.0/B → 86.5/B → 88.0/B → 85.5/B (K) → 87.0/B (M) → 85.0/B (P) → 87.0/B (R) → 88.5/B (T) → 86.0/B (W `8b0644e`, historical) → **87.5/B (Z `7e3bfa3`)**; review chain/appends in `evidence/kit-review-fresh.md`; install/plan fixes documented; next rating after final frozen commit; no Grade A claim.
 
 ## Post-rating evidence records
 
@@ -22,8 +22,8 @@
 - **Skill-following A/B #1:** `evidence/live/skill-following-ab-2026-12-23.md` (sha `962bc29c...`; 89 files/1,449,381 B): overall null **0/3 vs 0/3 (0.0 lift)**; pre-registered rubric not changed; single model/n=3/structural regex; kit `skill://grilling` 3/3 vs bundled control `skill://grill-me` 3/3; subchecks kit ≥4 numbered questions 3/3 vs control 0/3; no capability claim.
 - **Skill-following A/B #2:** `evidence/live/skill-following-ab-2-2026-12-23.md` (sha `91bc0fc0...`; 89 files/1,122,448 B): primary **0/3 vs 3/3 (+100 pp)**, full **0/3 vs 2/3 (+66.7 pp)**; **caveat** bold-numbered control questions not matched by pre-registered regex give sensitivity ~2/3 control (~+33 pp), not primary; no general/task-outcome lift claim.
 - **implement-spec:** temp Ledgerly clone PASS, **not production Ledgerly**: T1→T2 fresh `omp` sessions, 44 tests, 46-46 contract, `check.py` OK; tracker/PR/code-review skipped; report `evidence/implement-spec-2026-12-23.md`; 37 artifacts + MANIFEST = 38 files/678,598 B under `evidence/implement-spec/`.
-- **Rater-9 W verdict:** raw report `raw-report-2026-12-23-final-verdict-4.md` (25,711 B sha d1f5da11...); rater observed verify 378/0, docs 131/0, bank 149/0 (post-W guard fix is 380/0 before docs-trim check changes); F4-02/F4-03 stale current-state docs fixed; F4-01 installer guard fixed/docs updated; F4-04/F4-05/F4-06 residual gaps tracked.
-- **Archive:** exact W archive metadata only in external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; current docs generic.
+- **Rater-10 Z verdict:** raw report `raw-report-2026-12-23-final-verdict-5.md` (33,258 B sha `43875817...`); rater observed verify 396/0, docs 138/0, bank 152/0; findings I-01..I-09 tracked (monolith, density, eval ceiling, provenance local fork, snapshot history, archive weight, historical aggregate note, sidecar, parked); I-07 historical aggregate-only file annotated separately by `evals/results-live-2026-12-23.NOTE.md` (file untouched). Historical rater-9 W verdict: `raw-report-2026-12-23-final-verdict-4.md` (25,711 B sha `d1f5da11...`).
+- **Archive:** exact archive metadata lives only in external sidecar `D:/Github/skills-2026-12-23.zip.sha256`; current docs generic; W/Z older metadata historical.
 
 ## Parked / open
 
