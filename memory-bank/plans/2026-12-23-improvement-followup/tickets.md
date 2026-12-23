@@ -21,9 +21,9 @@
 **Files:** `docs/context-budget.md` (or existing docs location), `overrides/descriptions.json` only if trimming is safe, context/verify checks, `README.md` link.
 
 **Acceptance criteria**
-- [ ] A measurement table reports each bundled skill's L1 description size/tokens, body bytes/lines, auto/manual status, and total listing vs 1% budget.
-- [ ] 9 manual-only skills are confirmed (`disable-model-invocation: true`); auto descriptions are bounded to target budget without losing trigger words (static/outcome evals still pass).
-- [ ] Check/script keeps table and metadata consistent; no root skill folder edits.
+- [x] A measurement table reports each bundled skill's L1 description size/tokens, body bytes/lines, auto/manual status, and total listing vs 1% budget.
+- [ ] 9 manual-only skills are confirmed (`disable-model-invocation: true`); auto descriptions are bounded to target budget without losing trigger words (static/outcome evals still pass). **Measured:** 8 auto / 9 manual; auto L1 ~552/2,000 heuristic tokens; per-skill 55–74 tokens. Description rewrite is parked because root `SKILL.md` parity is enforced and upstream snapshots are copy-only; no root edits made.
+- [x] Check/script keeps table and metadata consistent; no root skill folder edits.
 
 ## T03 — Evidence layering, export-ignore, README entry
 

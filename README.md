@@ -55,7 +55,7 @@ Commands in `.opencode/commands/` (copied to `.claude/commands/`, `~/.omp/agent/
 | `scripts/` | `verify.py` (single stdlib sensor; categories `installer`, `verification`, `ci`, `supply-chain`, `bundle`, `context`, `mechanisms`, `docs`, `closure`, `real-project`), `verify_feature.py`, `validate_memory_bank.py`, `eval_skills.py`, `new_verification_skill.py`, `render-command-skill.py`, `sync-skills.py` |
 | `templates/` | Blank discovery/spec/tickets/plan/principles/risks/verification/convergence/features/TDD/AGENTS/`verify-app.md` |
 | `evals/` | Trigger/outcome cases and recorded results |
-| `docs/` | ADRs 0001–0008; [rating history](docs/rating-history.md), [evidence history](docs/evidence-history.md) |
+| `docs/` | ADRs 0001–0008; [context budget](docs/context-budget.md), [rating history](docs/rating-history.md), [evidence history](docs/evidence-history.md) |
 | `memory-bank/` | Live bank: state, index, plans, logs, archive |
 | `pages/skills-pipeline.html` | Rendered explainer |
 | 17 skill folders | Upstream snapshots ([MANIFEST.md](MANIFEST.md)) |

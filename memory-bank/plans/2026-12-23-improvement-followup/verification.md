@@ -7,7 +7,7 @@
 | Req | Requirement | Ticket | Check / evidence | Status |
 |---|---|---|---|---|
 | R1 | Post-AD archive/evidence/risk/doc-trim/live-summary claims are current or historical | T01 | `check_docs_claims.py` red pre-fix 1/3 → green 4/0; verify 443/0; docs 157/0; T01 commit `pending` | verified |
-| R2 | Context budget is measured; manual-only confirmed; descriptions bounded without eval regression | T02 | `docs/context-budget.md` + static 66/66 + outcome 7/0/0 | pending |
+| R2 | Context budget is measured; manual-only confirmed; descriptions bounded without eval regression | T02 | `docs/context-budget.md` (17 rows; 8 auto 552/2,000 tokens, 9 manual); `context_budget.py --check` PASS; docs-claims 5/0; verify 444/0; static 66/66; outcome 7/0/0; per-skill description rewrite parked (root parity/upstream snapshot rule) | verified (measurement/manual; trim parked) |
 | R3 | Evidence is layered out of release archive; README one-page entry | T03 | `.gitattributes` export-ignore test, archive parity, link checks | pending |
 | R4 | Verifier split is behavior-preserving and file-length gated | T04 | full verify + `verify_feature.py` + file-length probe | pending |
 | R5 | 20-task paired A/B harness works; free-model run recorded or parked honestly | T05 | task verifiers, paired runner tests, raw output/evidence or parked reason | pending |

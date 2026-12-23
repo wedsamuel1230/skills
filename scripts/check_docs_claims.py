@@ -17,6 +17,11 @@ import sys
 from pathlib import Path
 from typing import List, Tuple
 
+try:
+    from .context_budget import problems as context_budget_problems
+except ImportError:
+    from context_budget import problems as context_budget_problems
+
 ROOT = Path(__file__).resolve().parent.parent
 PLAN = ROOT / "memory-bank" / "plans" / "2026-12-23-real-project-a-grade"
 DOCS_TRIM = PLAN / "evidence" / "docs-trim-2026-12-23.md"
@@ -153,6 +158,7 @@ def evaluate() -> List[Tuple[str, str]]:
         ("archive evidence source matches external sidecar", "; ".join(_archive_source_problems())),
         ("risks R19 reports actual verify.py size/line count", "; ".join(_risk_problems())),
         ("historical live summary/harness wording is clean", "; ".join(_historical_live_problems())),
+        ("context-budget table matches measured skill metadata", "; ".join(context_budget_problems())),
     ]
 
 

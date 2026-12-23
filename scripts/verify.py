@@ -129,6 +129,7 @@ PY_FILES = (
     "scripts/verify_docs.py",
     "scripts/verify_real_project.py",
     "scripts/check_docs_claims.py",
+    "scripts/context_budget.py",
     "scripts/verify_feature.py",
     "scripts/validate_memory_bank.py",
 )
@@ -208,7 +209,7 @@ NETWORK_MODULES = {
     "aiohttp",
 }
 
-INTERNAL_MODULES = {"verify_core", "verify_docs", "verify_real_project", "check_docs_claims"}
+INTERNAL_MODULES = {"verify_core", "verify_docs", "verify_real_project", "check_docs_claims", "context_budget"}
 
 
 PLACEHOLDER_TOKEN_RE = re.compile(r"[<>*{}]|YYYY|X{2,}")
