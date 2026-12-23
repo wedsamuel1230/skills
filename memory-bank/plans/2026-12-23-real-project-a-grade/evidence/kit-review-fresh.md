@@ -652,3 +652,52 @@ All previously parked items (remote CI/push, macOS/Docker runtime, live Codex/An
 ### Round-8 verdict
 
 **ready for commit R + final archive + new external rating** — no blockers remain at exact HEAD `4c2653425c11e014614894f567cda9e38860e4c2`. All substantive round-7/rater-6 fixes are independently verified: **342/0** verify, docs **96/0**, closure **14/0**, context **14/0**, feature **11/11**, static **66/66**, outcome **7/0/0**, sync OK, bank **118/0**; 85.0/B at P is consistently recorded with matching verdict-final sha and prior historical ratings; page/labels/history/docs are current; manifest actual/citations are `bdb2714f...` with 193/193 rows and 194 files; GLM-5.4 raw/result hashes and **95/96 + one false-positive** table parity are exact; implement-spec temp evidence hashes/results match with production limits stated; F-01/F-02 fixes pass; manifest/context/stale probes pass; Ledgerly `49c3cc0` is clean with byte-identical pack. Only Low R8-01 (docs-trim metric table) remains as an optional accuracy cleanup. Before publishing the new external rating, commit R, rebuild the final archive/sidecar from R (R8-02; P archive remains the rater-6 inspected historical/rated artifact), and optionally correct the docs-trim metrics. No paid/live calls, no push, and only this review append changed.
+
+## Final re-review after round-8 archive/README/skill-following fixes
+
+- **Exact HEAD:** `fd69f3e28a57ed8936d563f09459c722ea4d1ab6` (commit S; `feat: finalize skill-following and rater-7 evidence`); clean tree; no caches/strays in kit or Ledgerly.
+- **Scope:** read-only verification plus this append. No paid/live calls, no push, no repo/skill/Ledgerly edits, no archive rebuild.
+- **Round-9 target:** rater-7 F-01 archive-doc drift, F-02 README target table, current 87.0/B at R verdict, stale-current rating detection, skill-following A/B artifacts, and final archive state.
+
+### Commands and observed results
+
+| Command / check | Observed result | Exit |
+|---|---|---:|
+| `git rev-parse HEAD`; `git status --porcelain --ignored` | `fd69f3e28a57ed8936d563f09459c722ea4d1ab6`; clean; no caches | 0 |
+| `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` | **356 passed, 0 failed** (includes F1-F11) | 0 |
+| `verify.py --check docs` / `--check closure` / `--check context` / `--check mechanisms` | **109/0** / **14/0** / **14/0** / **41/0** | 0 |
+| `verify_feature.py 2026-12-22-mega-improvement` | **11/11 PASS** | 0 |
+| `eval_skills.py --static` / `--outcome` | **66/66** / **7 passed, 0 failed, 0 pending** | 0 |
+| `sync-skills.py --check` / `validate_memory_bank.py .` | OK (17 skills, 2 sources, 17 overrides, 0 pending pins); **130 passed, 0 failed** | 0 |
+| Current verdict record | `raw-report-2026-12-23-final-verdict-2.md` sha256 **`38046bd8e51cf4da28d458165b109503505220a03e34765854bd0a8a8b95d59f`** matches metadata; session `external-rater-7`, R `cd6f05b`, 87.0/100 B, criteria arithmetic correct; prior 85.0/P, 87.0/M, 85.5/K, 88.0/86.5/84.0/85 historical | 0 |
+| Manifest actual/rows | actual `MANIFEST.md` sha256 **`bdb2714ff05217f6b7c085598d661bbe91acec910b9d4850e0d7d225f3da35a9`**; **193/193** rows match size+SHA; **194** files incl manifest; no missing/bad rows; current docs cite `bdb2714f...` | 0 |
+| Stale/current probes | current 87.0/B at R passes; old current 85.0/P, 87.0/M, 85.5/K and 88 sibling headline probes flag True; `Historical record: 87.0/B at M` passes; no stale-current hits in RATING/RATING-EVIDENCE/README/HANDOVER/page/activeContext/plan/verification/risks/history docs | 0 |
+| README target fix | README row now separates standalone `--target project` (`.agents/commands/` only) from `--payload` (`.opencode/commands/` + `.agents/commands/`); independent temp smoke: standalone `.agents/commands` **10**, `.opencode/commands` **0**, 27 skill dirs; matches docs and verifier probe | 0 |
+| Skill-following artifacts | 89 files / **1,449,941 B** under `evidence/live/skill-following/`; report sha **`6c53253c...`**, prereg `6f228664...`, prompt `11871df7...`, grader `c5090f38...`, runner `39d7b044...`, results `4222189e...`; six session gzip hashes match reported prefixes; all 6 exit 0 and before/after manifests unchanged; results.json overall **0/3 vs 0/3** (null, 0 lift), subchecks kit 3/3 vs control 0/3 on ≥4 questions and recommendation blocks, skill reads kit `grilling` 3/3 vs control `grill-me` 3/3; no secret hits | 0 |
+| Docs-trim metrics | Current table sizes match actual committed bytes/lines: activeContext **3,832/27**, SESSION **51,450/312**, SESSION-INDEX **7,465/46**, README **12,399/115**, README.payload 9,113/63, RATING 8,522/60, RATING-EVIDENCE 8,527/42, HANDOVER 11,430/123, projectbrief 7,251/51, master-plan 5,815/41, plan 7,537/34, tickets 8,268/34, risks 7,208/34, verification 14,620/56, zip 1,490/7, verify.py 180,302/4,564, page 205,083/3,624, log 48,873/419, evidence-history 12,550/67, rating-history 5,317/46 | 0 |
+| Ledgerly `49c3cc0...` | clean, no caches; pack 24/24 plan files + 3/3 docs subset + generated `verify-ledgerly/SKILL.md` byte-identical (only target has extra docs not in pack) | 0 |
+| Archive/sidecar | on-disk zip/sidecar are R source `cd6f05b`, sha **`222a1404ba8dba388ad667b78bcc77b65f3b86160b04c42ab1df84c4a1ddc8ac`**, 3,391,917 B, 495 files, 19 `SKILL.md`, inspected by rater-7; current docs use generic final-frozen-tree + external-sidecar wording and contain no concrete current-archive numbers (only P historical in `docs/rating-history.md`); final archive from commit T is not built yet (R9-02) | 0 |
+
+### Rater-7 / round-8 finding status
+
+| Finding | Status at HEAD S | Evidence |
+|---|---|---|
+| Current 87.0/B at R recorded with prompt/metadata/raw sha and prior historical | **Resolved** | Verdict-final-2 raw sha `38046bd8...` matches metadata; RATING/RATING-EVIDENCE/activeContext/page/README/HANDOVER/history agree 87.0/B at R `cd6f05b`; prior 85/P, 87/M, 85.5/K etc historical; no Grade A claim |
+| F-01 stale internal archive docs vs rebuilt R archive | **Resolved** | Current docs/zip evidence use generic final-tree + external sidecar wording; concrete P archive only historical in `docs/rating-history.md`; verifier stale-archive probes reject P/R current numbers and allow generic wording; R archive matches sidecar |
+| F-02 README project-target command table conflation | **Resolved** | README row now distinguishes standalone `.agents/commands/` vs `--payload` `.opencode/commands/`; temp smoke confirms; verifier project-row probe passes |
+| F-03 verify.py lexical/regex monolith | **Acknowledged residual** | Remains ~4.3k lines/180 KB; no false claim; verifier itself passes 356/0 |
+| F-04 partial provenance (16/17 online, hook blocked) | **Acknowledged honest limit** | Provenance docs/README/NOTICE state 16/17 online, 1/17 blocked; local 17/17 lock body match; no full claim |
+| F-05 implement-spec temp-only evidence | **Acknowledged honest limit** | Temp evidence exists and hashes match; repo note states temp-only/not production/skipped steps; no overclaim |
+| F-06 eval realism ceiling | **Improved + honestly bounded** | GLM/DeepSeek real-menu 32/32 cases; skill-following A/B 0/3 vs 0/3 overall null with kit subcheck 3/3 vs control 0/3 and kit grilling reads 3/3 vs control bundled grill-me 3/3; single model/task/n=3 limits documented; no positive outcome-lift claim |
+| F-07 parked surfaces | **Resolved as honest parked** | macOS, remote CI/push, live Codex/AntiGravity, manual UI, further paid/new rating explicitly parked; no false claim |
+
+### New findings
+
+| ID | Severity | File:line | Issue | Fix |
+|---|---|---|---|---|
+| R9-01 | **Low (count wording stale; non-blocking)** | `memory-bank/activeContext.md:13`; `memory-bank/plans/2026-12-23-real-project-a-grade/risks.md:19`; `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/docs-trim-2026-12-23.md:43` | Current prose still says **14 current** SESSION entries + 11 archived, while actual `SESSION.md` has **15** headings, `SESSION-INDEX.md` has **15** current rows, docs-trim metrics table says 15, and validator passes 130/0. The verifier's SESSION-INDEX check also asserts `15 current`, so the prose is stale. | Change the three stale `14 current` references to `15 current` (+11 archived); no code/test change needed. |
+| R9-02 | **Low (finalization condition)** | `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/zip-2026-12-23.md`; `D:/Github/skills-2026-12-23.zip.sha256` | Disk archive/sidecar remain R `cd6f05b` / sha `222a1404...` (inspected by rater-7); current docs deliberately avoid concrete current-archive numbers and mention final frozen tree, while the post-round-8 archive from commit T does not exist yet. | After committing T (this review append), rebuild archive from T, update external sidecar source T/hash/size/entries/parity, verify 0 diffs vs T export and 19 `SKILL.md`; keep R/P/M/K historical. |
+
+### Round-9 verdict
+
+**ready for commit T + final archive + new external rating** — no blockers remain at exact HEAD `fd69f3e28a57ed8936d563f09459c722ea4d1ab6`. All substantive rater-7/round-8 fixes are independently verified: **356/0** verify, docs **109/0**, closure **14/0**, context **14/0**, mechanisms **41/0**, feature **11/11**, static **66/66**, outcome **7 passed, 0 failed, 0 pending**, sync OK, bank **130/0**; 87.0/B at R is consistently recorded with matching verdict-final-2 sha and prior historical ratings; archive docs are generic with external sidecar authoritative and no concrete current-archive claims; README standalone vs payload command row matches temp smoke; manifest actual/citations are `bdb2714f...` with 193/193 rows and 194 files; skill-following A/B inventory (89 files / 1,449,941 B), hashes, 6 runs, 0/3 vs 0/3 null result, subcheck differences and limits are exact with no secrets; docs-trim table sizes match actual files; stale/current rating probes pass; Ledgerly `49c3cc0` is clean with byte-identical pack. Only Low R9-01 (three `14 current` SESSION references vs actual 15) remains as an optional wording cleanup. Before publishing the new external rating, commit T and rebuild the archive/sidecar from T (R9-02; R archive remains the rater-7 inspected historical/rated artifact), and optionally update the SESSION count wording. No paid/live calls, no push, and only this review append changed.
