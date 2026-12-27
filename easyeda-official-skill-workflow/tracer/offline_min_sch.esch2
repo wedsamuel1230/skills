@@ -1,0 +1,3 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"SCH_PAGE","client":"skill-offline#writer","uuid":"0123456789abcdef","updateTime":1798298500000,"version":"1798298500000","editVersion":"4.1.128","user":{"uuid":"0000000000000000","nickname":"LCSC","username":"LCSC","avatar":""}}|
+{"type":"META","ticket":2,"id":"META"}||{"title":"P1","schematic":"0000000000000000","source":"","zIndex":1}|
+{"type":"CANVAS","ticket":3,"id":"CANVAS"}||{"originX":0,"originY":0}|

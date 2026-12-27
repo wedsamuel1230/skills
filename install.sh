@@ -28,6 +28,10 @@ SKILLS=(
   triage
   codebase-design
   writing-for-agents
+  easyeda-api
+  easyeda-format
+  easyeda-agent
+  pcb-layout-design
 )
 
 usage() {
@@ -103,6 +107,8 @@ copy_payload() {
   dst="$2"
   if [ -e "$dst" ] && [ "$FORCE" -ne 1 ]; then
     echo "  skip existing $dst"
+  elif [ -d "$src" ]; then
+    cp -R "$src" "$dst"
   else
     cp "$src" "$dst"
   fi
@@ -217,7 +223,7 @@ if [ -n "$PAYLOAD_DIR" ]; then
   if [ "$DRY_RUN" -eq 1 ]; then
     echo "payload -> $PAYLOAD_DIR"
   else
-    mkdir -p "$PAYLOAD_DIR/templates" "$PAYLOAD_DIR/.opencode/commands" "$PAYLOAD_DIR/scripts" "$PAYLOAD_DIR/evals"
+    mkdir -p "$PAYLOAD_DIR/templates" "$PAYLOAD_DIR/.opencode/commands" "$PAYLOAD_DIR/scripts" "$PAYLOAD_DIR/evals" "$PAYLOAD_DIR/docs"
     for tpl in "$ROOT"/templates/*; do
       copy_payload "$tpl" "$PAYLOAD_DIR/templates/$(basename "$tpl")"
     done
@@ -227,7 +233,12 @@ if [ -n "$PAYLOAD_DIR" ]; then
     done
     copy_payload "$ROOT/scripts/verify-feature.sh" "$PAYLOAD_DIR/scripts/verify-feature.sh"
     copy_payload "$ROOT/scripts/eval-skills.sh" "$PAYLOAD_DIR/scripts/eval-skills.sh"
+    copy_payload "$ROOT/scripts/pcb_v5" "$PAYLOAD_DIR/scripts/pcb_v5"
     copy_payload "$ROOT/evals/eval-behaviour.sh" "$PAYLOAD_DIR/scripts/eval-behaviour.sh"
+    copy_payload "$ROOT/docs/pcb-numbers.json" "$PAYLOAD_DIR/docs/pcb-numbers.json"
+    copy_payload "$ROOT/docs/pcb-design-guardrails.md" "$PAYLOAD_DIR/docs/pcb-design-guardrails.md"
+    copy_payload "$ROOT/docs/easyeda-workflow.md" "$PAYLOAD_DIR/docs/easyeda-workflow.md"
+    copy_payload "$ROOT/docs/pcb-dfm-jlcpcb.md" "$PAYLOAD_DIR/docs/pcb-dfm-jlcpcb.md"
     for ev in "$ROOT"/evals/*; do
       copy_payload "$ev" "$PAYLOAD_DIR/evals/$(basename "$ev")"
     done

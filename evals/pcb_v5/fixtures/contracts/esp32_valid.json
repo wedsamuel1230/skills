@@ -1,0 +1,18 @@
+{
+  "board": "esp32_s31_carrier_reference",
+  "revision": "A",
+  "profiles": ["esp32_carrier", "digital_module"],
+  "sources": ["ESP32-S31-WROOM-3 datasheet; user carrier interface requirements"],
+  "rails": [
+    {"name": "3V3", "voltage_min": 3.135, "voltage_max": 3.465, "continuous_current_a": 0.6, "peak_current_a": 1.2},
+    {"name": "5V", "voltage_min": 4.75, "voltage_max": 5.25, "continuous_current_a": 2.0, "peak_current_a": 2.0}
+  ],
+  "assertions": [
+    {"id": "GPIO36.strap", "type": "strap", "net": "GPIO36", "expected": "high", "min_v": 2.0, "max_v": 3.3, "mechanism": "boot_strapping"},
+    {"id": "USB1.endpoint", "type": "usb_endpoint", "connector": "J1", "expected": {"peripheral": "USB_SERIAL_JTAG", "dp_net": "USB_DP_SERIAL", "dm_net": "USB_DM_SERIAL", "dp_pin": "GPIO34", "dm_pin": "GPIO33"}, "mechanism": "usb_peripheral_endpoint"},
+    {"id": "SDA.domain", "type": "voltage_domain", "net": "SDA", "max_v": 3.3, "mechanism": "voltage_domains"},
+    {"id": "U1.1.net", "type": "pin_net", "ref": "U1", "pin": "1", "net": "3V3", "mechanism": "pin_mapping"},
+    {"id": "U1.mpn", "type": "exact_mpn", "ref": "U1", "mpn": "ESP32-S31-WROOM-3", "package": "LGA-99", "mechanism": "component_identity"},
+    {"id": "5V.forbidden.3V3", "type": "forbidden_connection", "from": "5V", "to": "3V3", "mechanism": "erc"}
+  ]
+}

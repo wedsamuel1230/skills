@@ -29,3 +29,15 @@ Record the chosen skill, the expected skill and the result. Treat a mismatch as 
 ## Why a static matrix still helps
 
 It catches the cheap failures: a renamed command, a deleted skill, a prompt that no longer contains the trigger, or a case added without a matching artifact. It is a contract, not a quality score.
+
+## PCB pipeline evals (2026-12-27)
+
+5 extra trigger cases cover the EasyEDA command and PCB guardrail prompts (placement rules, vision check, JLCPCB capabilities / mandatory numbers); total 15 cases.
+
+`evals/eval-pcb-numbers.sh` is a deterministic eval of the PCB knowledge assets:
+
+- checks the numeric values in `docs/pcb-numbers.json` (JLCPCB fab, IPC-2221, decoupling, MLCC DC bias, BOM/CPL, differential pair, SPI, buck inductor, crystal);
+- checks that `docs/pcb-design-guardrails.md`, `docs/pcb-dfm-jlcpcb.md`, `easyeda-official-skill-workflow/RUNBOOK.md` cover the rules and vision check;
+- checks the auto-placement screenshot and vision report exist.
+
+Run with `make eval` (or `make eval-pcb`); `scripts/verify.sh` also runs it.

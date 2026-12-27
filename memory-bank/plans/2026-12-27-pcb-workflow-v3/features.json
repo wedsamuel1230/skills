@@ -1,0 +1,61 @@
+{
+  "feature": "pcb-workflow-v3",
+  "updated": "2026-12-27",
+  "rule": "Flip passes to true only with recorded evidence. Never delete or edit a check to make it pass.",
+  "items": [
+    {
+      "id": "F1",
+      "description": "PCB numbers eval passes with v3 schema and fixed stale 15 mm check",
+      "check": "./evals/eval-pcb-numbers.sh >/dev/null",
+      "passes": true
+    },
+    {
+      "id": "F2",
+      "description": "pcb-numbers.json parses and new v3 sections + templates exist",
+      "check": "jq empty docs/pcb-numbers.json && test -s easyeda-official-skill-workflow/templates/RULES.md && test -s easyeda-official-skill-workflow/templates/tickets.md",
+      "passes": true
+    },
+    {
+      "id": "F3",
+      "description": "Workflow and guardrails contain v3 gates, S1-S6/T1-T8, schematic zone/title-block rules",
+      "check": "grep -q 'v3 hard gates' docs/easyeda-workflow.md && grep -q 'S1–S6' docs/easyeda-workflow.md && grep -q 'T1–T8' docs/easyeda-workflow.md && grep -q '## 0.2 v3 Schematic gates S1–S6' docs/pcb-design-guardrails.md && grep -q 'nearest-neighbor' docs/pcb-design-guardrails.md",
+      "passes": true
+    },
+    {
+      "id": "F4",
+      "description": "Runbook and /easyeda command contain ticket fail-stop, templates, starting-value and unverified conventions",
+      "check": "grep -q '7.2 v3 ticket' easyeda-official-skill-workflow/RUNBOOK.md && grep -q 'templates/RULES.md' easyeda-official-skill-workflow/RUNBOOK.md && grep -q 'Fail-stop' easyeda-official-skill-workflow/RUNBOOK.md && grep -q 'mandatory-adaptive' .opencode/commands/easyeda.md && grep -q 'UNVERIFIED' .opencode/commands/easyeda.md",
+      "passes": true
+    },
+    {
+      "id": "F5",
+      "description": "W1-W4 and GLM recheck evidence files exist and are non-empty",
+      "check": "test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/evidence/w1-json-templates.txt && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/evidence/w2-docs.txt && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/evidence/w3-runbook-command.txt && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/evidence/w4-eval.txt && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/evidence/w5-glm-recheck.md",
+      "passes": true
+    },
+    {
+      "id": "F6",
+      "description": "Seven research notes and discovery/spec/tickets/plan/verification exist",
+      "check": "test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/discovery.md && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/spec.md && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/tickets.md && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/plan.md && test -s memory-bank/plans/2026-12-27-pcb-workflow-v3/verification.md && test \"$(find memory-bank/plans/2026-12-27-pcb-workflow-v3/research -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')\" -ge 7",
+      "passes": true
+    },
+    {
+      "id": "F7",
+      "description": "Convergence says converged and verification checklist has no unchecked item",
+      "check": "grep -q '^\\*\\*Status:\\*\\* converged' memory-bank/plans/2026-12-27-pcb-workflow-v3/convergence.md && ! grep -q '^- \\[ \\]' memory-bank/plans/2026-12-27-pcb-workflow-v3/verification.md",
+      "passes": true
+    },
+    {
+      "id": "F8",
+      "description": "Memory bank validates after Learn records",
+      "check": "uv run memory-bank-management/scripts/validate_memory_bank.py . >/dev/null",
+      "passes": true
+    },
+    {
+      "id": "F9",
+      "description": "Full repository verification suite passes",
+      "check": "./scripts/verify.sh >/dev/null",
+      "passes": true
+    }
+  ]
+}

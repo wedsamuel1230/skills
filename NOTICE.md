@@ -10,6 +10,10 @@ This repo bundles unmodified skill snapshots. The root `LICENSE` covers the orig
 | research, triage, codebase-design, writing-for-agents | https://github.com/mattpocock/skills | MIT |
 | writing-plans | https://github.com/obra/superpowers | MIT |
 | memory-bank-management | https://github.com/wedsamuel1230/hook (`.agents/skills/memory-bank-management`) | MIT; see `memory-bank-management/LICENSE` |
+| easyeda-api | https://github.com/easyeda/easyeda-api-skill (`v2.0.1` release zip) | MIT |
+| easyeda-format | https://github.com/easyeda/easyeda-format-skill (`v2026-12-24` release zip, `skill_en`) | Apache-2.0; see `easyeda-format/LICENSE` |
+| easyeda-agent | https://github.com/zhoushoujianwork/easyeda-agent (`.agents/skills/easyeda-agent`, `v1.27.0`) | MIT; see `easyeda-agent/LICENSE` |
+| pcb-layout-design | https://github.com/zhbi98/pcb-layout-design (repo root) | per upstream repo |
 
 ## Upstream licences
 

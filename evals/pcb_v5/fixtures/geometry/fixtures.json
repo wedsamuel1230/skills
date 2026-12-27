@@ -1,0 +1,17 @@
+{
+  "geometry": {
+    "segments": [
+      [[0, 0], [100, 0]],
+      [[0, 0], [10, 0]]
+    ],
+    "board_mil": [1000, 500],
+    "pads": [{"x": 0, "y": 0}, {"x": 5.0, "y": 0}],
+    "vias": [[0, 0], [1, 1], [2, 2]],
+    "turn_polyline": [[0, 0], [10, 0], [10, 10]],
+    "antenna": {
+      "keepout": {"x0": 0, "y0": 0, "x1": 10, "y1": 10},
+      "copper": [{"id": "intruder", "x0": 9, "y0": 9, "x1": 11, "y1": 11}]
+    },
+    "coverage": ["rotated_component", "bottom_component", "mirrored_footprint", "non_circular_pad", "arc", "polygon", "locked_primitive", "filled_pour"]
+  }
+}

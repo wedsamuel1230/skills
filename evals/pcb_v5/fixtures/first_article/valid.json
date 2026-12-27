@@ -1,0 +1,18 @@
+{
+  "board": "xl1509_buck_reference",
+  "revision": "B",
+  "claims_working": true,
+  "unpowered_inspection": {"performed": true, "shorts": 0, "polarity_discrepancies": 0, "raw": "dmm-log-001", "timestamp": "2026-12-28T10:00:00+08:00"},
+  "current_limited_start": {"performed": true, "voltage_v": 8, "current_limit_a": 0.1, "measured_current_a": 0.05, "raw": "psu-log-001", "timestamp": "2026-12-28T10:05:00+08:00"},
+  "rails": [{"name": "VOUT", "measured_v": 5.01, "min_v": 4.8, "max_v": 5.2, "performed": true, "raw": "dmm-log-002", "timestamp": "2026-12-28T10:06:00+08:00"}],
+  "cold_boot": {"performed": true, "attempts": 20, "passed": 20, "raw": "serial-001", "timestamp": "2026-12-28T10:10:00+08:00"},
+  "reset": {"performed": true, "attempts": 20, "passed": 20, "raw": "serial-002", "timestamp": "2026-12-28T10:11:00+08:00"},
+  "firmware_download": {"performed": true, "attempts": 5, "passed": 5, "raw": "flash-001", "timestamp": "2026-12-28T10:12:00+08:00"},
+  "usb_orientation": {"performed": true, "orientation_1": true, "orientation_2": true, "raw": "usb-log-001", "timestamp": "2026-12-28T10:13:00+08:00"},
+  "simultaneous_power": {"performed": true, "backfeed_prohibited": true, "raw": "scope-001", "timestamp": "2026-12-28T10:14:00+08:00"},
+  "max_load_thermal": {"performed": true, "stabilized": true, "max_temp_c": 62.0, "max_temp_limit_c": 85.0, "raw": "thermal-001", "timestamp": "2026-12-28T10:30:00+08:00"},
+  "converter_corners": [{"vin_v": 8, "vout_v": 5, "nominal_vout_v": 5.0, "tolerance_percent": 5.0, "measured_vout": 4.98, "passed": true, "raw": "dmm-log-003", "timestamp": "2026-12-28T10:20:00+08:00"}],
+  "ripple_sw_overshoot": {"performed": true, "probe_method": "spring-tip at C3, short ground", "raw": "scope-002", "timestamp": "2026-12-28T10:25:00+08:00"},
+  "thermal": {"performed": true, "temperatures": {"U1": 62.0, "D1": 48.0, "D2": 50.0, "L1": 44.0}, "raw": "thermal-001", "timestamp": "2026-12-28T10:31:00+08:00"},
+  "polarity_fix_after_test": false
+}

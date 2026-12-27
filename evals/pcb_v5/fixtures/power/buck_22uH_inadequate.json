@@ -1,0 +1,12 @@
+{
+  "kind": "buck",
+  "name": "xl1509_36v_5v_2a_22uH_inadequate",
+  "expect_status": "FAIL",
+  "inputs": {
+    "vin_v": 36, "vout_v": 5, "iout_a": 2, "f_sw_khz": 150, "inductance_uh": 22,
+    "inductor_tolerance": 0.2, "inductor_isat_a": 2.5, "inductor_irms_a": 2.5,
+    "inductor_saturation_margin": 1.2, "ic_current_limit_a": 3.0,
+    "input_cap_voltage_v": 35, "input_cap_voltage_margin": 1.25, "input_cap_ripple_rating_a": 0.31,
+    "output_cap_esr_ohm": 0.05, "output_cap_uf": 470
+  }
+}

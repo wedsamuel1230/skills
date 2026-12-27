@@ -1,0 +1,9 @@
+{
+  "kind": "ldo",
+  "name": "ldo_5v_3v3_600ma_overheat",
+  "expect_status": "FAIL",
+  "inputs": {
+    "vin_v": 5, "vout_v": 3.3, "iout_a": 0.6, "theta_ja_c_per_w": 90,
+    "ambient_c": 40, "max_tj_c": 125, "tj_margin_c": 20, "dropout_v": 0.2
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "ref": "U1",
+  "manufacturer": "XLSEMI",
+  "full_mpn": "XL1509-5.0E1",
+  "package": "SOP-8",
+  "package_drawing": "SOP-8 1.27 mm pitch",
+  "datasheet": {"title": "XL1509 Rev 2.6", "page": 2, "revision": "2.6"},
+  "view": "top",
+  "pins": [
+    {"number": 1, "function": "VIN"}, {"number": 2, "function": "SW"},
+    {"number": 3, "function": "FB"}, {"number": 4, "function": "EN"},
+    {"number": 5, "function": "GND"}, {"number": 6, "function": "GND"},
+    {"number": 7, "function": "GND"}, {"number": 8, "function": "GND"}
+  ],
+  "symbol_pins": [
+    {"number": 1, "function": "VIN"}, {"number": 2, "function": "SW"},
+    {"number": 3, "function": "FB"}, {"number": 4, "function": "EN"},
+    {"number": 5, "function": "GND"}, {"number": 6, "function": "GND"},
+    {"number": 7, "function": "GND"}, {"number": 8, "function": "GND"}
+  ],
+  "footprint_pads": [
+    {"number": 1, "function": "VIN", "x": -75, "y": -106.5}, {"number": 2, "function": "SW", "x": -25, "y": -106.5},
+    {"number": 3, "function": "FB", "x": 25, "y": -106.5}, {"number": 4, "function": "EN", "x": 75, "y": -106.5},
+    {"number": 5, "function": "GND", "x": 75, "y": 106.5}, {"number": 6, "function": "GND", "x": 25, "y": 106.5},
+    {"number": 7, "function": "GND", "x": -25, "y": 106.5}, {"number": 8, "function": "GND", "x": -75, "y": 106.5}
+  ],
+  "exposed_pad": null,
+  "exposed_pad_required": false,
+  "land_pattern": "manufacturer recommended SOP-8",
+  "body_mm": {"length": 4.9, "width": 3.9, "height": 1.5, "tolerance": 0.1}
+}

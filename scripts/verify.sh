@@ -103,11 +103,13 @@ templates=(discovery.md spec.md tickets.md plan.md principles.md risks.md verifi
 for t in "${templates[@]}"; do
   [ -s "templates/$t" ] && ok "template $t" || bad "missing template $t"
 done
-commands=(pipeline setup recover discover define plan build verify converge learn)
+commands=(pipeline setup recover discover define plan build verify converge learn easyeda)
 for c in "${commands[@]}"; do
   [ -s ".opencode/commands/$c.md" ] && ok "/$c command" || bad "missing /$c command"
 done
 if ./scripts/eval-skills.sh >/dev/null 2>&1; then ok "static trigger matrix"; else bad "static trigger matrix"; fi
+if ./evals/eval-pcb-numbers.sh >/dev/null 2>&1; then ok "pcb numbers and placement eval"; else bad "pcb numbers and placement eval"; fi
+if python3 -m unittest discover -s evals/pcb_v5 -p 'test_*.py' >/dev/null 2>&1; then ok "v5 offline verifier/defect suite"; else bad "v5 offline verifier/defect suite"; fi
 
 # Consumer path: payload bank, local skills, eval and a sample feature gate
 payload_dir=$(mktemp -d)

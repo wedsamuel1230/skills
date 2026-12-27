@@ -1,0 +1,13 @@
+{
+  "components": {
+    "C3": {"body": {"x0": 0, "y0": 0, "x1": 5, "y1": 5}, "pads": []},
+    "C4": {"body": {"x0": 8, "y0": 0, "x1": 10, "y1": 3}, "pads": [{"x0": 7, "y0": 1, "x1": 9, "y1": 2}]}
+  },
+  "expected_components": 2,
+  "antenna_keepout": {"x0": 20, "y0": 20, "x1": 30, "y1": 30},
+  "copper": [{"id": "track1", "x0": 0, "y0": 0, "x1": 2, "y1": 2}],
+  "critical_nets": ["USB_DP"],
+  "routes": [{"net": "USB_DP", "points": [[40, 0], [40, 10]]}],
+  "reference_cutouts": [{"x0": 50, "y0": 0, "x1": 60, "y1": 10}],
+  "decoupling": [{"cap": "C4", "pad_distance_mm": 1.0, "copper_path_mm": 3.0, "max_path_mm": 5.0}]
+}

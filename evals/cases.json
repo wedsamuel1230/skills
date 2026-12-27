@@ -61,6 +61,36 @@
       "command": "setup",
       "skill": "setup-matt-pocock-skills",
       "triggers": ["set up", "tracker"]
+    },
+    {
+      "prompt": "design a 3V3 LDO board in EasyEDA Pro with LCSC parts and a JLCPCB DFM check",
+      "command": "easyeda",
+      "skill": "easyeda-agent",
+      "triggers": ["easyeda"]
+    },
+    {
+      "prompt": "fix the EasyEDA project after autoroute and verify the netlist against the PRD",
+      "command": "easyeda",
+      "skill": "easyeda-api",
+      "triggers": ["easyeda"]
+    },
+    {
+      "prompt": "place decoupling caps, differential pairs, inductors and crystals by the mandatory rules",
+      "command": "plan",
+      "skill": "pcb-layout-design",
+      "triggers": ["decoupling", "differential pairs", "inductors"]
+    },
+    {
+      "prompt": "use a vision check on the auto-placed PCB screenshot before routing",
+      "command": "verify",
+      "skill": "pcb-layout-design",
+      "triggers": ["vision check"]
+    },
+    {
+      "prompt": "check the board against JLCPCB capabilities and the mandatory PCB numbers before ordering",
+      "command": "verify",
+      "skill": "easyeda-agent",
+      "triggers": ["jlcpcb", "mandatory"]
     }
   ]
 }

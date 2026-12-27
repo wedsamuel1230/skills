@@ -5,6 +5,10 @@ verify:
 
 eval:
 	./scripts/eval-skills.sh
+	./evals/eval-pcb-numbers.sh
+
+eval-pcb:
+	./evals/eval-pcb-numbers.sh
 
 install:
 	./install.sh --target omp

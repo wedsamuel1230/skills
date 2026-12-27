@@ -1,0 +1,11 @@
+{
+  "feature": "PCB workflow v5 executable verification controls",
+  "updated": "2026-12-27",
+  "rule": "Flip passes to true only with recorded evidence. Never delete or edit a check to make it pass.",
+  "items": [
+    {"id": "V5-F1", "description": "v5 rules, superseded contradictions and ticket plan exist", "check": "python3 -m unittest discover -s evals/pcb_v5 -p 'test_rules.py'", "passes": true},
+    {"id": "V5-F2", "description": "v5 offline verifier/defect suite passes", "check": "python3 -m unittest discover -s evals/pcb_v5 -p 'test_*.py'", "passes": true},
+    {"id": "V5-F3", "description": "repo eval includes v5 controls", "check": "./evals/eval-pcb-numbers.sh", "passes": true},
+    {"id": "V5-F4", "description": "full repo verification passes", "check": "./scripts/verify.sh", "passes": true}
+  ]
+}

@@ -1,0 +1,677 @@
+{
+  "_comment": "Mandatory PCB numbers (必守數字) — machine-readable companion to docs/pcb-design-guardrails.md and docs/pcb-dfm-jlcpcb.md. Verify against live vendor capabilities before ordering. Last reviewed 2026-12-27.",
+  "jlcpcb_fabrication": {
+    "two_layer_1oz": {
+      "min_trace_mm": 0.10, "min_space_mm": 0.10,
+      "via_min_hole_mm": 0.15, "via_min_diameter_mm": 0.25,
+      "recommended_via_hole_mm": 0.2, "recommended_via_diameter_mm": 0.4,
+      "pth_annular_recommended_mm": 0.25, "pth_annular_absolute_min_mm": 0.18,
+      "copper_to_routed_edge_mm": 0.2, "copper_to_vcut_edge_mm": 0.4,
+      "solder_mask_dam_mm": 0.10, "solder_mask_dam_bw_mm": 0.13,
+      "silkscreen_stroke_mm": 0.15, "silkscreen_text_height_mm": 1.0, "silkscreen_to_pad_mm": 0.15,
+      "min_board_mm": [3, 3], "max_board_mm": [670, 600],
+      "thicknesses_mm": [0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0]
+    },
+    "multilayer_1oz": {
+      "min_trace_mm": 0.09, "min_space_mm": 0.09,
+      "pth_annular_recommended_mm": 0.20, "pth_annular_absolute_min_mm": 0.15,
+      "outer_copper_oz": [1, 2], "inner_copper_oz": [0.5, 1, 2]
+    },
+    "two_oz": { "two_layer_min_trace_mm": 0.16, "multilayer_min_trace_mm": 0.15, "mask_dam_mm": 0.20 },
+    "dfm_safety_margins": { "design_trace_mm": 0.15, "design_space_mm": 0.15, "design_via_hole_mm": 0.3, "design_via_diameter_mm": 0.6 }
+  },
+  "jlcpcb_assembly": {
+    "applies_when": "PCBA assembly ordered; hand-solder prototype may waive fiducial/edge-rail/body-edge rules",
+    "bom_cpl": {
+      "refdes_case_sensitive_unique": true,
+      "max_refs_per_bom_line": 200,
+      "one_cpl_both_sides": true,
+      "units": "mm",
+      "min_designator_spacing_mm": 0.2
+    },
+    "economic": { "sides": "single", "layers": [2, 4, 6], "thickness_mm": [0.8, 1.6], "min_package": "0402", "min_pitch_mm": 0.4 },
+    "standard": { "sides": "double", "layers": "1-32", "min_package": "01005", "min_pitch_mm": 0.35 },
+    "component_body_to_edge_min_mm": 2.5,
+    "edge_rail_mm": 5,
+    "fiducial": { "diameter_mm": 1.0, "count": "3-4", "distance_from_edge_min_mm": 3.35 }
+  },
+  "power": {
+    "decoupling_measurement": "pad-center to target-pin pad-center; record metric and both coordinates",
+    "ipc2221_1oz_10C_external_mm": { "1A": 0.30, "2A": 0.78, "3A": 1.37, "5A": 2.77 },
+    "ipc2221_1oz_10C_internal_mm": { "1A": 0.78, "2A": 2.03, "3A": 3.56, "5A": 7.19 },
+    "ti_an1149_min_mm_per_amp": 0.381,
+    "via_current_0p3mm_25um_10C_A": 0.84,
+    "via_count_per_amp_0p3mm": 2,
+    "ipc2221_clearance_0_15V_external_uncoated_mm": 0.1,
+    "decoupling_loop_inductance_max_nH": 1.5,
+    "decoupling_cap_to_pin_max_mm": 5,
+    "decoupling_100nF_max_mm": 3,
+    "decoupling_100nF_target_mm": 2,
+    "decoupling_10uF_plus_max_mm": 5,
+    "ldo_io_cap_max_mm": 3,
+    "shared_decoupling_via_allowed": false,
+    "signal_vias_per_net_max": 2,
+    "via_count_increase_explain_over_pct": 20,
+    "power_5v_3v3_trunk_min_mm": 0.5,
+    "power_branch_min_mm": 0.3,
+    "forbidden_full_board_3v3_pour_2layer": true,
+    "default_routing_angle_deg": 45,
+    "strapping_pull_resistor_max_mm": 5,
+    "ldo_stability_rule": "Follow the fitted LDO datasheet ESR/capacitance limits; AMS1117 rules apply only to AMS1117",
+    "ams1117_output_capacitor": "22uF tantalum (all cases); pure MLCC may oscillate",
+    "ams1117_input_capacitor": "10uF typical",
+    "me6118a33b3g_output_capacitor": "22uF 25V 1206 ceramic + 100nF 50V (ESR < 0.5 ohm), verify against datasheet",
+    "me6118a33b3g_input_capacitor": "10uF 25V 0805 ceramic",
+    "fuse_5v_entry": "Provide 5V input fuse or record explicit written absence",
+    "two_layer_usb_waiver": "Impedance not controlled; acceptable for <=12 Mbps full-speed if short (<25 mm), parallel, continuous ground reference, skew <=1.27 mm (default waiver for 2-layer minimal board)"
+  },
+  "mlcc_dc_bias": {
+    "CL10A106KP8NNNC_0603_10uF_10V": { "nominal_uF": 10, "at_5V_uF": 2.8, "worst_case_uF": 2.2 },
+    "rule": "Use 16V/25V or 0805/1206 on 5V/12V rails; record effective capacitance"
+  },
+  "placement": {
+    "connectors": "board edge, facing outward",
+    "power_stage_first": true,
+    "decoupling_cap": "adjacent to served pin, total loop < 1.5 nH, dedicated GND via",
+    "led_polarity": "visible on silkscreen, not under body",
+    "pin1_marker": "unambiguous, not hidden",
+    "test_point_per_rail": true, "debug_header": true
+  },
+  "interfaces": {
+    "usb_2_diff_ohm": 90,
+    "crystal_load_caps": "tight to crystal, guarded",
+    "esd": "TVS at connector, shortest low-inductance return"
+  },
+  "routing_v2_2026_12_27": {
+    "power_width_1oz_10C_external_mm": { "0.5A": 0.20, "1A": 0.30, "2A": 0.78, "3A": 1.37 },
+    "default_corner_style": "DEGREE_45",
+    "ultra_fast_requires_complete_engine_config": true,
+    "ultra_fast_bare_optimization_2_forbidden": true,
+    "signal_vias_per_net_max": 2,
+    "signal_via_budget_excludes": ["GND stitching", "thermal", "power return"],
+    "usb_pair_vias_preferred_2layer": 0,
+    "usb_pair_vias_per_trace_max_without_justification": 2,
+    "usb_pair_vias_per_trace_max_with_justification": 4,
+    "usb_pair_via_symmetry_required": true,
+    "usb_ground_return_via_at_transition_required": true,
+    "accepted_angle_semantics": "45-degree turn = 135-degree opening; report acute/right angles separately",
+    "usb_skew_target_mm": 0.25,
+    "usb_skew_is_project_target_not_usb_spec": true,
+    "usb_skew_full_speed_waiver_mm": 1.27,
+    "via_0p3mm_current_A_10C": 0.84,
+    "power_vias_1A": 2,
+    "power_vias_3A": 4,
+    "single_via_power_return_allowed": false,
+    "pour_rule_2layer": "bottom continuous GND; top signal + local power; full-board 3V3 pour forbidden without written justification; dual GND pours must be stitched",
+    "antenna_keepout": "both sides all layers, no copper/track/via/component; use module datasheet geometry plus hardware design guidelines clearance figure; fail if dimensions missing",
+    "strapping_table_policy": "Derive per board at Gate A from the MCU datasheet: pin, default state, external pull required, value, source page, expected net. Do not reuse another board list.",
+    "esp32s31_example_strapping_pins": ["GPIO36_10k_pullup_3V3", "GPIO37_pulldown_or_documented", "GPIO60_pullup_3V3", "GPIO61_BOOT_pullup_3V3_plus_button", "EN_RC_plus_button"]
+  },
+  "autoroute": {
+    "allow_full_board_autoroute": false,
+    "manual_or_scripted_first": ["power", "ground/return", "clock", "analog", "high-speed"],
+    "gnd_router": "exclude and pour copper after",
+    "require_own_metrics": ["airwires", "drc_itemized", "via_count", "track_length"]
+  },
+  "auto_layout": {
+    "api": "pcb_Document.startAutoLayout() job model (EDA v4.1.79+)",
+    "observed": "moves all components; ignores edge constraints and mechanical intent; existing routes cause DRC errors",
+    "required_order": "run before routing (or clear routes), then fix connectors by hand, then route, then DRC",
+    "use_as": "initial seed only"
+  },
+  "placement_interface_rules": {
+    "differential_pairs": {
+      "usb2_differential_ohm": 90,
+      "usb2_tolerance": "+-10% (range 81-99)",
+      "usb2_single_ended_to_gnd_ohm": 45,
+      "usb2_spec_tolerance": "+-15% (USB 2.0 cable/trace target); design target +-10% where controlled",
+      "usb2_intra_pair_skew_target_mm": 0.25,
+      "usb2_intra_pair_skew_conservative_waiver_mm": 1.27,
+      "usb2_board_skew_is_usb_spec": false,
+      "high_speed_intra_pair_skew_mm": 0.25,
+      "jacinto_usb2_skew_ps": 5,
+      "usb2_length_target_mm": 25,
+      "usb2_max_peripheral_fs_mm": 100,
+      "usb2_max_peripheral_fs_note": "Renesas vendor limit; beyond requires 4-layer controlled stackup or vendor deviation record",
+      "usb2_impedance_controlled_2layer": false,
+      "usb2_hs_on_2layer_allowed": false,
+      "usb2_default_vias_2layer": 0,
+      "usb2_vias_per_trace_default_max": 2,
+      "usb2_vias_per_trace_with_justification_max": 4,
+      "usb2_via_symmetry_required": true,
+      "usb2_ground_return_via_at_transition_required": true,
+      "usb2_pair_corridor_void_clearance_trace_widths": 1.5,
+      "usb2_pair_corridor_exempt_smd_pad_voids": true,
+      "usb2_no_via_between_pair": true,
+      "usb2_no_bottom_trace_crossing": true,
+      "usb2_esd_at_connector_low_capacitance": true,
+      "usb2_series_r_recommendation": "vendor-dependent; e.g. 22/33 ohm near MCU, unpopulated allowed",
+      "stubs_allowed": 0,
+      "pair_to_other_trace_spacing": "3xDS min; TI SLLA414A uses 5W",
+      "reference_plane": "continuous, no split crossing",
+      "no_series_caps_high_speed": true
+    },
+    "spi": {
+      "characteristic_ohm": 50,
+      "tolerance": "+-15% (50 MHz)",
+      "length_match_tolerance_mils": 100,
+      "clk_to_neighbor_min_distance": "2x trace width",
+      "parallel_traces_above_below_clk": false,
+      "keep_away_from": ["clock lines", "switching inductors", "noisy power"],
+      "series_resistor_ohm": "22-33",
+      "series_resistor_max_distance_from_driver_mm": 5,
+      "avoid_serpentine": true,
+      "solid_reference_plane_required": true
+    },
+    "switching_regulator_inductor": {
+      "input_cap_to_vin_pgnd_mm": 3,
+      "vin_plus_gnd_switching_path_sync_mm": 6,
+      "vin_plus_gnd_switching_path_async_mm": 10,
+      "sw_node_path_mm": 4,
+      "sw_node_copper_area_max_mm2": 100,
+      "no_copper_under_inductor": true,
+      "inductor_adjacent_to_sw_pin": true,
+      "keep_sensitive_away": ["FB", "current sense", "analog"],
+      "minimize_hot_loop": true
+    },
+    "crystal": {
+      "xtal_trace_max_mm": 5,
+      "load_caps_adjacent_to_crystal": true,
+      "same_side_as_ic": true,
+      "guard_ground": true,
+      "keepout_under_crystal_all_layers": true,
+      "stray_capacitance_pf_per_mm": [0.3, 0.5],
+      "cap_dielectric": "C0G/NP0, tolerance <=2%",
+      "keep_away_from": ["clock lines", "switching regulators", "heat sources"]
+    }
+  },
+  "schematic_gates_v3": {
+    "status": "starting_value",
+    "zone_map": ["power_top_left", "module_center", "strapping_top_right", "header_bottom_right", "usb_esd_bottom_left"],
+    "zone_count": 5,
+    "zone_frames_required": true,
+    "cross_zone_components_max": 0,
+    "blind_zone_identification_seconds": 10,
+    "one_name_per_net": true,
+    "power_symbols_for_power_nets": true,
+    "net_label_overlap_max": 0,
+    "net_label_overlap_method": "measured text/bbox or page SVG geometry; estimated or unknown bbox = PENDING, not PASS",
+    "nc_marking_required": true,
+    "title_block_intrusion_max": 0,
+    "title_block_checked_first": true,
+    "title_block_bbox_source": "drawing-sheet template or official page SVG geometry; record method",
+    "alignment": "same-type row/column preferred; exceptions recorded; style convention only",
+    "one_pin_net_max": 0,
+    "expected_nets_diff_max": 0,
+    "schematic_drc_errors_max": 0,
+    "schematic_drc_warn_disposition": "each warning recorded",
+    "component_overlap_unchecked_max": 0,
+    "blind_review_required": true,
+    "review_coverage_required": true,
+    "rule_sources": ["IPC-2612-2010", "KiCad 10 ERC", "EasyEDA Pro DRC", "research/schematic-layout-and-qa.md"]
+  },
+  "stitching_vias": {
+    "status": "starting_value",
+    "required_when": "two GND pours (top+bottom) or any poured GND return plane needing top/bottom tie",
+    "net": "GND",
+    "metric": "max nearest-neighbor center distance among GND stitching vias in pour region; antenna keepout/clean zone excluded from spacing metric but checked for zero intrusion",
+    "target_max_neighbor_mm": 5,
+    "hard_max_neighbor_mm": 10,
+    "between_target_and_hard_requires_note": true,
+    "keepout_intrusion_max": 0,
+    "usb_pair_corridor_intrusion_max": 0,
+    "usb_pair_corridor_clearance_trace_widths": 1.5,
+    "usb_pair_corridor_smd_pad_voids_exempt": true,
+    "usb_pair_corridor_exemption_note": "intentional datasheet/vendor-recommended SMD pad voids under pair series-R/ESD components are exempt from the corridor void check; via/anti-pad voids still count",
+    "usb_transition_return_vias_exempt": "symmetric GND return vias beside intentional signal transition vias; not inside corridor between D+/D-",
+    "via_at_each_gnd_pad": true,
+    "via_in_pad_without_pofv_max": 0,
+    "via_current_a_per_0p3mm_10C": 0.84,
+    "report_counts": ["gnd_stitch_via_count", "thermal_via_count", "signal_via_count", "island_count"],
+    "api_status": "UNVERIFIED live: EasyEDA UI Suture Via exists; PCB_PrimitiveVia.create viaType=SUTURE=2 documented/BETA; verify via eep doc api and live spike"
+  },
+  "buttons": {
+    "status": "starting_value",
+    "same_board_edge_required": true,
+    "pair_center_distance_max_mm": 30,
+    "body_edge_gap_min_mm": 6,
+    "body_edge_gap_preferred_mm": 13,
+    "edge_distance_target_max_mm": 5,
+    "edge_distance_conditional_max_mm": 15,
+    "edge_waiver_condition": "edge occupied by overhanging connector or module and one-handed + finger-access tests pass",
+    "finger_access_radius_mm": 10,
+    "one_handed_chord_test_required": true,
+    "mated_header_or_enclosure_test_required": true,
+    "labels_required": ["EN", "BOOT"]
+  },
+  "debug_test_points": {
+    "status": "starting_value",
+    "debug_header_at_edge": true,
+    "dual_row_even_pins_toward_edge": true,
+    "debug_header_to_mcu_max_mm": 75,
+    "debug_header_shrouded_or_keyed_preferred": true,
+    "required_test_points": ["5V", "3V3", "GND", "EN", "BOOT", "UART0_TX", "UART0_RX"],
+    "test_pad_min_diameter_mm": 1.0,
+    "test_point_pitch_min_mm": 2.54,
+    "test_point_edge_min_mm_ict": 3.2,
+    "test_point_edge_preferred_mm_ict": 3.8,
+    "manual_probe_ok_if": "labelled edge-accessible pads; state probe method"
+  },
+  "antenna_keepout": {
+    "status": "datasheet_derived",
+    "fail_if_dimensions_missing": true,
+    "never_shrink_to_fit": true,
+    "clean_zone_outside_antenna_mm": 15,
+    "housing_clearance_mm": 15,
+    "all_layers": true,
+    "both_sides": true,
+    "copper_max": 0,
+    "tracks_max": 0,
+    "vias_max": 0,
+    "components_max": 0,
+    "metal_shell_allowed": false,
+    "ipex_all_layers_clear": true,
+    "source_policy": "module datasheet geometry + hardware design guidelines clearance figure; record both URLs/revisions",
+    "preferred_placement": "antenna overhanging board edge at corner with feed point nearest edge; cut base board both sides/below if no overhang",
+    "anti_patterns": ["centered module with four-side hollow", "metal shell over antenna"],
+    "s31_unlabelled_margins": "open item; do not invent S3 Max2/Max1 values",
+    "s3_s31_examples": {
+      "esp32s3_wroom1": {"module_width_mm": 18.0, "antenna_depth_mm": 6.0, "min_opposite_feed_mm": 15.0, "max_feed_side_mm": 2.0, "max_beyond_antenna_end_mm": 1.0, "derived_keepout_mm": [35.0, 7.0]},
+      "esp32s31_wroom3": {"module_width_mm": 22.0, "antenna_depth_mm": 6.0, "min_opposite_feed_mm": 15.0, "derived_min_keepout_mm": [37.0, 6.0], "other_margins": "unlabelled; open item"}
+    },
+    "measurement": "geometry scan of native readback or Gerber/Excellon; screenshot auxiliary; record method and file hash"
+  },
+  "workflow_v3": {
+    "schema": "2026-12-27",
+    "threshold_policy": "Thresholds marked starting_value are provisional; Gate A may override with recorded reason and evidence. Vendor/IPC/datasheet hard constraints stay exact and are not overridable. Eval validates schema/range for provisional values and exact values only for verified constants.",
+    "starting_value_status": "A rule is provisional until measured on real boards; record raw measured values and n.",
+    "starting_value_sections": ["schematic_gates_v3", "stitching_vias", "buttons", "debug_test_points", "routing_v2_2026_12_27", "placement_interface_rules"],
+    "verified_constant_sources": ["JLCPCB capabilities", "IPC-2221/IPC-2152", "USB 2.0 where explicitly cited", "MCU/module datasheets"],
+    "ticket_model": {
+      "schematic": ["S1", "S2", "S3", "S4", "S5", "S6"],
+      "layout": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
+      "wip_limit": 1,
+      "one_ticket_at_a_time": true,
+      "named_evidence_per_ticket": true,
+      "fail_stops_line": true,
+      "combine_small_board_requires_recorded_rationale": true,
+      "blind_review_stages": ["A_connection_drc_bom_strapping", "B_layout_lint_schematic_layout_release"]
+    },
+    "enforcement_levels": {
+      "E1": "machine hard stop",
+      "E2": "executable warning with recorded acknowledgement",
+      "E3": "independent review item with named evidence",
+      "E4": "prose only; forbidden for critical rules"
+    },
+    "recurrence_rule": "The second occurrence of a rule failure becomes a machine check in the same change before old reminders are removed.",
+    "calibration": "Record raw measurements and n; treat thresholds descriptively until enough boards/observations; track effective false-positive rate; re-calibrate on stackup/module/EDA change.",
+    "unverified": [
+      "EasyEDA label-overlap and title-block geometry checker: no dedicated verified API; use sch_Document.checkComponentOverlaps + measured SVG/bbox or fail-closed visual counts",
+      "Stitching via API: UI Suture Via exists; PCB_PrimitiveVia.create viaType=SUTURE=2 documented/BETA; verify via eep doc api and live spike before scripted gate",
+      "ESP32-S31 base-board keepout margins: S31 figure labels Min 15 and depth 6 only; other margins unlabelled; module datasheets preliminary v0.5/v0.7",
+      "2-layer 90-ohm controlled impedance geometry: not controlled by JLCPCB 2-layer; geometry estimates are reference only",
+      "Native EasyEDA DRC baseline keys and external Gerber checker round-trip: verify before using as CI baseline"
+    ]
+  },
+  "workflow_v4": {
+    "schema": "2026-12-27",
+    "status": "starting_value",
+    "source": "xl1509-buck-deep-critique + pcb-workflow-improvements-2026-12-27",
+    "threshold_policy": "starting_value limits may be overridden at Gate A only with recorded reason and evidence; vendor/IPC/datasheet limits are H and cannot be waived",
+    "ticket_model": {
+      "schematic": ["S1", "S2", "S3", "S4", "S5", "S6"],
+      "layout": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"],
+      "wip_limit": 1,
+      "one_ticket_at_a_time": true,
+      "named_evidence_per_ticket": true,
+      "fail_stops_line": true,
+      "new_tickets": {
+        "T9": "DFM check gate after T8; before delivery",
+        "T10": "3D model check after Gate C placement and again after Gate D T8/T9"
+      }
+    },
+    "polarity_gate": {
+      "status": "starting_value",
+      "gate": ["S4", "T8"],
+      "polarized_categories": ["diode", "led", "electrolytic_capacitor", "tantalum_capacitor", "ic", "polarized_connector"],
+      "list_generated_from_bom_at_gate_a": true,
+      "required_fields": ["ref", "category", "pin1_definition", "anode_net", "cathode_net", "pin1_net", "current_direction", "symbol_pin_map_source", "footprint_pad_map_source"],
+      "netlist_readback_required": true,
+      "verify_library_pin_name_to_pad_map": true,
+      "silk_polarity_marker_required": true,
+      "no_polarity_marker_count_max": 0,
+      "fail_action": "fix schematic and layout together; do not rotate the part only on the board",
+      "warning": "DRC and netlist pin-number parity cannot catch a reversed diode symbol if pin numbers are wired opposite to polarity intent"
+    },
+    "ratings_vs_claims": {
+      "status": "starting_value",
+      "gate": "Gate A",
+      "claims_required": ["rail", "voltage_min", "voltage_max", "current_continuous", "current_peak", "ambient"],
+      "required_fields": ["ref", "parameter", "rating", "unit", "source", "margin_ratio", "verdict"],
+      "capacitor_voltage_margin_min": 1.25,
+      "diode_reverse_voltage_margin_min": 1.25,
+      "inductor_saturation_margin_min": 1.2,
+      "connector_current_must_cover_claimed_peak": true,
+      "unknown_rating_allowed": false,
+      "empty_cell_means_unverified": true,
+      "unverified_claim_must_be_downgraded": true,
+      "silk_claim_requires_all_rows_verified": true
+    },
+    "value_fields": {
+      "status": "starting_value",
+      "gate": "Gate B",
+      "schematic_value_field_missing_max": 0,
+      "schematic_displayed_value_missing_max": 0,
+      "required_for": "every electrical BOM component; mechanical holes excluded",
+      "expected_values_cross_check_bom": true,
+      "fail_action": "fill value in schematic and BOM before Gate B; never choose value only at assembly"
+    },
+    "courtyard": {
+      "status": "starting_value",
+      "gate": "Gate C before routing",
+      "overlap_pairs_max": 0,
+      "non_critical_hand_solder_body_gap_recommended_mm": 2.0,
+      "definition": "courtyard = body + pads + assembly/hand-solder margin; count overlapping component pairs including connectors and holes",
+      "high_low_rule": "place and solder low SMD first; tall parts (electrolytic, inductor, connector) must not block iron access to low SMD body edges; high-frequency loop and decoupling parts prioritise electrical distance; record solder order/iron access instead of forcing 2 mm",
+      "api_status": "UNVERIFIED; use footprint pad/body readback geometry or Gerber scan; fallback = annotated region screenshots plus explicit pair list",
+      "placement_evidence_merge": "one placement evidence table combines decoupling distances and courtyard overlap pairs",
+      "fail_action": "move components before routing; any later edit that creates overlap pairs must rerun Gate C and T10"
+    },
+    "dfm_gate": {
+      "ticket": "T9",
+      "status": "starting_value",
+      "runs_after": "T8",
+      "runs_before_release": true,
+      "fab": "JLCPCB 2-layer 1oz",
+      "limits": {
+        "min_trace_mm": 0.10,
+        "min_space_mm": 0.10,
+        "design_min_trace_mm": 0.15,
+        "design_min_space_mm": 0.15,
+        "via_hole_min_mm": 0.15,
+        "via_diameter_min_mm": 0.25,
+        "design_via_hole_mm": 0.30,
+        "design_via_diameter_mm": 0.60,
+        "annular_ring_recommended_mm": 0.25,
+        "annular_ring_absolute_min_mm": 0.18,
+        "silk_stroke_min_mm": 0.15,
+        "silk_text_height_min_mm": 1.0,
+        "silk_to_pad_min_mm": 0.15,
+        "copper_to_board_edge_min_mm": 0.20,
+        "mask_dam_min_mm": 0.10,
+        "min_board_mm": [3, 3],
+        "max_board_mm": [670, 600]
+      },
+      "checks": ["component_orientation_polarity", "silk_on_pad_count", "silk_stroke_text_height", "min_trace_space", "via_hole_diameter_annular", "pad_spacing", "courtyard_overlap", "component_height_table", "board_edge_mark_fiducial", "component_body_to_edge", "missing_3d_or_height"],
+      "severe_max": 0,
+      "warning_disposition_required": true,
+      "evidence": "DFM report/screenshot plus per-item numeric JSON; fallback native DRC + geometry audit with named method",
+      "api_status": "UNVERIFIED; EasyEDA Pro DFM menu location/version varies; capture actual menu and report format on first run"
+    },
+    "three_d_gate": {
+      "ticket": "T10",
+      "status": "starting_value",
+      "runs_after": ["Gate C placement (after T3/T6/T7)", "Gate D T8/T9"],
+      "views": ["front", "back", "left", "right", "top", "bottom", "oblique"],
+      "interference_pairs_max": 0,
+      "missing_models_require_alternate_verification": true,
+      "checks": ["body_interference", "connector_orientation_and_mating_clearance", "screw_hole_and_tool_access", "button_switch_led_access", "max_height_vs_enclosure", "polarity_silk_3d_consistency"],
+      "polarity_consistency_required": true,
+      "evidence": "seven-angle screenshots + interference pair list + missing model table + height table",
+      "api_status": "UNVERIFIED; inspect eep doc api for 3D/STEP export; fallback height table + 2D body geometry + annotated screenshots",
+      "fail_action": "interference or blocked access fails Gate C/D; fix placement in owning ticket and rerun T10"
+    },
+    "blind_review": {
+      "stage_a_additions": ["polarity_table_vs_netlist", "current_path_trace", "ratings_table_no_blanks"],
+      "stage_b_additions": ["courtyard_overlap_pairs=0", "switching_loop_trace_and_area", "dfm_severe=0_warnings_dispositioned", "3d_views_complete_interference=0"]
+    },
+    "unverified": [
+      "EasyEDA courtyard/body geometry API not verified: use pad/body readback or Gerber scan plus annotated screenshots",
+      "EasyEDA Pro DFM analysis menu/API location varies by version: record actual menu and report; fallback DRC + geometry audit",
+      "EasyEDA 3D model coverage and STEP/3D export API not verified: fallback height table + 2D geometry + annotated screenshots",
+      "Hand-solder body gap 2.0 mm and margin ratios 1.25/1.20 are starting values; calibrate after real boards"
+    ]
+  },
+  "workflow_v4_1": {
+    "schema": "2026-12-27",
+    "status": "starting_value",
+    "source": "independent workflow review #4 and user notes",
+    "evidence_states": ["PASS", "FAIL", "BLOCKED", "N/A"],
+    "evidence_record_required_fields": ["check_id", "board_revision", "source_hash", "rule_version", "expected", "actual", "objects_checked", "tool_version", "evidence_file", "status"],
+    "evidence_preconditions": {
+      "gate_b_requires_all_s1_s6_evidence": true,
+      "gate_c_requires_all_pre_routing_evidence": true,
+      "gate_d_requires_all_release_evidence": true,
+      "missing_evidence_state": "BLOCKED",
+      "required_metadata_per_file": ["board", "revision", "date", "result", "source_hash"]
+    },
+    "independent_verifier": {
+      "assertions_file": "design/assertions.json",
+      "written_from_spec_not_finished_schematic": true,
+      "checks": ["expected_pin_net_all_components", "distinct_copper_nets", "exact_component_identity", "polarity_terminal_chain", "silkscreen_marking", "expected_package_artifacts"],
+      "runs_on_schematic_and_pcb": true,
+      "author_cannot_edit_expected_assertions_from_finished_design": true,
+      "must_test_injected_defects": ["reverse_d1", "reverse_d2", "reverse_only_silk_marking", "move_c4_into_c3_envelope", "wrong_pour_net", "substitute_xl1509_adje1", "obsolete_gerber_zip"],
+      "unavailable_verifier_state": "BLOCKED"
+    },
+    "bom_identity": {
+      "fields": ["ref", "manufacturer", "full_mpn", "lcsc_c_code", "package_drawing", "footprint_revision", "electrical_ratings", "approved_substitutions"],
+      "family_name_only_insufficient": true,
+      "reconcile_procurement_bom_at_gate_b_and_release": true,
+      "substitution_requires_new_gate": true,
+      "forbidden_example": "XL1509-5.0E1 -> XL1509-ADJE1",
+      "package_variant_example": "SS54 SMA vs SMB; same nominal code is not the same approved footprint"
+    },
+    "polarity_chain": {
+      "default_all_parts_polarized": true,
+      "nonpolar_allowlist_must_be_proven": ["resistor", "MLCC", "nonpolar_inductor", "test_point"],
+      "include_categories": ["diode", "LED", "electrolytic", "tantalum", "IC", "MOSFET", "BJT", "TVS", "polarized_connector"],
+      "chain": ["datasheet_terminal_definition", "schematic_symbol_pin_name_number", "footprint_pad_number", "actual_pad_net", "physical_package_orientation", "exported_silkscreen_marking", "assembly_placement_rotation"],
+      "reverse_only_silkscreen_must_fail": true,
+      "table_columns": ["ref", "pin_name", "expected_net", "pad_number", "datasheet_physical_position", "silk_marking", "verdict"]
+    },
+    "courtyard": {
+      "overlap_pairs_max": 0,
+      "non_critical_hand_solder_body_gap_recommended_mm": 2.0,
+      "non_critical_only": true,
+      "high_frequency_loop_priority": "electrical distance first; record solder order and iron access; do not force 2 mm gap on critical loop parts",
+      "body_envelope_source": "datasheet max dimensions + tolerance",
+      "tolerance_allowance_required": true,
+      "model_coverage_required": true
+    },
+    "operating_envelope": {
+      "matrix_required": ["vin_min_nominal_max_terminal", "vin_after_series_drop", "vout_tolerance", "load_min_nominal_max", "ambient_min_nominal_max", "startup_no_load", "input_transient_hotplug", "switching_ripple", "inductor_peak", "thermal"],
+      "mlcc_effective_capacitance_after_dc_bias": true,
+      "tantalum_voltage_margin_min": 2.0,
+      "inductor_peak_formula": "Iout_max + delta_I/2 including tolerance and IC current limit",
+      "ic_and_diode_power_thermal_required": true,
+      "capacitor_ripple_current_required": true,
+      "vin_min_margin_check": "VIN_min_terminal - D1_Vf - dropout >= regulator datasheet min input",
+      "no_load_regulation_note": "datasheet load test range does not prove no-load; require first-article measurement or explicit statement"
+    },
+    "power_layout_review": {
+      "critical_loop_nonsync_buck": "local input capacitor - U1 switch - catch diode - local input capacitor GND return",
+      "loop_area_limit": "numeric limit or <= reference design; no vague comparison",
+      "evidence_required": ["commutation_loop_geometry", "ground_return_per_layer", "sw_node_copper_area", "fb_pickup_and_separation", "input_output_cap_current_paths", "u1_d2_thermal_spreading"],
+      "cannot_pass_by_3mm_rule_or_pour_presence_alone": true,
+      "component_current_surge_check": "account for IC current limit in inductor/diode saturation/current ratings"
+    },
+    "interface_contract": {
+      "mating_drawing_required": true,
+      "checks": ["pin_mapping_from_mating_drawing", "voltage_domain", "current_direction_and_max", "powered_unpowered_backfeed", "combined_pull_resistance_state", "connector_interchangeability_reverse_insertion"],
+      "keyed_or_distinct_connectors_or_recorded_risk": true
+    },
+    "package_verification": {
+      "ticket": "T11",
+      "sequence": ["freeze_revision", "rebuild_pours", "full_drc_connectivity", "export_candidate_gerber_drill_to_clean_revision_dir", "verify_return_values_and_hashes", "independent_cam_inspection", "dfm_on_exact_package", "resolve_and_release_without_regenerate"],
+      "overwrite_refusal_check": "saveFileToFileSystem returns false on existing file; require success true",
+      "artifact_hashes_required": true,
+      "dfm_severity_mapping_required": true,
+      "truncated_or_unrecognized_report": "BLOCKED",
+      "any_layout_change_invalidates_t8_t9_t10_rerun_from_t8": true
+    },
+    "first_article": {
+      "ticket": "T12",
+      "required_before_claim_working_or_production": true,
+      "steps": ["unpowered_resistance_and_diode_check", "current_limited_supply_low_voltage_start", "no_load_vout", "load_steps_with_current_temperature", "enable_shutdown_restart", "ripple_and_sw_overshoot_with_method", "thermal_u1_d1_d2_l1", "actual_integration"],
+      "any_polarity_fix_restart_step_1": true,
+      "tp1_downstream_d1_warning": true,
+      "en_active_low_for_xl1509": true,
+      "diode_reverse_behavior": "D1 reversed opens input; D2 reversed shorts VIN through catch diode when switch turns on; D1 can mask D2 until D1 fixed"
+    },
+    "inspection_profiles": {
+      "classes": ["passive_carrier", "digital_module", "switching_power", "rf_high_speed"],
+      "switching_power_mandatory": ["polarity_chain", "ratings_envelope", "power_layout_review", "first_article"],
+      "angle_90_non_high_speed": "advisory",
+      "stitching_grid": "replace with return-path coverage; uniform grid not required",
+      "trace_width_requires_inputs": ["current", "copper_thickness", "length", "layer", "temp_rise", "voltage_drop"],
+      "usb_90_only_if_usb_present": true
+    },
+    "ticket_model": {
+      "schematic": ["S1", "S2", "S3", "S4", "S5", "S6"],
+      "layout": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11"],
+      "post_fab": ["T12"],
+      "order": ["S1-S6", "T1-T7", "T10a", "T8", "T9", "T10b", "T11", "T12"],
+      "any_layout_change_reruns_from": "T8"
+    }
+  },
+  "workflow_v5": {
+    "schema": "2026-12-27",
+    "status": "starting_value",
+    "source": "paste-2 independent engineering review; v4.1 gap tickets V5-01..V5-19",
+    "precedence": ["workflow_v5", "workflow_v4_1", "workflow_v4", "workflow_v3"],
+    "authoritative_rules": {
+      "profile_selection_required": true,
+      "unknown_or_empty_profile": "FAIL",
+      "courtyard_overlap_pairs_max": 0,
+      "non_critical_hand_solder_body_gap_recommended_mm": 2.0,
+      "hand_solder_gap_scope": "non-critical parts only; critical switching-loop/decoupling parts use electrical distance with documented solder order and iron access",
+      "usb_skew_0_25_is_project_target_not_usb_spec": true,
+      "usb_priority_order": ["correct_peripheral", "correct_endpoint_mapping", "correct_orientation", "impedance", "reference_continuity", "skew"],
+      "usb_hs_requires": "4-layer controlled stackup or calculated 90 ohm +/-10% on actual stackup; uncontrolled 2-layer allowed only <=12 Mbps FS with recorded waiver",
+      "usb_fs_skew_waiver_max_mm": 5.0,
+      "non_high_speed_90_corner": "advisory_not_release_blocker",
+      "high_speed_90_corner": "net_class_rule_with_graph_aware_junction_handling",
+      "via_budget": "class-separated (signal critical path, power, ground return, stitching, thermal); no universal <=2 signal via cap; total-via % change is an investigation trigger, not a fail",
+      "stitching": "return-path coverage; uniform perimeter grid not required; if fence is required measure coverage along declared boundary including closing interval",
+      "schematic_zone_policy": "functional grouping left-to-right/top-to-bottom; five-zone ESP32 map is an example only",
+      "title_block_occlusion": "documentation check, not electrical release blocker",
+      "single_pin_nets": "unexplained single-pin nets max 0; allowlisted NC/test provisions explicitly classified",
+      "full_board_3v3_pour": "allowed when current distribution and return path verified; no universal ban",
+      "pour_can_substitute_trunk_if": "actual copper path, bottleneck, width, current and thermal relief are verified",
+      "decoupling_rule": "3 mm/5 mm placement heuristics only; actual copper path and return continuity must be measured",
+      "trace_width_rule": "requires current, copper thickness, length, layer, temp rise and allowed voltage drop; IPC-2152 guidance is not an unconditional guarantee",
+      "pin_mapping": "independent datasheet->symbol->footprint pad->actual pad net->physical package->exported silk->assembly placement chain",
+      "release_authority": "human approves the exact manufacturing package hash; generation agent cannot self-approve",
+      "unknown_state_blocks_release": true,
+      "upstream_change_invalidates_dependent_evidence": true
+    },
+    "superseded_rules": [
+      {"id": "v3_90deg_zero", "old": "90 degree corner count = 0 universal", "status": "downgraded", "replacement": "advisory for non-high-speed nets; net-class rule with T-junction handling for justified high-speed/RF"},
+      {"id": "v3_signal_via_le_2", "old": "<=2 vias per signal net universal", "status": "downgraded", "replacement": "class-separated budgets; multi-drop buses allowed with count and justification"},
+      {"id": "v3_stitching_uniform_5_10", "old": "uniform 5-10 mm perimeter stitching", "status": "downgraded", "replacement": "return-path coverage and purpose-defined fence"},
+      {"id": "v3_five_zones_universal", "old": "fixed five-zone ESP32 schematic map", "status": "superseded", "replacement": "architecture-appropriate functional grouping"},
+      {"id": "v3_1pin_net_zero", "old": "1-pin net = fail without classification", "status": "refined", "replacement": "unexplained single-pin nets = 0; allowlisted NC classified"},
+      {"id": "v3_full_board_3v3_pour_ban", "old": "full-board 3V3 pour forbidden", "status": "superseded", "replacement": "allowed when current/return paths verified"},
+      {"id": "v3_pour_never_trunk", "old": "pour never substitutes for trunk", "status": "superseded", "replacement": "verified copper path may be power trunk; check bottlenecks and thermal relief"},
+      {"id": "v3_blanket_2mm_body_gap", "old": "2 mm body gap universal", "status": "downgraded", "replacement": "courtyard overlap 0 hard; 2 mm non-critical recommendation only"},
+      {"id": "v3_usb_skew_0_25_hard", "old": "0.25 mm USB skew universal hard limit", "status": "refined", "replacement": "endpoint/mapping/impedance first; skew is project target and FS waiver up to 5 mm"},
+      {"id": "v3_via_total_diff_20pct", "old": "total via increase >20% fail", "status": "downgraded", "replacement": "investigation trigger only, class-separated"},
+      {"id": "v3_title_block_instant_reject", "old": "title-block intrusion instant reject", "status": "downgraded", "replacement": "documentation check"},
+      {"id": "v3_decoupling_3mm_pass", "old": "3 mm pad distance alone proves decoupling", "status": "refined", "replacement": "placement heuristic plus actual copper path and return continuity"},
+      {"id": "v3_5v_36v_claim_rule", "old": "voltage margin applied to silkscreen claim only", "status": "refined", "replacement": "component stress evaluated on actual connected net independent of silkscreen"}
+    ],
+    "profiles": {
+      "base": ["passive_carrier", "digital_module", "esp32_carrier", "ldo_power", "buck_power", "rf_high_speed", "enclosure_dependent"],
+      "mandatory_check_ids": {
+        "passive_carrier": ["pin_mapping", "orientation_continuity", "mechanical_fit"],
+        "digital_module": ["voltage_domains", "module_interface", "startup_boot"],
+        "esp32_carrier": ["boot_strapping", "usb_peripheral_endpoint", "antenna_keepout"],
+        "ldo_power": ["dropout", "dissipation_thermal", "cap_effective_c_esr", "enable_reverse_current"],
+        "buck_power": ["inductor_ripple_peak", "catch_diode_stress", "input_cap_ripple", "output_cap_esr_ripple", "current_limit", "commutation_loop", "thermal", "feedback_pickup"],
+        "rf_high_speed": ["controlled_impedance", "reference_plan", "via_return", "keepout"],
+        "enclosure_dependent": ["mating_volume", "mounting_tool_access", "height_limit"]
+      },
+      "additive": true,
+      "gate_a_requires_declared_profiles": true,
+      "unknown_profile": "FAIL",
+      "example_combinations": {"esp32_carrier_with_buck": ["esp32_carrier", "buck_power", "digital_module"]}
+    },
+    "evidence_schema": {
+      "states": ["PASS", "FAIL", "BLOCKED", "UNKNOWN", "N/A"],
+      "release_blocking_states": ["FAIL", "BLOCKED", "UNKNOWN"],
+      "required_fields": ["check_id", "design_revision", "artifact_digest", "rule_digest", "verifier_version", "editor_version", "method", "measurement", "acceptance", "coverage", "status", "raw_evidence", "timestamp"],
+      "measurement_fields": ["from", "to", "net", "quantity", "value", "unit"],
+      "acceptance_fields": ["operator", "limit"],
+      "coverage_fields": ["expected", "measured"],
+      "pass_requires": ["coverage_measured_equals_expected", "coverage_measured_gt_0", "artifact_digest_matches", "rule_digest_matches", "raw_evidence_exists"],
+      "unknown_cannot_be_passed": true,
+      "human_approval_applies_to": "exact_manufacturing_package_hash"
+    },
+    "invalidation_graph": {
+      "component_mpn": ["ratings", "package", "pin_map", "footprint", "electrical", "mechanical", "part_qualification"],
+      "schematic_connectivity": ["netlist", "erc", "pcb_agreement", "routing", "functional_assertions", "layout", "manufacturing", "pin_map", "electrical"],
+      "component_position": ["distances", "courtyard", "routing", "mechanical", "3d", "package"],
+      "routing": ["drc", "geometry_lint", "return_paths", "manufacturing_outputs", "package"],
+      "pour": ["ground_continuity", "keepouts", "copper_path", "drc", "package"],
+      "stackup": ["impedance", "via_assumptions", "fab_rules", "package"],
+      "export_settings": ["package_verification"],
+      "rule_change": ["every_dependent_verification_result"],
+      "verifier_code_change": ["fixture_tests", "verification_results"]
+    },
+    "gate0": {
+      "required_capabilities": ["editor_version", "cli_version", "api_signatures", "result_schemas", "read_write_smoke", "state_consistency", "save_reload", "export"],
+      "minimum_editor_version_note": "v4.1.128 tested; waitForPersistReady documented added in 4.1.106 beta; 4.1.70 is insufficient",
+      "fixture_tolerance_mm": 0.01,
+      "fixtures": [
+        {"id": "segment_100mil_mm", "expected": 2.540},
+        {"id": "board_1000mil_mm", "expected": 25.400},
+        {"id": "trace_10mil_mm", "expected": 0.254},
+        {"id": "pad_separation_5mm", "expected": 5.000},
+        {"id": "known_via_count", "expected": 3},
+        {"id": "right_angle_turn_count", "expected": 1},
+        {"id": "antenna_intrusion_count", "expected": 1}
+      ],
+      "geometry_coverage": ["rotated_component", "bottom_component", "mirrored_footprint", "non_circular_pad", "arc", "polygon", "locked_primitive", "filled_pour"],
+      "empty_or_partial_coverage_result": "FAIL_OR_BLOCKED_NEVER_PASS",
+      "live_qualification_status": "BLOCKED_UNTIL_REAL_EASYEDA_RUN"
+    },
+    "release_sequence": ["Gate 0 tool qualification", "Gate 1 requirements and independent contract", "Gate 2 schematic/library/ERC/power", "Gate 3 placement", "Gate 4 routing", "Gate 5 manufacturing package", "Gate 6 independent release", "Gate 7/T12 first article"],
+    "workflow_states": ["READY", "IN_PROGRESS", "AWAITING_USER", "VERIFYING", "BLOCKED", "DONE"],
+    "asking_state": {
+      "state": "AWAITING_USER",
+      "alias": "ASKING",
+      "decision_point": "pcb_draft_layout_mode",
+      "when": "after Gate B (schematic frozen) and before T1",
+      "question": "PCB draft layout mode: manual_draft_user or ai_automatic?",
+      "options": {
+        "manual_draft_user": "pause; user drafts PCB layout in EasyEDA and saves; AI reads back saved revision/hash then runs T1-T11 verification/fixes",
+        "ai_automatic": "AI proceeds with T1-T11 automatically via CLI; all verification gates, independent verifier and human package approval still apply"
+      },
+      "default": null,
+      "no_silent_default": true,
+      "wait_condition": "remain in AWAITING_USER and do not start T1 until the user selects an option",
+      "record_file": "design/user-decisions.json",
+      "record_required_fields": ["decision_id", "option", "board_revision", "source", "timestamp", "artifact_digest"],
+      "invalid_or_missing": "AWAITING_USER",
+      "mode_change": "invalidate layout/routing/package evidence and re-ask"
+    },
+    "ticket_model": {
+      "v5_tickets": ["V5-01", "V5-02", "V5-03", "V5-04", "V5-05", "V5-06", "V5-07", "V5-08", "V5-09", "V5-10", "V5-11", "V5-12", "V5-13", "V5-14", "V5-15", "V5-16", "V5-17", "V5-18", "V5-19"],
+      "minimal_offline_slice": ["V5-01", "V5-02", "V5-03", "V5-04", "V5-05"]
+    }
+  },
+  "vision_check": {
+    "api": "dmt_EditorControl.getCurrentRenderedAreaImage(tabId) after pcb_Document.zoomToBoardOutline()",
+    "evidence": "easyeda-official-skill-workflow/research/auto-place-test/04-pcb-autoplaced.png",
+    "must_review": [
+      "old tracks vs component pads (stale routes)",
+      "airwires / unrouted nets",
+      "connectors at board edge facing outward",
+      "decoupling cap next to its pin",
+      "differential pair / SPI / crystal / inductor placement",
+      "silkscreen legibility and polarity",
+      "component overlap / courtyard"
+    ]
+  }
+}

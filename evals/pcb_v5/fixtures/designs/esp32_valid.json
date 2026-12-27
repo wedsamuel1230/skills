@@ -1,0 +1,21 @@
+{
+  "board": "esp32_s31_carrier_reference",
+  "revision": "A",
+  "components": {
+    "U1": {"mpn": "ESP32-S31-WROOM-3", "package": "LGA-99", "pins": {"1": "3V3"}}
+  },
+  "nets": {},
+  "connections": [],
+  "electrical": {
+    "rails": {"3V3": 3.3, "5V": 5.0},
+    "pulls": {
+      "GPIO36": [{"direction": "up", "rail": "3V3", "resistance_ohm": 10000}]
+    },
+    "net_pullup_rails": {"SDA": ["3V3"]},
+    "usb": {
+      "J1": {"peripheral": "USB_SERIAL_JTAG", "dp_net": "USB_DP_SERIAL", "dm_net": "USB_DM_SERIAL", "dp_pin": "GPIO34", "dm_pin": "GPIO33"}
+    },
+    "logic": [],
+    "backfeed": []
+  }
+}

@@ -40,6 +40,34 @@
           "preserve": ["LICENSE"]
         }
       }
+    },
+    {
+      "repo": "easyeda/easyeda-api-skill",
+      "ref": "v2.0.1",
+      "skills": {
+        "easyeda-api": "."
+      }
+    },
+    {
+      "repo": "easyeda/easyeda-format-skill",
+      "ref": "v2026-12-24",
+      "skills": {
+        "easyeda-format": "skill_en"
+      }
+    },
+    {
+      "repo": "zhoushoujianwork/easyeda-agent",
+      "ref": "v1.27.0",
+      "skills": {
+        "easyeda-agent": ".agents/skills/easyeda-agent"
+      }
+    },
+    {
+      "repo": "zhbi98/pcb-layout-design",
+      "ref": "main",
+      "skills": {
+        "pcb-layout-design": "."
+      }
     }
   ]
 }

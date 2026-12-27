@@ -1,0 +1,42 @@
+{
+  "offline": {
+    "ok": true,
+    "records": 3,
+    "bytes": 454,
+    "docs": 1,
+    "docTypes": [
+      "SCH_PAGE"
+    ],
+    "summary": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "live": {
+    "ok": true,
+    "records": 501,
+    "bytes": 197931,
+    "docs": 15,
+    "docTypes": [
+      "BLOB",
+      "DEVICE",
+      "FOOTPRINT",
+      "SCH_PAGE",
+      "SYMBOL"
+    ],
+    "summary": {
+      "error": 0,
+      "warning": 1,
+      "info": 1,
+      "byCode": {
+        "COMPANION_MISSING": 1,
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "cliValidateOfflineOk": true
+}

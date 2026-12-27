@@ -23,8 +23,8 @@
     },
     {
       "id": "F4",
-      "description": "README and MANIFEST list 18 skills",
-      "check": "test \"$(awk '/^\\| `/{c++} /^Old stage names/{print c; exit}' MANIFEST.md)\" = \"18\" && grep -q '18 skills' README.md",
+      "description": "README and MANIFEST list 22 skills",
+      "check": "test \"$(awk '/^\\| `/{c++} /^Old stage names/{print c; exit}' MANIFEST.md)\" = \"22\" && grep -q '22 skills' README.md",
       "passes": true
     },
     {

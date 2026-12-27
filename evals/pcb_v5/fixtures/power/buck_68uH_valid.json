@@ -1,0 +1,12 @@
+{
+  "kind": "buck",
+  "name": "xl1509_36v_5v_2a_68uH_valid",
+  "expect_status": "PASS",
+  "inputs": {
+    "vin_v": 36, "vout_v": 5, "iout_a": 2, "f_sw_khz": 150, "inductance_uh": 68,
+    "inductor_tolerance": 0.2, "inductor_isat_a": 4.5, "inductor_irms_a": 4.0,
+    "inductor_saturation_margin": 1.2, "ic_current_limit_a": 3.0,
+    "input_cap_voltage_v": 50, "input_cap_voltage_margin": 1.25, "input_cap_ripple_rating_a": 1.0,
+    "output_cap_esr_ohm": 0.05, "output_cap_uf": 470, "output_ripple_percent_max": 2.0
+  }
+}

@@ -12,7 +12,7 @@
 | F1 | Stage names are Recover -> Discover -> Define -> Plan -> Build -> Verify -> Learn | 09 | `grep -Eq 'Recover.*Discover.*Define.*Plan.*Build.*Verify.*Learn' PIPELINE.md` | match; exit 0 | ok |
 | F2 | Discovery and research artifacts exist and cite sources | 07 | `test -s memory-bank/plans/2026-11-30-skill-pipeline/discovery.md` and `test -s .../research/agent-viability-2026-11-30.md` | both exit 0; 5 source URLs | ok |
 | F3 | Risk, principles and verification artifacts exist | 08 | `test -s .../principles.md .../risks.md .../verification.md` | all exit 0 | ok |
-| F4 | README states the count; MANIFEST lists 18 skills | 09 | `awk '/^\| `/{c++} /^Old stage names/{print c; exit}' MANIFEST.md` plus `grep '18 skills' README.md` | `manifest_skill_rows=18`; README names 18 and points to MANIFEST | ok |
+| F4 | README states the count; MANIFEST lists 22 skills (18 original + 4 EasyEDA skills added 2026-12-26) | 09 | `awk '/^\| `/{c++} /^Old stage names/{print c; exit}' MANIFEST.md` plus `grep '22 skills' README.md` | `manifest_skill_rows=22`; README names 22 and points to MANIFEST | ok |
 | F5 | Bank stays valid after the redesign | 09 | `uv run memory-bank-management/scripts/validate_memory_bank.py .` | `✅ Memory bank is valid` | ok |
 | F6 | Independent review of the redesign passes | 10 | fresh-context review report | reviewer confirmed B1-B3/M1-M9 fixed after the template-gate fix | ok |
 | F7 | Live artifacts have no template headers | 11 | `! grep -E '^\*\*Feature:\*\* <name>|^\*\*Date:\*\* YYYY-MM-DD'` on live artifacts | no match; exit 0 | ok |

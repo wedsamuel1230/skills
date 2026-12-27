@@ -1,0 +1,183 @@
+{
+  "ok": true,
+  "input": {
+    "kind": "file",
+    "bytes": 197931,
+    "records": 501,
+    "bom": false,
+    "crlf": false,
+    "path": "/Users/wed/Documents/EasyEDA-Pro/projects/Skill Tracer 2626/sch/Schematic1_1/P1.esch2"
+  },
+  "docs": [
+    {
+      "index": 0,
+      "uuid": "e1831fa838314fa8",
+      "docType": "SYMBOL",
+      "records": 46,
+      "atoms": 45,
+      "deleted": false,
+      "startLine": 1
+    },
+    {
+      "index": 1,
+      "uuid": "12502d1ca6ccb6ce",
+      "docType": "SYMBOL",
+      "records": 18,
+      "atoms": 17,
+      "deleted": false,
+      "startLine": 47
+    },
+    {
+      "index": 2,
+      "uuid": "cd336c742479af52",
+      "docType": "SYMBOL",
+      "records": 18,
+      "atoms": 17,
+      "deleted": false,
+      "startLine": 65
+    },
+    {
+      "index": 3,
+      "uuid": "0f815872d70d356b",
+      "docType": "SYMBOL",
+      "records": 31,
+      "atoms": 30,
+      "deleted": false,
+      "startLine": 83
+    },
+    {
+      "index": 4,
+      "uuid": "7042e590244871d3",
+      "docType": "SYMBOL",
+      "records": 25,
+      "atoms": 24,
+      "deleted": false,
+      "startLine": 114
+    },
+    {
+      "index": 5,
+      "uuid": "02819336c6308707",
+      "docType": "FOOTPRINT",
+      "records": 45,
+      "atoms": 44,
+      "deleted": false,
+      "startLine": 139
+    },
+    {
+      "index": 6,
+      "uuid": "3fb85d2c3d14837d",
+      "docType": "FOOTPRINT",
+      "records": 46,
+      "atoms": 45,
+      "deleted": false,
+      "startLine": 184
+    },
+    {
+      "index": 7,
+      "uuid": "956f619e6e1aba17",
+      "docType": "FOOTPRINT",
+      "records": 49,
+      "atoms": 48,
+      "deleted": false,
+      "startLine": 230
+    },
+    {
+      "index": 8,
+      "uuid": "a763006cdacd17db",
+      "docType": "DEVICE",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 279
+    },
+    {
+      "index": 9,
+      "uuid": "9b9976b5ec62f86d",
+      "docType": "DEVICE",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 281
+    },
+    {
+      "index": 10,
+      "uuid": "81e1d43ef9f8709c",
+      "docType": "DEVICE",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 283
+    },
+    {
+      "index": 11,
+      "uuid": "53e2bf790d87565f",
+      "docType": "DEVICE",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 285
+    },
+    {
+      "index": 12,
+      "uuid": "a9bbcfabd0e2bf58",
+      "docType": "DEVICE",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 287
+    },
+    {
+      "index": 13,
+      "uuid": "BLOB",
+      "docType": "BLOB",
+      "records": 2,
+      "atoms": 1,
+      "deleted": false,
+      "startLine": 289
+    },
+    {
+      "index": 14,
+      "uuid": "1c740f1144ed7e62",
+      "docType": "SCH_PAGE",
+      "records": 211,
+      "atoms": 210,
+      "deleted": false,
+      "startLine": 291
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 1,
+    "byCode": {
+      "COMPANION_MISSING": 1,
+      "REF_UNVERIFIABLE": 1
+    }
+  },
+  "problems": [
+    {
+      "severity": "warning",
+      "code": "COMPANION_MISSING",
+      "message": "SCH_PAGE 文档段缺少 CANVAS",
+      "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+      "docIndex": 14,
+      "docUuid": "1c740f1144ed7e62",
+      "docType": "SCH_PAGE"
+    },
+    {
+      "severity": "info",
+      "code": "REF_UNVERIFIABLE",
+      "message": "META.schematic=\"2ecfb431ce381ba5\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+      "field": "schematic",
+      "value": "2ecfb431ce381ba5",
+      "docIndex": 14,
+      "docUuid": "1c740f1144ed7e62",
+      "docType": "SCH_PAGE",
+      "recordIndex": 291,
+      "fileLine": 292,
+      "offset": 126463,
+      "type": "META",
+      "id": "META"
+    }
+  ]
+}

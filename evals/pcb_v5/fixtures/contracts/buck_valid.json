@@ -1,0 +1,39 @@
+{
+  "board": "xl1509_buck_reference",
+  "revision": "B",
+  "profiles": ["buck_power"],
+  "sources": ["XL1509 datasheet Rev 2.6 p.7-8; user PRD fixed 5 V 8-36 V"],
+  "rails": [
+    {"name": "VIN_RAW", "voltage_min": 8, "voltage_max": 36, "continuous_current_a": 1.0, "peak_current_a": 2.0},
+    {"name": "VIN", "voltage_min": 8, "voltage_max": 36, "continuous_current_a": 1.0, "peak_current_a": 2.0},
+    {"name": "VOUT", "voltage_min": 4.8, "voltage_max": 5.2, "continuous_current_a": 1.0, "peak_current_a": 2.0}
+  ],
+  "assertions": [
+    {"id": "D1.A.net", "type": "terminal_net", "ref": "D1", "terminal": "A", "net": "VIN_RAW", "mechanism": "polarity"},
+    {"id": "D1.K.net", "type": "terminal_net", "ref": "D1", "terminal": "K", "net": "VIN", "mechanism": "polarity"},
+    {"id": "D2.A.net", "type": "terminal_net", "ref": "D2", "terminal": "A", "net": "GND", "mechanism": "polarity"},
+    {"id": "D2.K.net", "type": "terminal_net", "ref": "D2", "terminal": "K", "net": "SW", "mechanism": "polarity"},
+    {"id": "D3.A.net", "type": "terminal_net", "ref": "D3", "terminal": "A", "net": "LED_A", "mechanism": "polarity"},
+    {"id": "D3.K.net", "type": "terminal_net", "ref": "D3", "terminal": "K", "net": "GND", "mechanism": "polarity"},
+    {"id": "C1.POS.net", "type": "terminal_net", "ref": "C1", "terminal": "+", "net": "VIN", "mechanism": "polarity"},
+    {"id": "C1.NEG.net", "type": "terminal_net", "ref": "C1", "terminal": "-", "net": "GND", "mechanism": "polarity"},
+    {"id": "C3.POS.net", "type": "terminal_net", "ref": "C3", "terminal": "+", "net": "VOUT", "mechanism": "polarity"},
+    {"id": "C3.NEG.net", "type": "terminal_net", "ref": "C3", "terminal": "-", "net": "GND", "mechanism": "polarity"},
+    {"id": "U1.1.net", "type": "pin_net", "ref": "U1", "pin": "1", "net": "VIN", "mechanism": "pin_mapping"},
+    {"id": "U1.2.net", "type": "pin_net", "ref": "U1", "pin": "2", "net": "SW", "mechanism": "pin_mapping"},
+    {"id": "U1.3.net", "type": "pin_net", "ref": "U1", "pin": "3", "net": "VOUT", "mechanism": "pin_mapping"},
+    {"id": "U1.4.net", "type": "pin_net", "ref": "U1", "pin": "4", "net": "EN", "mechanism": "pin_mapping"},
+    {"id": "U1.5.net", "type": "pin_net", "ref": "U1", "pin": "5", "net": "GND", "mechanism": "pin_mapping"},
+    {"id": "U1.6.net", "type": "pin_net", "ref": "U1", "pin": "6", "net": "GND", "mechanism": "pin_mapping"},
+    {"id": "U1.7.net", "type": "pin_net", "ref": "U1", "pin": "7", "net": "GND", "mechanism": "pin_mapping"},
+    {"id": "U1.8.net", "type": "pin_net", "ref": "U1", "pin": "8", "net": "GND", "mechanism": "pin_mapping"},
+    {"id": "U1.mpn", "type": "exact_mpn", "ref": "U1", "mpn": "XL1509-5.0E1", "package": "SOP-8", "mechanism": "component_identity"},
+    {"id": "D1.mpn", "type": "exact_mpn", "ref": "D1", "mpn": "SS36", "package": "SMA", "mechanism": "component_identity"},
+    {"id": "D2.mpn", "type": "exact_mpn", "ref": "D2", "mpn": "SS36", "package": "SMA", "mechanism": "component_identity"},
+    {"id": "nets.distinct", "type": "distinct_nets", "nets": ["VIN_RAW", "VIN", "SW", "VOUT", "GND", "EN", "LED_A"], "mechanism": "connectivity"}
+  ],
+  "interface_contract": {
+    "J1": {"mating_side": "supply harness", "pin_map": {"1": "VIN_RAW", "2": "GND"}, "keying": "distinct/keyed from J2"},
+    "J2": {"mating_side": "load harness", "pin_map": {"1": "VOUT", "2": "GND"}, "keying": "distinct/keyed from J1"}
+  }
+}

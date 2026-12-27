@@ -1,6 +1,6 @@
 # skills
 
-Portable engineering skill set and operating pipeline. The repo bundles 18 skills. Snapshot date: 2026-11-30. Owner: Wed.
+Portable engineering skill set and operating pipeline. The repo bundles 22 skills. Snapshot date: 2026-11-30; EasyEDA skills added 2026-12-26. Owner: Wed.
 
 `Wed` in these docs means the repo owner. Substitute your own name when you adopt the kit.
 
@@ -18,7 +18,7 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 |---|---|
 | `AGENTS.md` | Bootstrap for an agent that opens this repo |
 | `PIPELINE.md` | Stages 0-6 (Recover, Discover, Define, Plan, Build, Verify, Learn), each with a skill, artifact and gate |
-| `MANIFEST.md` | The 18 bundled skills, their stage and source |
+| `MANIFEST.md` | The 22 bundled skills, their stage and source |
 | `RATING.md` | Plain-agent rating, with the structured rubric as an appendix |
 | `memory-bank/plans/2026-11-30-skill-pipeline/research/open-source-comparison-2026-11-30.md` | Comparison with five open-source skill repos and the S-grade path |
 | `RATING-EVIDENCE.md` | Artifacts behind each rating claim |
@@ -31,7 +31,7 @@ recover -> discover -> define -> plan -> build -> verify -> learn
 | `memory-bank/` | Live project bank for this repo |
 | `memory-bank/plans/2026-11-30-skill-pipeline/` | Spec, tickets, plan, TDD card, both playbooks, `discovery.md`, `principles.md`, `risks.md`, `verification.md` and `research/` |
 | `pages/skills-pipeline.html` | Rendered explainer |
-| 18 skill folders | Snapshots at the repo root; the full list is in `MANIFEST.md` |
+| 22 skill folders | Snapshots at the repo root; the full list is in `MANIFEST.md` |
 
 ## Default read policy
 

@@ -1,0 +1,46 @@
+---
+description: Design an EasyEDA Pro or LCEDA Pro board with CLI, skills, guardrails, DFM, auto-layout, vision check
+---
+
+Read `easyeda-official-skill-workflow/RUNBOOK.md`, `docs/pcb-design-guardrails.md`, `docs/pcb-numbers.json` and `docs/pcb-dfm-jlcpcb.md`.
+
+CLI selection: `eep` = EasyEDA Pro (international), `lceda` / `lceda-pro` = 嘉立創EDA 專業版 / LCEDA Pro (domestic). Both are v4.1.140.8cc86230 with the same subcommands, but separate app bundles, endpoints and session lists. Pick one app per project (do not open the same `.eprj3` in both), run `<cli> --help` and `<cli> doctor` first, never cross-use session IDs between `eep` and `lceda`, and never touch `origin:user` sessions. Open headless sessions only. Close only sessions you opened.
+
+Follow the pipeline: grill (L1/L2/L3) -> human-readable PRD -> LCSC BOM with real C-codes -> mandatory-adaptive build tickets -> schematic S1–S6 -> PCB T1–T10 (v4: includes T9 DFM and T10 3D; see v4 hard gates below) -> blind review. One ticket at a time, named evidence, fail stops the line; small-board combinations need recorded rationale. Ticket template: `easyeda-official-skill-workflow/templates/tickets.md` (v4); Gate A template: `easyeda-official-skill-workflow/templates/RULES.md` (v4).
+
+Before placement: answer `docs/pcb-design-guardrails.md` §0.1–0.2. v3 checks: five schematic zones; label overlap 0 using measured bbox/SVG; title-block intrusion 0 checked first; per-board strapping table vs netlist; power/USB protection; antenna keepout from module datasheet **plus** hardware design guidelines (missing = stop, never shrink); buttons same edge with body gap ≥6 mm (target 13) and finger/chord tests; debug/test points; GND stitching target ≤5 mm / hard ≤10 mm with keepout/corridor 0; USB port/speed/impedance truth (never claim 90 Ω on uncontrolled 2-layer; 0 preferred/≤2 default/≤4 justified vias; 0.25 mm skew is a project target, hard 1.27 mm); decoupling pad→pin ≤3 mm (target ≤2); SPI 50 Ω/match 100 mil/series R 22–33 Ω ≤5 mm; buck input cap ≤3 mm, SW path ≤4 mm, no copper under; crystal ≤5 mm trace, load caps at crystal, guard ground.
+
+Thresholds marked `starting_value` may be overridden at Gate A with recorded reason; vendor/IPC/datasheet limits are hard. Mark APIs not verified with `eep doc api`/live spike `[UNVERIFIED]` and name the fallback (Gerber geometry scan or measured screenshot counts). A repeated failure becomes a machine check in the same change before old reminders are removed.
+
+Auto layout (`pcb_Document.startAutoLayout()`) is a seed only: fix connectors to edge, caps to pins, clear old routes, then autoroute low-speed nets, then DRC, then vision check via `getCurrentRenderedAreaImage(tabId)` and store PNG evidence.
+
+**v4 hard gates (2026-12-27; add to v3, ticket model S1–S6 → T1–T10):**
+- **Gate A:** ratings-vs-claims table (cap/diode reverse ≥ claim max ×1.25, inductor saturation ≥ peak ×1.2, connector covers claimed peak; blank/unknown = unverified → downgrade claim or change part) + polarized component list generated from BOM (diode/LED/electrolytic/IC/polarized connector; symbol pin-name→pad map).
+- **Gate B/S4:** netlist pin-number readback + symbol pin-name map against polarity table (anode/cathode/pin1 + current direction); all electrical BOM parts have non-empty schematic value fields and displayed values matching BOM.
+- **Gate C:** courtyard overlap pairs = 0 (body+pads+assembly margin), hand-solder body gap ≥2 mm, tall parts do not block low-SMD iron access; merged placement evidence; **T10a 3D check**.
+- **Gate D:** **T9 DFM check** after T8 (orientation/polarity, silk-on-pad, silk stroke/height, trace/space, via/annular, pad spacing, height table, board edge; severe = 0, warnings dispositioned, numeric evidence); T8 silk polarity markers; **T10b 3D check** after T8/T9. DRC, DFM and 3D are separate gates.
+- **T9/T10 APIs:** EasyEDA Pro DFM menu/API and 3D export are `[UNVERIFIED]` across versions; record actual menu, use named geometry/height/2D fallback if unavailable. Missing model ≠ pass: list alternate verification.
+- **Blind review v4:** Stage A polarity table/current path/ratings no blanks; Stage B courtyard = 0, hot-loop area, DFM severe = 0, 7-view 3D interference = 0. Author cannot approve own waiver.
+
+**v4.1 refinements (independent verifier + release gates):**
+- Gate B is blocked until all S1–S6 evidence files exist with board/revision/date/result/source_hash. Use states `PASS|FAIL|BLOCKED|N/A`; missing evidence/tool = BLOCKED. Every mandatory check records check_id, revision, source_hash, rule_version, expected, actual, objects_checked, tool_version, evidence_file, status.
+- `design/assertions.json` is written from the PRD before build (not reverse-engineered from the finished design) and checked by a deterministic verifier against schematic+PCB pin nets, distinct nets, exact BOM identity, complete polarity chain (datasheet terminal→symbol pin→footprint pad→pad net→package→exported silk→assembly placement), and package artifacts. Test verifier with injected defects; unavailable = BLOCKED.
+- Exact BOM identity: manufacturer, full MPN, LCSC C-code, package drawing, footprint revision, electrical ratings, approved substitution list; reconcile procurement BOM; `SS54`/`XL1509` family shorthand insufficient; substitution requires a new Gate run.
+- Courtyard: overlap pairs = 0 hard (body+pads+datasheet max dimensions/tolerance); 2 mm body gap is a recommended value only for non-critical parts; switching-loop/decoupling parts prioritise electrical distance with documented solder order/iron access. T10 covers model coverage, connector mating, screw head/tool access, tolerance.
+- Operating envelope: min/nom/max matrix incl. VIN after series drop, VOUT, load 0–max, ambient, startup, transient, ripple, inductor peak `Iout+ΔI/2` with tolerance/current limit; MLCC effective C after DC bias; tantalum ≥2×; IC/diode power/thermal; cap ripple current; low-VIN margin calculation.
+- Power-layout review: actual commutation loop, ground return per layer, SW copper area, FB pickup/separation, cap current paths, U1/D2 thermal; loop area numeric or ≤ reference design; not satisfied by 3 mm rule or pour alone.
+- Interface contract: mating-side pin map, voltage/current domain, direction, backfeed, connector interchangeability/reverse insertion; identical J1/J2 needs keying/distinct connector or recorded risk control.
+- Release order: T8 → T9 DFM on candidate Gerber/drill (clean revision dir + CAM) → T10b 3D → T11 package verification/hashes/release without regenerate → Gate D; T12 first-article post-fab (unpowered check, current-limited low-voltage start, load/temp, EN, ripple/overshoot, thermal, integration; polarity fix restarts). Any layout/copper change reruns from T8. Overwrite refusal (`saveFileToFileSystem` false) must be caught; unavailable external JLCDFM/truncated report = BLOCKED, never PASS.
+- Inspection profiles: switching_power requires polarity/ratings/power-layout/first-article; non-HS 90° advisory; stitching by return-path coverage not grid; trace width needs current/copper/length/layer/temp/drop inputs; USB 90 Ω only if USB present.
+
+**v5 authoritative layer (2026-12-27; supersedes conflicting v4.1 rules):**
+- Precedence `workflow_v5 > workflow_v4_1 > workflow_v4 > workflow_v3`; see `docs/pcb-numbers.json` → `workflow_v5`, `docs/easyeda-workflow.md` §v5, `docs/pcb-design-guardrails.md` §20, tickets `memory-bank/plans/2026-12-27-pcb-workflow-v5/tickets.md`.
+- Gate 0 tool/API qualification + unit/coverage fixtures before real projects; empty/partial = BLOCKED not PASS. Live qualification remains BLOCKED until a real `eep` or `lceda` run; record which CLI/app was used.
+- Asking state before T1: after Gate B ask `manual_draft_user` vs `ai_automatic`; no silent default. Stay `AWAITING_USER` until recorded in `design/user-decisions.json` (`scripts/pcb_v5/user_decision.py`); both modes keep all T1–T11 gates and human package approval.
+- Gate A additive profiles (`passive_carrier`, `digital_module`, `esp32_carrier`, `ldo_power`, `buck_power`, `rf_high_speed`, `enclosure_dependent`); unknown/empty = FAIL.
+- Freeze independent electrical contract/`design/assertions.json` before schematic; deterministic verifier checks exact MPN/package, role-specific polarity, required/forbidden, ERC, voltage domain, backfeed, logic thresholds, combined pulls, USB endpoint, keying. Author cannot self-certify.
+- Evidence records bind revision/artifact/rule/verifier/editor hashes, raw evidence, coverage and status `PASS|FAIL|BLOCKED|UNKNOWN|N/A`; typed changes invalidate downstream evidence per `workflow_v5.invalidation_graph`; human approves exact package hash.
+- Downgraded: non-HS 90° advisory, no universal 2-via signal cap, stitching by return-path coverage, five-zone example only, unexplained single-pin nets, verified copper trunk allowed, 2 mm gap non-critical recommendation only, 0.25 mm USB skew project target (FS waiver ≤5 mm), total-via >20% investigation trigger.
+- Offline checks: `python3 -m unittest discover -s evals/pcb_v5 -p 'test_*.py' -v` and `./evals/eval-pcb-numbers.sh`; external EDA/DFM/hardware items stay `BLOCKED` until executed.
+
+Deliver with status tag `source-only` / `offline-verified` / `live-verified`.

@@ -1,0 +1,23 @@
+{
+  "board": "xl1509_buck_reference",
+  "revision": "B",
+  "components": {
+    "D1": {"mpn": "SS36", "package": "SMA", "terminals": {"A": "VIN_RAW", "K": "VIN"}},
+    "D2": {"mpn": "SS36", "package": "SMA", "terminals": {"A": "GND", "K": "SW"}},
+    "D3": {"mpn": "green_led", "package": "0603", "terminals": {"A": "LED_A", "K": "GND"}},
+    "C1": {"terminals": {"+": "VIN", "-": "GND"}},
+    "C3": {"terminals": {"+": "VOUT", "-": "GND"}},
+    "U1": {"mpn": "XL1509-5.0E1", "package": "SOP-8", "pins": {"1": "VIN", "2": "SW", "3": "VOUT", "4": "EN", "5": "GND", "6": "GND", "7": "GND", "8": "GND"}}
+  },
+  "nets": {
+    "VIN_RAW": ["J1.1", "D1.A"],
+    "VIN": ["D1.K", "C1.+", "U1.1"],
+    "SW": ["U1.2", "D2.K", "L1.1"],
+    "VOUT": ["U1.3", "L1.2", "C3.+", "J2.1"],
+    "GND": ["J1.2", "D2.A", "D3.K", "C1.-", "C3.-", "U1.5", "U1.6", "U1.7", "U1.8"],
+    "EN": ["U1.4", "R1.1", "TP5.1"],
+    "LED_A": ["D3.A", "R2.2"]
+  },
+  "connections": [],
+  "electrical": {"rails": {}, "pulls": {}, "net_pullup_rails": {}, "usb": {}, "logic": [], "backfeed": []}
+}

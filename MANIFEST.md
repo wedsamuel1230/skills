@@ -1,6 +1,6 @@
 # Skill manifest
 
-Snapshot date: 2026-11-30. Source: `~/.omp/agent/skills` unless noted. 18 skills.
+Snapshot date: 2026-11-30; EasyEDA skills added 2026-12-26. Source: `~/.omp/agent/skills` unless noted. 22 skills.
 
 Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cross-stage roles: Setup, Intake, Boundary, Cross-stage.
 
@@ -24,6 +24,10 @@ Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cro
 | `triage` | Intake | Upstream per `SKILL.md` | Categorize incoming bugs and requests into agent-ready briefs |
 | `codebase-design` | Cross-stage | Upstream per `SKILL.md` | Module interfaces, seams, deep modules |
 | `writing-for-agents` | Cross-stage | Upstream per `SKILL.md` | Write skills and agent instructions that hold up |
+| `easyeda-api` | Reference | easyeda/easyeda-api-skill v2.0.1, MIT | EasyEDA Pro extension API reference and API knowledge |
+| `easyeda-format` | Reference | easyeda/easyeda-format-skill v2026-12-24, Apache-2.0 | Offline EasyEDA format generation, schemas and validator |
+| `easyeda-agent` | Reference | zhoushoujianwork/easyeda-agent v1.27.0, MIT | EasyEDA Pro decision layer: requirements, rules, verification |
+| `pcb-layout-design` | Reference | zhbi98/pcb-layout-design, main | PCB placement, routing and review rules |
 
 Old stage names (Memory load, Grill, Spec, Tickets, Implement, Review, Memory write-back) map one-to-one onto the new names; see `PIPELINE.md`.
 

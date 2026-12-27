@@ -1,0 +1,16 @@
+{
+  "check_id": "V5.FIXTURE.COURTYARD",
+  "design_revision": "B",
+  "artifact_digest": "cce9849e873872c5296263d21310d7459033949552ee091a1b54d866d24d3255",
+  "rule_digest": "143bcb7a90cce4c540d9a85830591c20d67800391da34452188c5965e55de04d",
+  "verifier_version": "1.0.0",
+  "editor_version": "fixture-offline",
+  "method": "geometry_readback",
+  "measurement": {"from": "C3", "to": "C4", "net": "n/a", "quantity": "overlap_pairs", "value": 0, "unit": "pairs"},
+  "acceptance": {"operator": "==", "limit": 0},
+  "coverage": {"expected": 2, "measured": 2},
+  "status": "PASS",
+  "raw_evidence": "raw/measure.json",
+  "timestamp": "2026-12-28T00:00:00+08:00",
+  "scope": ["courtyard", "distances"]
+}

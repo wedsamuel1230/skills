@@ -31,7 +31,7 @@ passed = 0
 for i, case in enumerate(cases, 1):
     prompt = (
         "You are routing one request. Reply with exactly one command name from this list, "
-        "and nothing else: pipeline, setup, recover, discover, define, plan, build, verify, converge, learn.\n\n"
+        "and nothing else: pipeline, setup, recover, discover, define, plan, build, verify, converge, learn, easyeda.\n\n"
         f"Request: {case['prompt']}"
     )
     proc = subprocess.run(
@@ -42,7 +42,7 @@ for i, case in enumerate(cases, 1):
     )
     chosen = ""
     for token in re.findall(r"[a-z]+", proc.stdout.lower()):
-        if token in {"pipeline", "setup", "recover", "discover", "define", "plan", "build", "verify", "converge", "learn"}:
+        if token in {"pipeline", "setup", "recover", "discover", "define", "plan", "build", "verify", "converge", "learn", "easyeda"}:
             chosen = token
             break
     ok = chosen == case["command"]

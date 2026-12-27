@@ -1,0 +1,105 @@
+PASS  jlcpcb 2L min trace 0.10 mm
+PASS  jlcpcb 2L via hole 0.15 mm
+PASS  jlcpcb 2L annular recommended 0.25 mm
+PASS  jlcpcb copper-to-edge 0.2 mm
+PASS  jlcpcb silkscreen 0.15 mm / 1.0 mm
+PASS  ipc2221 1A external 0.30 mm
+PASS  ipc2221 3A external 1.37 mm
+PASS  mlcc CL10A106KP8NNNC @5V ~2.8 uF
+PASS  jlcpcb BOM max 200 refs per line
+PASS  jlcpcb min designator spacing 0.2 mm
+PASS  decoupling max between 2-10 mm (stale 15 mm fails)
+PASS  decoupling ordering 100nF <= generic <= 10uF+
+PASS  decoupling 100nF max between 1-5 mm
+PASS  decoupling 10uF+ max between 3-10 mm
+PASS  ldo io cap max between 1-5 mm
+PASS  decoupling measurement metric names pad-center
+PASS  v3 strapping policy is per-board
+PASS  ESP32-S31 strapping kept as example only
+PASS  v3 routing usb skew is project target
+PASS  v3 routing USB via defaults 0/2/4
+PASS  v3 routing signal via excludes GND/thermal/power
+PASS  v3 routing pour says dual GND pours stitched
+PASS  usb2 differential 90 ohm
+PASS  high-speed intra-pair skew in 0.1-1.27 mm
+PASS  USB2 board skew is not painted as USB spec
+PASS  USB2 2-layer impedance not controlled
+PASS  USB2 HS on 2-layer forbidden
+PASS  USB2 0.25 mm target and 1.27 mm hard/waiver
+PASS  USB2 via defaults 0/2/4 and symmetry
+PASS  USB2 corridor void clearance 1.5 trace widths
+PASS  USB2 corridor exempts datasheet SMD pad voids
+PASS  USB2 peripheral 100 mm labeled vendor limit
+PASS  stitching corridor exempts datasheet SMD pad voids
+PASS  spi characteristic 50 ohm
+PASS  spi length match 100 mil
+PASS  spi series resistor <=5 mm from driver
+PASS  buck input cap <=3 mm
+PASS  buck SW node path <=4 mm
+PASS  buck SW copper <=100 mm2
+PASS  crystal trace <=5 mm
+PASS  crystal stray capacitance 0.3-0.5 pF/mm
+PASS  schematic gates v3 present and starting_value
+PASS  schematic five-zone map
+PASS  schematic label overlap / title block / one-pin / expected diff all zero max
+PASS  schematic title block checked first
+PASS  schematic overlap method names measured + PENDING
+PASS  schematic component-overlap unchecked 0 + blind review
+PASS  stitching vias present and starting_value
+PASS  stitching target 3-6 mm and hard max >= target <=12
+PASS  stitching keepout 0 and USB corridor 0
+PASS  stitching metric names nearest-neighbor
+PASS  stitching reports island count and separates via counts
+PASS  stitching API marked UNVERIFIED
+PASS  buttons present and starting_value
+PASS  buttons same board edge
+PASS  buttons pair centre in 10-50 mm
+PASS  buttons body gap min 2-15 and preferred >= min
+PASS  buttons edge target and conditional max ordered
+PASS  buttons finger access + chord + mated tests
+PASS  debug/test points present and starting_value
+PASS  debug header edge, dual-row even pins, <=75 mm
+PASS  required test points include rails/EN/BOOT/UART0
+PASS  test pad >=0.8 mm and pitch >=1.27 mm
+PASS  antenna keepout requires dimensions and never shrink
+PASS  antenna clean/housing zone 15 mm official value
+PASS  antenna keepout zero copper/track/via/component all layers
+PASS  antenna no metal shell, IPEX all-layers clear
+PASS  antenna source names datasheet + hardware guidelines
+PASS  antenna S31 unlabelled margins marked open
+PASS  antenna measurement method named
+PASS  workflow v3 ticket model S1-S6/T1-T8
+PASS  workflow v3 WIP=1, named evidence, fail-stop
+PASS  workflow v3 threshold policy mentions Gate A + starting_value
+PASS  workflow v3 recurrence rule exists
+PASS  workflow v3 unverified list covers label/stitch/antenna/2-layer
+PASS  guardrails cover schematic gates S1-S6 + T1-T8
+PASS  guardrails mention stitching nearest-neighbor/keepout
+PASS  guardrails mention title-block + label overlap
+PASS  guardrails mention starting_value + UNVERIFIED
+PASS  guardrails mention hardware design guidelines antenna rule
+PASS  guardrails mention fail-stop + recurrence
+PASS  guardrails mention 5.1k CC + buttons gap
+PASS  guardrails evidence checklist extended
+PASS  workflow doc says v3 hard gates
+PASS  workflow doc ticket model S1-S6/T1-T8
+PASS  workflow doc USB skew is project target
+PASS  workflow doc USB 0 preferred/2/4 + corridor
+PASS  workflow doc antenna hardware guidelines
+PASS  workflow doc starting_value + UNVERIFIED
+PASS  workflow doc buttons + debug rules
+PASS  runbook mentions startAutoLayout and vision check
+PASS  runbook v3 ticket order/fail-stop
+PASS  runbook v3 templates + research notes
+PASS  runbook v3 gates mention hardware guidelines/stitching
+PASS  runbook mentions UNVERIFIED + starting_value
+PASS  command mentions mandatory-adaptive S1-S6/T1-T8
+PASS  command mentions UNVERIFIED + starting_value
+PASS  command mentions title-block / measured check
+PASS  Gate A rule template exists and covers class/status/waiver
+PASS  S/T ticket template exists and covers S1-S6/T1-T8/evidence/fail
+PASS  dfm doc has BOM/CPL contract and 200 refs
+PASS  auto-place vision screenshot exists
+PASS  auto-place vision report exists
+
+103 passed, 0 failed

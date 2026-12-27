@@ -1,0 +1,19 @@
+{
+  "revision": "B",
+  "format": "gerber-excellon-fixture",
+  "required_files": ["top.gtl", "bottom.gbl", "outline.gko", "legend.gto", "drill-PTH.drl", "drill-NPTH.drl"],
+  "expected_layers": ["Copper,L1,Top", "Copper,L2,Bot", "Profile,NP", "Legend,Top"],
+  "board_mm": [20.0, 10.0],
+  "board_tolerance_mm": 0.5,
+  "antenna_keepout_mm": {"x0": 30.0, "y0": 0.0, "x1": 40.0, "y1": 10.0},
+  "drill_pth_count": 2,
+  "drill_npth_count": 2,
+  "files": {
+    "top.gtl": "954b86a4615e5c15b907457ad4e3a2aed99f3fa608ac1be1268527104cc1eca9",
+    "bottom.gbl": "3d612a3e4e00251e4e95d9b9b78414994c0a9c7e6c883055f1b504757dbfbc81",
+    "outline.gko": "82fb5514d9eff5d2d344a8219040bd6009d475756fe694d0a572b17e1e76cfe4",
+    "legend.gto": "87a55b693b8b17d8bf3dea52fcedc521265fee0ab0951b999107cdb73bdbfef3",
+    "drill-PTH.drl": "4d627f8b47bc448c48d84183a887f4241d2f2ba911ae839aff4705dba45b9964",
+    "drill-NPTH.drl": "2521b1c8a381018813b97e4ea89760b7536c6491a9e5b2c30d796b9bb200640d"
+  }
+}

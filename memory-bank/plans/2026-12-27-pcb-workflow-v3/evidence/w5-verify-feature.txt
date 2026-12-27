@@ -1,0 +1,9 @@
+PASS  F1 PCB numbers eval passes with v3 schema and fixed stale 15 mm check
+PASS  F2 pcb-numbers.json parses and new v3 sections + templates exist
+PASS  F3 Workflow and guardrails contain v3 gates, S1-S6/T1-T8, schematic zone/title-block rules
+PASS  F4 Runbook and /easyeda command contain ticket fail-stop, templates, starting-value and unverified conventions
+PASS  F5 W1-W4 and GLM recheck evidence files exist and are non-empty
+PASS  F6 Seven research notes and discovery/spec/tickets/plan/verification exist
+PASS  F7 Convergence says converged and verification checklist has no unchecked item
+PASS  F8 Memory bank validates after Learn records
+PASS  F9 Full repository verification suite passes
