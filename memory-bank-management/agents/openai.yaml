@@ -1,0 +1,3 @@
+interface:
+  display_name: "Memory Bank Management"
+  short_description: "Keep memory-bank/ recoverable and concise across sessions"

@@ -2,7 +2,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-python3 - <<'PY'
+"${PYTHON:-python3}" - <<'PY'
 import json
 import pathlib
 import sys

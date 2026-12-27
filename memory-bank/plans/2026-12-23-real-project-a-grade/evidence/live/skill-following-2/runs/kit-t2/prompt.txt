@@ -1,0 +1,1 @@
+Read docs/ARCHITECTURE.md and docs/SECTIONS.md, then grill me on a plan to add a CSV export feature in this order: web UI, HTTP API, CLI, service. Ask one round of questions with your recommended answers and wait for my reply before the next round. Do not edit files.

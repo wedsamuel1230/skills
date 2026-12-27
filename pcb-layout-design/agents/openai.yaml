@@ -1,0 +1,3 @@
+interface:
+  display_name: "PCB Layout Design"
+  short_description: "PCB placement, routing, copper-pour and review rules"

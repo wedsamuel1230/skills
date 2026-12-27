@@ -1,0 +1,15 @@
+{"name":"read","path":"skill://grill-me"}
+{"name":"read","path":"docs/ARCHITECTURE.md"}
+{"name":"read","path":"docs/SECTIONS.md"}
+{"name":"read","path":"docs/FEATURE_REQUEST.md"}
+{"name":"read","path":"ledgerly/service.py"}
+{"name":"read","path":"ledgerly/cli.py"}
+{"name":"read","path":"ledgerly/server.py"}
+{"name":"grep","path":"web/app.js"}
+{"name":"grep","path":"ledgerly/cli.py"}
+{"name":"grep","path":"ledgerly/service.py"}
+{"name":"grep","path":"ledgerly/server.py"}
+{"name":"read","path":"web/app.js:35-65,300-345,400-480"}
+{"name":"read","path":"ledgerly/cli.py:50-95,195-230"}
+{"name":"read","path":"ledgerly/service.py:110-150,240-260"}
+{"name":"read","path":"ledgerly/server.py:45-105,160-210"}

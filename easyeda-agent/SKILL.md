@@ -1,6 +1,6 @@
 ---
 name: easyeda-agent
-description: "通过本地 easyeda CLI、daemon 和连接器操作嘉立创EDA专业版（EasyEDA Pro）：依据需求与真实器件数据设计原理图、布局布线 PCB，并回读连接、几何、DRC 与保存结果。适用于已有工程操作及参数化电路设计。"
+description: "Design and verify EasyEDA Pro schematics and PCBs. Do not use for API lookups. \u5ee3\u6771\u8a71\uff1a\u7528 EasyEDA \u8a2d\u8a08\u96fb\u8def\u677f\u3002"
 license: MIT
 metadata:
   author: zhoushoujianwork

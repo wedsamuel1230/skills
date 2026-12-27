@@ -1,0 +1,3 @@
+interface:
+  display_name: "EasyEDA Format"
+  short_description: "Generate EasyEDA schematic/PCB/symbol/footprint format data"

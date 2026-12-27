@@ -1,6 +1,6 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
+description: "Manual-only. Run a retrospective on a coding session and suggest improvements to the agent environment for future runs. Use when asked for a session retro. Do not use for code review, debugging, or the memory-bank session record. \u5ee3\u6771\u8a71\uff1a\u540c\u6211\u505a\u500b session retro\u3002"
 disable-model-invocation: true
 ---
 

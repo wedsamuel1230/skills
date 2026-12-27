@@ -1,0 +1,49 @@
+I read both docs, the linked `FEATURE_REQUEST.md`, and the current filter/export handlers. **Round 1:**
+
+❓ **Q1** - **Ordering vs. dependency direction**: You requested web UI → HTTP API → CLI → service, but the documented dependency direction is UI → HTTP → service, with the CSV formatter owned by the service. Literal UI-first code would require a nonexistent endpoint or temporary stubs. Do you mean **(a)** specify/review surfaces in that order while landing code bottom-up, or **(b)** literally edit/commit in that order with stubs?
+
+➡️ **Recommended:** (a). Settle the UI behavior and HTTP contract first, then implement **service → HTTP → web UI → CLI** without stubs. I’ll present and verify the completed surfaces in your UI → HTTP → CLI → service order.
+
+---
+
+❓ **Q2** - **CSV business contract**: Should we freeze `FEATURE_REQUEST.md` exactly: seven columns (`id,date,account_id,kind,category,description,amount`), newest-first `(date, id)` ordering, **unsigned positive** major-unit amounts (1,250 cents → `12.50`, with `kind=expense` carrying direction), UTF-8, `\n`, no BOM, trailing newline, header-only when empty, and no account name/currency columns—or do you want deviations such as negative expenses?
+
+➡️ **Recommended:** Freeze it exactly as written. No signed amounts and no extra columns.
+
+---
+
+❓ **Q3** - **Spreadsheet formula injection**: Descriptions or categories beginning with `=`, `+`, `-`, or `@` can be interpreted as formulas by Excel. Neutralizing them would conflict with “Text is preserved as stored.” Do we preserve the text and document the risk, or alter leading characters?
+
+➡️ **Recommended:** Preserve text unchanged and document the risk. This is local, single-user data, and silent mutation would break fidelity and round-tripping.
+
+---
+
+❓ **Q4** - **UI filter snapshot**: Should **Export CSV** use the last successfully applied category/kind query that produced the visible table, or the raw values currently sitting in the form before the user presses Apply? Kind changes currently auto-apply; typed category changes do not.
+
+➡️ **Recommended:** Use the **last successfully applied query**, stored in UI state. The export then always matches the visible table, even if the user has typed an unapplied category. Add a short accessible hint that the export follows the table’s applied filters.
+
+---
+
+❓ **Q5** - **HTTP edge contract**: Should the endpoint use the fixed attachment name `ledgerly-transactions.csv`, with no date or user-supplied suffix, and treat `/api/transactions/export.csv` as GET-only so dispatched non-GET methods return `405` JSON with `Allow: GET` instead of the current unknown-route `404`? All responses should carry `Cache-Control: no-store`.
+
+➡️ **Recommended:** Yes: fixed filename, route-specific `405` with `Allow: GET`, and `no-store` on success and errors. Leave other routes unchanged.
+
+---
+
+❓ **Q6** - **CLI file and error behavior**: For CSV written with `-o FILE`, should stdout be empty and one confirmation line go to stderr (`Exported CSV to <path>`), with CSV-to-stdout emitting only CSV? Also, should CSV-only filter flags supplied with `--format json` be rejected with exit code `2` rather than silently ignored?
+
+➡️ **Recommended:** Yes. Write the file first, print `Exported CSV to <path>` to stderr, keep stdout empty, and overwrite existing files like JSON export. Reject CSV-only filters in JSON mode with an `error:` message and exit `2`. Preserve all existing JSON behavior.
+
+---
+
+❓ **Q7** - **Filter scope and parity**: Should we add no new filter controls or filter types—service/API/CLI support exactly the existing five list filters, and the web UI exports only the category and kind filters it owns? Also, should an unmatched `account_id` produce a header-only CSV rather than a `404`, matching `list_transactions`?
+
+➡️ **Recommended:** Yes. Keep future amount-range/date/account UI filters out of scope, and reuse `list_transactions` filtering semantics exactly, including an empty result for an unmatched account.
+
+---
+
+❓ **Q8** - **UI acceptance evidence**: The repo has no browser test harness and no third-party dependencies. Should UI acceptance be a documented manual browser pass plus `node --check web/app.js` when Node is available, instead of adding Playwright or jsdom?
+
+➡️ **Recommended:** Yes. Cover CSV formatting, filtering, CLI, and HTTP in Python tests; manually verify the browser download, filter matching, disabled state during preparation, and accessible error handling.
+
+Reply with your answers, and I’ll wait for your reply before the next round.

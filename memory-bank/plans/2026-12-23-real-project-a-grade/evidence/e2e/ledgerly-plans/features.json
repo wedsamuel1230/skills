@@ -1,0 +1,67 @@
+{
+  "feature": "2026-12-23-csv-export",
+  "updated": "2026-12-23",
+  "rule": "Flip passes to true only with recorded evidence. Never delete or edit a check to make it pass.",
+  "items": [
+    {
+      "id": "F1",
+      "description": "Service CSV contract: exact header, newest-first rows, ISO dates, two-decimal major-unit amounts, stdlib quoting for comma/quote/newline, LF endings, no BOM, trailing newline, no budgets/opening balances.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F1"],
+      "passes": true
+    },
+    {
+      "id": "F2",
+      "description": "Filter Parity: export filters (account, case-insensitive category, kind, inclusive dates) match list_transactions order/selection; invalid kind/date/range/blank category raise ValidationError.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F2"],
+      "passes": true
+    },
+    {
+      "id": "F3",
+      "description": "Empty results still return exactly the header row plus newline.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F3"],
+      "passes": true
+    },
+    {
+      "id": "F4",
+      "description": "Description newline policy: accept LF, normalize CRLF/CR to LF, reject other ord<32 control characters, keep category and account-name control ban, no schema bump.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F4"],
+      "passes": true
+    },
+    {
+      "id": "F5",
+      "description": "JSON export unchanged: export_snapshot integrity, default CLI export and --format json match, JSON file confirmation stays on stdout.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F5"],
+      "passes": true
+    },
+    {
+      "id": "F6",
+      "description": "CLI CSV modes via real subprocess raw bytes: exact LF UTF-8 stdout matching service bytes (no CR/BOM), UTF-8 LF file with exact stderr confirmation and empty stdout, filters, empty header-only file, invalid filters exit 2 with error:, storage error exit 1.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F6"],
+      "passes": true
+    },
+    {
+      "id": "F7",
+      "description": "HTTP CSV endpoint: 200 with text/csv; charset=utf-8, fixed attachment filename, no-store, byte length, no BOM/CR; filter parity; empty header; invalid 400 JSON; storage 500; method 404/405; static routing intact.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F7"],
+      "passes": true
+    },
+    {
+      "id": "F8",
+      "description": "Web UI wiring: Export CSV type=button control and Visible Filters hint in Transactions form; shared query helper; Blob download named ledgerly-transactions.csv with revoked URL; disabled/aria-busy while preparing; accessible error path; no external libraries; layout grid prevents mobile overflow (scripted 390px check).",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F8"],
+      "passes": true
+    },
+    {
+      "id": "F9",
+      "description": "Docs match behavior: README, ARCHITECTURE, SECTIONS, FEATURE_REQUEST, GLOSSARY and ADRs describe flags, raw-byte CLI stdout, endpoint/headers, Visible Filters, newline rules, status and 60-test count with no stale claims.",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F9"],
+      "passes": true
+    },
+    {
+      "id": "F10",
+      "description": "Full repository check suite passes (compile in memory, 60 unittest tests, CLI --help smoke).",
+      "check": ["{python}", "memory-bank/plans/2026-12-23-csv-export/verify_gates.py", "F10"],
+      "passes": true
+    }
+  ]
+}

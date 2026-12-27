@@ -1,0 +1,90 @@
+I read the request, then checked the code it lands in (`service.py`, `cli.py`, `server.py`, `web/app.js`, `web/index.html`, the tests, and the docs) before framing the questions. A few facts that shape the frontier:
+
+- `list_transactions` already owns validation, case-insensitive category filtering, inclusive date bounds, and `(date, id)` descending order.
+- `models._clean_text` rejects every character with `ord < 32`, and `Transaction` validates through it — so a stored/constructed description **cannot contain `\n` or `\r`**, even via `from_dict`/storage load. The request’s “description containing a newline round-trips” test cannot pass through the public service API without changing a domain invariant.
+- `format_money` adds `$` and thousands separators (`1,234.50`), so it is not the CSV amount formatter.
+- CLI tests capture output with `redirect_stdout(io.StringIO())`; `_cmd_export` prints `Exported ledger to …` to stdout for JSON file writes. Real Windows stdout text mode translates `\n` to `\r\n`, which `StringIO` hides.
+- On the server, unknown POST/PUT API paths currently raise `NotFoundError` → `404`; only DELETE/PATCH get `405`, with `Allow: GET, POST, PUT`. `api()` in the UI always parses JSON, so CSV download needs its own fetch path.
+- In the UI, changing Kind immediately reloads the table; changing Category only takes effect on Apply. `#transactions-error` already has `role="alert"`.
+
+---
+
+❓ **Q1** - **Service shape: reuse `list_transactions`, then a pure renderer**: Should `export_transactions_csv(...)` simply call `self.list_transactions(...)` with the same arguments and pass the returned frozen `Transaction` list to a pure module-level renderer (e.g. header + row formatting and `csv.writer`) so filters, validation, and ordering can never drift from the list endpoint? We would serialize after `list_transactions` releases the lock; the returned transactions are frozen, so the set is still a consistent snapshot.
+
+➡️ Yes: one filtering implementation, one pure CSV renderer in `service.py` using `csv.writer` with `lineterminator="\n"`, `io.StringIO(newline="")`, and minimal quoting. No duplicate filter logic.
+
+---
+
+❓ **Q2** - **Newline quoting test vs. the domain invariant**: Since `_clean_text` rejects control characters, no real `Transaction` can contain a newline. How do you want to satisfy the request’s “comma, double quote, and newline round-trips” test? Options: **(a)** keep the invariant, test comma + double-quote end-to-end through the service, and test newline quoting at the pure renderer seam using raw field strings, recording this deviation in `FEATURE_REQUEST.md`; **(b)** relax `_clean_text` to permit newlines in descriptions (changes a domain invariant and touches CLI/UI/HTML display); **(c)** drop the newline test and document why.
+
+➡️ (a). Do not weaken `_clean_text`; test newline quoting directly on the renderer with a raw row (option (a) presumes the renderer seam from Q1 — if you reject Q1, choose (c)). Yes?
+
+---
+
+❓ **Q3** - **Unsigned amounts, no thousands separators**: Should the `amount` column always be the positive magnitude as stored (`1250` → `12.50`, `100` → `1.00`), with the `kind` column carrying income/expense direction, and no thousands separators (`123450` → `1234.50`, not `1,234.50`)? This means using integer arithmetic (`cents // 100` + `cents % 100`) rather than `format_money`.
+
+➡️ Yes: unsigned two-decimal magnitude, no currency symbol, no commas, no `format_money` reuse. (The spec’s examples and test bullet point this way; confirm you do not want negative expenses.)
+
+---
+
+❓ **Q4** - **Reject list filters when exporting JSON**: For `ledgerly export` with `--format json` (or the default), should passing any of `--account`, `--category`, `--kind`, `--from`, `--to` fail with a `ValidationError` → `error:` on stderr, exit `2`, rather than silently ignoring them? JSON snapshots are unfiltered by definition.
+
+➡️ Yes: reject them explicitly. Silently accepting filters that do nothing is the worst option.
+
+---
+
+❓ **Q5** - **Invalid `--kind` on the CLI**: Should the new export filter arguments mirror `list` by using argparse `choices=("income", "expense")` for `--kind`? That produces exit `2` for an invalid kind with argparse’s `usage:` plus `... error: argument --kind: invalid choice...` on stderr — same as `list` today. The alternative is omitting `choices` and letting the service raise `ValidationError`, giving a bare `error: kind filter must be...`.
+
+➡️ Yes: mirror `list` with `choices`. Tests should assert exit `2` and `"error:" in stderr` (not necessarily `startswith("error:")`) for bad `--kind`, and `startswith("error:")` for bad dates/inverted ranges that come from the service.
+
+---
+
+❓ **Q6** - **CSV file confirmation stream and wording**: In CSV mode with `-o FILE`, where should the human confirmation go and what should tests assert? Recommendation: send a single confirmation to **stderr** and leave stdout empty; use a fixed message like `Exported 2 transactions to december.csv` (singular-aware). For CSV to stdout, write no confirmation at all. Leave JSON mode’s existing `Exported ledger to PATH` on stdout untouched.
+
+➡️ Yes: stderr confirmation for CSV file writes, fixed plural-aware wording, no confirmation in CSV stdout mode; document the wording in README.
+
+---
+
+❓ **Q7** - **Guarantee LF and UTF-8 on real stdout across platforms**: `sys.stdout.write(csv_text)` will emit `\r\n` on Windows because text mode translates newlines, and `StringIO` tests will not catch it. Should CSV stdout be written as UTF-8 bytes to `sys.stdout.buffer` when present (falling back to `sys.stdout.write` only for `StringIO`-like captures), flushed, with a CSV stdout test that redirects to `TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="")` and asserts the raw bytes contain no `\r\n` and round-trip UTF-8 text? File output would likewise use `write_bytes` or `write_text(..., encoding="utf-8", newline="\n")`.
+
+➡️ Yes: write bytes for real stdout, keep a narrow fallback for test `StringIO` objects, and add byte-level coverage (including a non-ASCII description) rather than letting the test harness mask Windows translation.
+
+---
+
+❓ **Q8** - **Unsupported methods on the CSV path**: `POST`/`PUT` to `/api/transactions/export.csv` currently fall through to the unknown-route path and return `404`, while DELETE/PATCH return `405` with `Allow: GET, POST, PUT`. Should we special-case this path to return `405` JSON `{"error": "method not allowed"}` with `Allow: GET` for POST/PUT/DELETE/PATCH, while preserving existing behavior for all other routes?
+
+➡️ Yes: explicit `405` with `Allow: GET` for any unsupported method on the export path; leave other routes’ existing 404/405 behavior unchanged.
+
+---
+
+❓ **Q9** - **Fixed attachment filename and exact CSV headers**: Should the response always use a fixed `Content-Disposition: attachment; filename="ledgerly-transactions.csv"` (no client-controlled suffix), alongside `Content-Type: text/csv; charset=utf-8`, `Cache-Control: no-store`, and `Content-Length` equal to the UTF-8 **byte** length? No dynamic filename, no BOM.
+
+➡️ Yes: fixed filename, exact headers, byte-length calculation; 400/500 errors continue through the existing JSON error path without attachment headers.
+
+---
+
+❓ **Q10** - **UI export uses live form inputs, not last-applied state**: Should clicking **Export CSV** read `#filter-category` (trimmed) and `#filter-kind` at click time, so the CSV reflects what is currently visible in the filter form even if Apply was not pressed? Add visible/title microcopy and a README note saying export uses the filters currently shown; Kind already auto-applies, so only an unapplied typed category can differ from the table.
+
+➡️ Yes: live input values plus documentation. Tracking last-applied filters and disabling the button when dirty is more state and more surprise, not less.
+
+---
+
+❓ **Q11** - **Download via `fetch` + `Blob`, not navigation**: Should the UI use a dedicated fetch path (not the JSON-only `api()` helper) with `Accept: text/csv`, query parameters built from the filters, and: on `!response.ok`, parse the JSON error and show it in `#transactions-error`; on success, use `response.blob()` + temporary object URL + `<a download="ledgerly-transactions.csv">` click + revoke; disable the button while preparing and restore it in `finally`; clear the error on success? Direct navigation cannot reliably show the 400 JSON error or enforce the disabled state and would risk leaving the page.
+
+➡️ Yes: `fetch` + `Blob` + temporary anchor, error surfaced in the existing alert area, button disabled during the request, no page reload, filters untouched.
+
+---
+
+❓ **Q12** - **Formula-injection risk accepted verbatim**: Descriptions/categories beginning with `=`, `+`, `-`, or `@` can be interpreted as formulas by spreadsheet software; preventing that requires mutating/prefixing text, which the spec forbids (“Text is preserved as stored; do not mutate descriptions”). Should we follow the spec, emit fields verbatim, and record the limitation in the docs rather than escaping?
+
+➡️ Yes: preserve raw text per spec; document the known spreadsheet formula-injection limitation in `FEATURE_REQUEST.md`/README rather than silently changing data.
+
+---
+
+❓ **Q13** - **Per-layer verification gates, docs last, final full check**: Keep your stated order `service → CLI → API → web UI`, but make each layer complete with its tests and run that module before moving on (`test_service.py`, `test_cli.py`, `test_server.py`), validate the UI with `node --check web/app.js` if available plus the manual browser flow from `SECTIONS.md`, then do one docs pass (README CLI/API/UI/test counts, `ARCHITECTURE.md` CSV flow and headers, `SECTIONS.md` ownership/routes/test counts/recipe, `FEATURE_REQUEST.md` status set to implemented only now with deviations), and finally run `python scripts/check.py` once after the last edit. No new browser-test dependency.
+
+➡️ Yes: layer-by-layer test gates in your order, docs after UI behavior is verified, one full `scripts/check.py` at the end (and `node --check` if Node is present). CLI and API are independent after the service, so swapping them changes nothing; keep the order you stated.
+
+---
+
+Answer by question number (or a blanket “yes” where you accept the recommendations). I’ll recompute the frontier from your answers and ask the next round — no files touched.

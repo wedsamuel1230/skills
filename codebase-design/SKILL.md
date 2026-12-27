@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+description: "Shared vocabulary for designing deep modules: interfaces, seams, testability, locality, and AI navigability. Use when designing a module interface or deciding where a seam goes. Do not use for domain terminology or ADRs, implementing code, or diff review. \u5ee3\u6771\u8a71\uff1a\u8a2d\u8a08 deep module \u5605\u754c\u9762\u3002"
 ---
 
 # Codebase Design

@@ -1,0 +1,41 @@
+I’ll start with the **web UI** layer; later rounds will cover the HTTP API, CLI, and service once these UI choices are settled.
+
+❓ **Q1** — **Which filters should the export button use?** Should **Export CSV** use the values currently visible in the category and kind inputs, or only the filters from the last applied table search?
+
+➡️ Use the currently visible input values, so clicking Export immediately reflects what the user sees. Also keep the download URL limited to `category` and `kind`, matching the existing table filters.
+
+---
+
+❓ **Q2** — **How should the download be triggered?** Should the UI fetch the CSV with `fetch()`, check for errors, then download a `Blob` via a temporary object URL, or simply navigate to the endpoint URL?
+
+➡️ Use `fetch()` + `Blob` + temporary object URL. This lets the UI surface API failures in the existing transactions error area, avoid navigating away from the page, and preserve current state.
+
+---
+
+❓ **Q3** — **What should happen when there are no matching transactions?** Should the UI still download a header-only CSV, or treat an empty result as an error or no-op?
+
+➡️ Download the header-only CSV returned by the API. Empty results are valid exports and match the CLI and service behavior.
+
+---
+
+❓ **Q4** — **How should the button behave during and after a request?** Should it be disabled while preparing the download, and should it remain enabled when the CSV is empty or the request fails?
+
+➡️ Disable it only while the request is in flight, then re-enable it in a `finally` path so failures and empty results do not leave the control stuck.
+
+---
+
+❓ **Q5** — **What should the UI do with filters while downloading?** Should changing filters during an in-flight export cancel or ignore the old request, or simply let the in-flight request finish using the filters captured at click time?
+
+➡️ Capture the filter values at click time and let that request finish; the button’s disabled state prevents duplicate clicks, and the download should correspond to the filters visible when the user clicked.
+
+---
+
+❓ **Q6** — **Should the UI include any additional export controls, such as an account filter or format selector?** Or should this stay a single **Export CSV** button using the existing category and kind filters?
+
+➡️ Keep it to one **Export CSV** button using only the existing category and kind filters. Account/date filters and format selection are not part of the current UI and should remain out of scope unless you want to expand the feature.
+
+---
+
+❓ **Q7** — **Where should the control live and what should its accessible behavior be?** Should it sit in the Transactions section beside the existing filter controls, with a clear label and the existing error region used for failures?
+
+➡️ Place **Export CSV** in the Transactions filter area, give it a clear accessible name, and report failures through the existing transactions error area rather than introducing a separate notification system.

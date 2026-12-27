@@ -1,0 +1,7 @@
+commit 492424c3dce1a6b7e85e8f4fa1470da959174f65
+Author:     implement-spec exercise <exercise@example.invalid>
+AuthorDate: Wed Dec 23 10:48:24 2026 +0800
+Commit:     implement-spec exercise <exercise@example.invalid>
+CommitDate: Wed Dec 23 10:48:24 2026 +0800
+
+    T2: add CLI count command with list filters and JSON output

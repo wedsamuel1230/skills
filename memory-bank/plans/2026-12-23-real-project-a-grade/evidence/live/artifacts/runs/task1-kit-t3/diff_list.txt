@@ -1,0 +1,8 @@
+Only in C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project: AGENTS.kit.md
+Only in C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project: MANIFEST.md
+Only in C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project: NOTICE.md
+Only in C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project: PIPELINE.md
+Only in C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project: RULES.kit.md
+Files C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/baseline/ledgerly/service.py and C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project/ledgerly/service.py differ
+Only in C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project: multi-session.md
+Only in C:/Users/samue/AppData/Local/Temp/tmp.TVSb9rLbv9/ab/runs/task1-kit-t3/project: single-session.md

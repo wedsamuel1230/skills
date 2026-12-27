@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: sync-skills
@@ -16,26 +17,70 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - uses: astral-sh/setup-uv@v5
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
 
       - name: Sync skill snapshots
         env:
           SKILLS_SYNC_TOKEN: ${{ secrets.SKILLS_SYNC_TOKEN }}
         run: python3 scripts/sync-skills.py
 
-      - name: Verify
-        run: ./scripts/verify.sh
-
-      - name: Commit and push
+      - name: Verify before commit
         run: |
+          python3 scripts/sync-skills.py --check
+          python3 scripts/verify.py
+
+      - name: Detect changes
+        id: changes
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No upstream changes."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --short
+          fi
+
+      - name: Open reviewed sync pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="chore/sync-skills-${GITHUB_RUN_ID}"
+          diffstat="${RUNNER_TEMP}/sync-diffstat.txt"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
           git add -A
-          if git diff --cached --quiet; then
-            echo "No upstream changes."
-            exit 0
-          fi
-          git commit -m "chore: sync bundled skills from upstream"
-          git push
+          git diff --cached --stat > "$diffstat"
+          git commit -m "chore: sync bundled skills from pinned upstream commits"
+          git push origin "$branch"
+          {
+            echo "Weekly snapshot sync from the pinned upstream refs in \`sources.json\`."
+            echo
+            echo "Changed files:"
+            echo '```'
+            cat "$diffstat"
+            echo '```'
+            echo
+            echo "Pinned sources:"
+            echo '```'
+            python3 -c 'import json; [print("- " + s["repo"] + " @ " + s["ref"]) for s in json.load(open("sources.json"))["sources"]]'
+            echo '```'
+            echo
+            echo "Review checklist:"
+            echo "- [ ] \`sources.lock.json\` matches the pinned commits"
+            echo "- [ ] Diff contains only upstream snapshot, LICENSE, or description-override changes"
+            echo "- [ ] \`scripts/sync-skills.py --check\` and \`scripts/verify.py\` passed before commit"
+            echo
+            echo "This workflow never pushes to \`main\`; merge requires human review."
+          } > pr-body.md
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore: sync bundled skills from upstream" \
+            --body-file pr-body.md

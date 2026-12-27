@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.
+description: "Manual-only. Move issues and external PRs through triage roles: categorise, verify, grill when needed, and write agent-ready briefs. Use when triaging tracker issues or PRs. Do not use for grilling the user's plan, implementing fixes, or writing specs and tickets. \u5ee3\u6771\u8a71\uff1a\u5e6b\u624b triage \u5462\u5572 issues\u3002"
 disable-model-invocation: true
 ---
 

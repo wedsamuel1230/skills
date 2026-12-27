@@ -1,90 +1,215 @@
 # Session Log
 
-## 2026-11-30 — v0.1.0
-**Objective:** Initialize memory bank
+## 2026-12-23 — Round-7 evidence integration: GLM-5.4 real-menu and implement-spec exercise
+
+**Objective:** Integrate the two new round-7 post-rating artifacts (second strong-model real-menu `opencode-go/glm-5.4` and temp-clone `implement-spec` exercise) into kit docs, evidence, verification and bank while keeping P as the rated tree at 85.0/B and leaving raw artifacts/Ledgerly unedited; no push.
 
 **Actions:**
-- Created memory-bank directory structure
-- Initialized core files from templates
+- Integrated **GLM-5.4 full real-menu**: `evals/results-live-2026-12-23-realmodel-glm-5.4.md` (8934 B, sha256 `13d6405a2f72191a6485e0e480f59d40fb14bb74e05d1f36919a63327be9a78b`; evidence copy same), `evidence/live/real-menu-glm-5.4-2026-12-23.md`, raw gzip `evidence/live/raw-live-realmodel-glm-5.4-2026-12-23.jsonl.gz` (5628 B, sha256 `9ec913428e115244f8fcc87a77b4f27dfcf47f309e55b818847be7fd45f35ed5`; 96 records/32 cases×3): 32/32 cases ≥0.5, **95/96 trials**, 0 errors/parse/`?`/timeouts, 36 manual-only skipped; one false-positive negative `memory-bank-management-neg-en-train` trial 3 chose `memory-bank-management` (case 2/3; memory-bank-management avg 0.92, other 7 skills 1.00); two strong models now 32/32 cases (DeepSeek 96/96; GLM 95/96); still synthetic 8-skill menu/single prompt. Integrated references into README/HANDOVER/README.payload/evals README/RATING-EVIDENCE/plan/tickets/risks/verification/activeContext/docs/evidence-history.
+- Integrated **implement-spec exercise** PASS (`evidence/implement-spec-2026-12-23.md`, raw unedited): temp Ledgerly baseline clone (`4174309`), branch `exercise/implement-spec`, T1→T2 vertical graph, two fresh `omp` sessions (`01a2a0ca...` T1 commit `7e7405e`/merge `10a3e1b`; `01a2a0cb...` T2 commit `492424c`/merge `00f5b77`), baseline 39 tests → T1 41 tests/15-15 contract → T2/final 44 tests/46-46 contract + `check.py` OK; closes exercise gap on temp clone only, not production Ledgerly; tracker/PR/code-review-agent steps skipped as recorded. Integrated into README/HANDOVER/evals README/RATING-EVIDENCE/plan/tickets/risks/verification (R11/R13/R14 + R18)/activeContext/docs/evidence-history/SESSION-INDEX.
+- Extended `scripts/verify.py` checks for round-7 artifacts (existence, 8934/5628 byte sizes, recorded SHA-256, docs references/honesty, GLM-96/96 overclaim probe) and updated SESSION-INDEX to 13 current + 11 archived; current rating remains 85.0/B at P (rater-6), next external fresh-context rating follows this final frozen tree; no Grade A/new rating claim.
+- Updated `evidence/docs-trim-2026-12-23.md` with round-7 integration/metrics/checks; raw files (GLM results/raw/report, implement-spec evidence, rater reports, review appends) untouched; no Ledgerly edits.
 
-**Verified:** none (initialization only)
-
-**Status:** ✅ Complete
-
----
-
-## 2026-11-30 — Portable skills kit v0.1
-**Objective:** Ship a portable skills repo with a seven-stage pipeline, memory bank, ratings, commands and zip.
-**Version:** v0.1.0
-
-**Actions:**
-- Bundled 18 core and dependency skills with an installer for omp, Claude Code and project-local agents.
-- Added the Recover -> Discover -> Define -> Plan -> Build -> Verify -> Learn pipeline.
-- Added discovery, research, principles, risks, verification and `features.json` artifacts.
-- Added `/pipeline` plus eight stage commands, three ADRs, `scripts/verify.sh` and CI.
-- Ran a structured rating and an independent verifier pass; commissioned a plain-agent rating.
-
-**Verified:** `./scripts/verify.sh` -> 47 passed, 0 failed; fresh `git archive` copy -> 47 passed, 0 failed; `bash -n install.sh` -> SYNTAX_OK; temp-HOME install -> 18 `SKILL.md` + 9 commands; `uv run memory-bank-management/scripts/validate_memory_bank.py .` -> valid; `unzip -t skills-2026-11-30.zip` -> no errors; commit `68d0edddf7b7ac4b7589fa518b27c9ef90c23e6c`.
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **342 passed, 0 failed** (exit 0; F1-F11); `verify.py --check docs` -> **96/0**; `--check closure` -> **14/0**; `--check context` -> **14/0**; `verify_feature.py 2026-12-22-mega-improvement` -> **F1-F11 PASS**; `eval_skills.py --static` -> **66/66**; `--outcome` -> **7/0/0**; `sync-skills.py --check` -> OK (17 skills, 2 sources, 17 overrides, 0 pending pins); `validate_memory_bank.py .` -> **118/0**; `bash -n` wrappers 5/5 OK; `python -m py_compile` install.py + 7 scripts OK; no caches. Raw gzip re-parsed: 96 records/32 cases, 0 errors, 95 passed, one `memory-bank-management-neg-en-train` trial 3 false-positive; raw gzip/results SHA-256 match recorded values.
 
 **Decisions:**
-- [DEC] Seven stage names replace the bespoke names; old names keep a mapping line.
-- [DEC] Plan artifacts are on demand under `memory-bank/plans/`; the always-on set stays four files.
-- [DEC] Evidence links a commit and a command result; `verify.sh` is the computational sensor.
-- [DEC] The headline rating comes from a fresh plain agent, not the author.
+- [DEC] Current recorded rating remains **85.0/B at P**; GLM-5.4 real-menu and implement-spec exercise are post-rating round-7 evidence, not a self-assigned new rating; no Grade A claim.
+- [DEC] Two strong models now 32/32 real-menu cases (GLM 95/96, one false positive), but still synthetic menu/single prompt; limits recorded; no 96/96 claim for GLM.
+- [DEC] implement-spec exercise is bounded temp-clone evidence (not production Ledgerly; tracker/PR/code-review-agent skipped); no overclaim.
+- [DEC] No push; raw reports/evidence and Ledgerly untouched.
 
-**Lessons:**
-- [LESSON] A format validator can pass a bank whose SESSION entry has no evidence; the reviewer catches it.
-- [LESSON] A rating is only credible when the artifact chain is committed and reproducible.
-
-**Artifact:** `../skills-2026-11-30.zip` (238 KB, 18 skills, 11 templates, 10 commands, page).
-
-**Status:** ✅ Complete
+**Status:** ✅ Round-7 evidence integrated in this tree; SESSION 13 entries (<20; index updated, no archive needed); checks green; P remains rated tree at 85.0/B; next external fresh-context rating follows this final frozen tree; no push.
 
 ---
 
-## 2026-11-30 — A-grade hardening
-**Objective:** Close the gaps the plain agents named: payload install, converge gate, trigger evals, optional context.
+## 2026-12-23 — External 87.0/B at R; round-8 archive-doc and project-table fixes
+
+**Objective:** Record independent external fresh-context verdict **87.0/100 (B)** at frozen commit R `cd6f05b2af4e756bba2c5ae382244d5e8f006d6f`, capture prompt/metadata, fix rater-7 F-01/F-02 (generic archive wording + stale-archive checks; README standalone project vs payload command paths), and update docs/checks without editing raw reports or Ledgerly; no commit/push.
 
 **Actions:**
-- Added `install.sh --payload` for `PIPELINE.md`, 11 templates, `AGENTS.kit.md`, 2 scripts, evals, a bank skeleton and 10 commands.
-- Made `/converge` write `convergence.md`; Verify requires `Status: converged`.
-- Added `evals/cases.json` and `scripts/eval-skills.sh` as a static trigger matrix.
-- Added `systemPatterns.md` and `techContext.md` as optional context.
-- Added F9 convergence and F10 eval gates; `verify.sh` now runs 52 checks.
+- Recorded current rating 87.0/B at R (`evidence/rater/raw-report-2026-12-23-final-verdict-2.md`, sha256 `38046bd8e51cf4da28d458165b109503505220a03e34765854bd0a8a8b95d59f`; prompt/metadata `prompt-2026-12-23-final-verdict-2.md`/`metadata-2026-12-23-final-verdict-2.md`; criteria W13.5/I14/V17.5/S13.5/C8.5/Cont8.5/Docs8.0/Eval3.5; high confidence ~0.85; no P0). Prior ratings (85.0/B at P, 87.0/B at M, 85.5/B at K, 88.0/B, 86.5/B, 84.0/B, plain-agent 85/B) labeled historical; R remains rated tree; next external fresh-context rating after final frozen tree; no Grade A claim.
+- F-01 archive-doc fix: current docs (`RATING*`, README/HANDOVER/payload, page, activeContext, projectbrief/master-plan, plan/tickets/risks/verification, zip evidence) now use generic "final frozen commit tree + external sidecar `D:/Github/skills-2026-12-23.zip.sha256`" wording; concrete archive hash/size/entry-count claims removed from current docs (historical/raw reports remain); final archive exact metadata only in external sidecar.
+- F-02 README fix: standalone `--target project` writes 17 skills + 10 wrappers in `.agents/skills/` and 10 raw commands in `.agents/commands/` (no `.opencode/commands/`); `--target project --payload` writes 17 bundled skills and 10 commands in `.opencode/commands/` + `.agents/commands/`. Corrected README table and HANDOVER notes; installer behavior verified in temp; docs/installer checks added.
+- `scripts/verify.py`: current 87/B at R and old 85/P, 87/M current claims handled; archive stale-claim helper/probes (old P/R hashes/size/entries) added; README project-row helper/probes added; rater-7 raw/prompt/metadata existence + raw sha256 check added; page expectation updated; SESSION-INDEX expects 14 current + 11 archived.
+- Updated docs-trim metrics to actual post-edit sizes; all current docs aligned; no extra archive. Raw reports/review appends/Ledgerly untouched.
 
-**Verified:** `./scripts/verify.sh` -> 57 passed, 0 failed; consumer payload -> bank + eval + feature gate; `./scripts/eval-skills.sh` -> 10/10 cases; behavioural judge -> 10/10 routes; hardening commit `9fe6f14256b5cdd2e53b0742dd4ceed1031c525d`.
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> passed, 0 failed (counts recorded in `evidence/kit-fixes-2026-12-23.md`); `verify.py --check docs`/`--check closure`/`--check context`/`--check mechanisms` -> passed; `eval_skills.py --static` -> 66/66; `--outcome` -> 7 passed, 0 failed, 0 pending; `sync-skills.py --check` -> OK; `validate_memory_bank.py .` -> passed; `bash -n` wrappers OK; `py_compile` OK.
 
-**Status:** ⏳ In Progress (fresh plain-agent rating pending)
+**Decisions:**
+- [DEC] Current recorded rating is **87.0/B at R `cd6f05b`**; prior ratings historical; no Grade A claim.
+- [DEC] Rater-7 F-01/F-02 are fixed post-R in this tree and not self-scored; final archive metadata is external-sidecar-only; standalone project vs payload command paths verified.
+- [DEC] No commit/push; raw reports/review appends/Ledgerly untouched; parked items unchanged.
+
+**Status:** ✅ Round-8 post-R fixes and R rating record applied; checks green; next external fresh-context rating follows this final frozen tree; no push.
 
 ---
 
-## 2026-11-30 — Private remote
-**Objective:** Publish the repo to a private GitHub remote and run CI.
+## 2026-12-23 — Round-8 skill-following A/B artifact integration
+
+**Objective:** Integrate the new post-R `evidence/live/skill-following-ab-2026-12-23.md` + `evidence/live/skill-following/` artifact into docs/verification/activeContext/SESSION-INDEX/SESSION/log/README/HANDOVER/evals README/RATING-EVIDENCE/plan/tickets/risks/docs histories and add artifact/link/honesty checks; raw files untouched; no commit/push; no rating change.
 
 **Actions:**
-- Created `wedsamuel1230/skills` as a private repository.
-- Pushed `main`; the `verify` workflow ran on GitHub Actions.
+- Verified artifact: report sha256 `962bc29ccdf465cf41984d4faf1c980fe2643c6910a55cdb50e3b64b441c3897`; 89 files/1,449,381 bytes under `evidence/live/skill-following/`; prereg sha `6f228664...`, results sha `d129aaa4...`, grader `c5090f38...`, prompt `11871df7...`, runner `39d7b044...`; 6 raw session gz present. Summary: 2 arms×3 trials, Ledgerly `4174309`, `omp/19.8.9`/DeepSeek control 0-skill home vs kit payload/17 skills; all 6 exit 0, no edits; pre-registered rubric (not changed) overall **control 0/3 vs kit 0/3 (null, 0.0 lift)** because neither emitted literal `Round 1`; subchecks ≥4 numbered questions/recommendation blocks kit 3/3 vs control 0/3, waits/no Round2 0/3 both, no edits 3/3 both; kit read `skill://grilling` 3/3, control read omp-bundled `skill://grill-me` 3/3 (control not skill-free). Limits: single model, one task, n=3, structural regex rubric, control adjacent bundled skill; no general/capability lift claim; current rating remains 87.0/B at R.
+- Updated `README.md`, `HANDOVER.md`, `evals/README.md`, `RATING-EVIDENCE.md`, `memory-bank/activeContext.md`, `memory-bank/SESSION-INDEX.md`, `memory-bank/SESSION.md`, `memory-bank/logs/2026-12-23.md`, plan/tickets/risks/verification, `docs/evidence-history.md`, `docs/rating-history.md`; docs keep report/artifact references, null-lift wording and limits; no rating change.
+- Extended `scripts/verify.py`: hash checks for report/core files/6 raw session gz; 89 files/1,449,381 bytes/no-cache check; required-doc reference check; honest-summary token check (0/3, 0.0, null, `skill://grill-me`, `skill://grilling`, pre-registered/not changed, single model, n=3, structural regex); overclaim negative/allowed probe; SESSION-INDEX expects 15 current entries.
+- Raw artifact files, rater reports, review appends and Ledgerly untouched; no commit/push.
 
-**Verified:** `gh repo view` -> PRIVATE; run `46361200047` -> success in 10s; remote `https://github.com/wedsamuel1230/skills`.
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **356 passed, 0 failed** (exit 0; F1-F11); `--check docs` **109/0**, `--check closure` **14/0**, `--check context` **14/0**, `--check mechanisms` **41/0**, `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **130/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
 
-**Status:** ✅ Complete
+**Decisions:**
+- [DEC] Current recorded rating remains **87.0/B at R**; skill-following A/B is post-R evidence only, no rating change, no general/capability lift claim.
+- [DEC] Rubric is pre-registered and unchanged; overall result is null 0/3 vs 0/3 despite kit arm structural subcheck gains; limits recorded.
+- [DEC] No commit/push; raw files/rater reports/review appends/Ledgerly untouched.
+
+**Status:** ✅ Round-8 skill-following A/B artifact integrated; docs/checks green; no cache; no commit/push.
 
 ---
 
-## 2026-12-05 — Adoption of the verify skill and the enforcement rule
-**Objective:** Act on the pstack research: R1 (executable per-repo verify skill), R2 (mistake class -> gate), R3 (review by artifact)
+## 2026-12-23 — Round-9 external rater-8 88.5/B at T and post-T fixes
+
+**Objective:** Record rater-8 external verdict at frozen commit T `00655c01ae657267f1864c98f11d1e4e5fcc29c0` (88.5/B), preserve raw report/prompt/metadata, fix R8-02 stale `kit-fixes` current gate block and R8-03 loose harness bullet wording, update current docs/rating/evidence; no commit/push; raw reports/review appends/Ledgerly untouched; no paid calls.
 
 **Actions:**
-- Added `.omp/skills/verify-skills-kit/SKILL.md`: Launch (temp-HOME install, 18 skills + 10 commands), Doctor (`./scripts/verify.sh`), Drive (`omp -p` in a throwaway HOME, credential `agent.db` symlinked), Evidence, Cleanup, Helpers. Kept out of `install.sh` so it never ships to consumers; `find -maxdepth 2` does not see it, so the 18-skill counts stay truthful
-- Executed it: Launch 18/10, Doctor `65 passed, 0 failed`, Drive named `grilling` and `grill-with-docs`. The first Drive attempt failed at `/login`, which is why the recipe now symlinks `agent.db`
-- Added `docs/adr/0004-enforcement-pairs.md` and indexed it: each observed mistake class paired with its gate, plus the rule that a new gate must be proven on the real past mistake. Swept all 18 commits for each class
-- Rejected one gate: a `NOTICE` backtick-path check was written, tested against `d803df2^`, passed there, and was removed unshipped
-- `AGENTS.md` Non-negotiables: review by artifact; a repeat review comment becomes a check in the same change
+- Verified rater-8 raw report `evidence/rater/raw-report-2026-12-23-final-verdict-3.md` (20,059 B sha256 `5ec4d6aa897a1908354d36c46a4088494f075d08a37344cec43b9ad315ffbdf1`); session `external-rater-8` one turn/113 records; created prompt/metadata `final-verdict-3` from `history://external-rater-8`; criteria W14.0/I14.0/V17.5/S13.5/C8.5/Cont9.0/Docs8.5/Eval3.5; high confidence ~0.85; no P0; no Grade A claim.
+- Updated current docs/rating/evidence to 88.5/B at T: README, README.payload, HANDOVER, RATING, RATING-EVIDENCE, evals/README, activeContext, projectbrief, master-plan, plan/tickets/risks/verification, docs histories, page (rendered + hidden source), SESSION-INDEX, logs; historical R 87/P 85/R-M etc labelled; archive generic sidecar.
+- R8-02 fixed: removed stale current gate block from kit-fixes Round-8, replaced with pointer to current run/latest SESSION; added `stale_kit_fixes_gate_problems` check/probes. R8-03 fixed: precise full-render minus 3 preamble wording in harness/MANIFEST/summaries/runtime/evals README/page/docs; added `stale_harness_wording_problems` check/probes. MANIFEST rows updated -> new sha256 `8335ea2b606271ad7f440746e695153dd3089ac6375d38d1dbd370f7ac597afb` (194 files); current citations updated; old hashes historical in raw reports/review appends.
+- Added rater-8 artifact/hash/size + doc token check (88.5, 5ec4d6aa), updated rating stale detector (old 87 R/M/P current flagged; 88.5/T allowed), page expectations, SESSION-INDEX 16 current + 11 archived, probes.
+- Raw reports/review appends/Ledgerly untouched; no commit/push.
 
-**Verified:** `./scripts/verify.sh` -> 65 passed, 0 failed; `git worktree` at `d803df2^` -> 37 passed, 1 failed (`memory bank validation`), which is the proof that class already has a gate; Drive probe -> `grilling`, `grill-with-docs`.
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **363 passed, 0 failed** (exit 0; F1-F11); `--check docs` **116 passed, 0 failed**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **148/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
 
-**Status:** ✅ Complete
-**Next:** the two new files need a commit Wed approves; `scripts/verify.sh` itself is unchanged.
+**Decisions:**
+- [DEC] Current recorded rating is **88.5/B at T `00655c0`**; prior R/P/M etc historical; no Grade A claim; post-T R8-02/R8-03 fixes not self-scored.
+- [DEC] Current manifest hash `8335ea2b...`; old `bdb2714f...` historical in raw reports/review appends.
+- [DEC] No commit/push; raw reports/review appends/Ledgerly untouched; parked items unchanged.
+
+**Status:** ✅ Round-9 rater-8 verdict and R8-02/R8-03 fixes integrated; checks green; no cache/commit/push.
+
+---
+
+## 2026-12-23 — Round-10 artifact integration (provenance/hook diff, implement-spec artifacts, skill-following follow-up 2)
+
+**Objective:** Integrate the three new post-T artifacts without changing the current rating (**88.5/B at T**; no new external rating): provenance/hook local-fork update, preserved implement-spec artifacts + updated report, and skill-following follow-up 2 primary+caveat report; kit repo only; raw reports/artifacts/Ledgerly untouched; no commit/push.
+
+**Actions:**
+- **Provenance/hook diff:** `evidence/provenance-2026-12-23.md` + `evidence/hook-upstream-diff-2026-12-23.md` — **17/17 commits/folder trees verified online** (16 `mattpocock/skills` + private `wedsamuel1230/hook` commit/root tree `18f8bb67...`/folder tree `f0977256...` via existing authenticated `gh`, no credentials recorded); **16/17 upstream-identical bodies**; `memory-bank-management` intentional local fork Option B: 6 shared content diffs (`SKILL.md`, `references/file-formats.md`, `references/lifecycle-hooks.md`, `scripts/archive_sessions.py`, `scripts/distill_lessons.py`, `templates/SESSION.md`), 17 CRLF/LF-only, local preserved `LICENSE`/`agents/openai.yaml`, upstream 4 committed `.pyc`, both absent `templates.obsidian/`; local fixes missing scripts/behavior; `body_sha256` local snapshot; `sync-skills.py --check` offline/local-only. Updated NOTICE/MANIFEST/README/README.payload/RATING/RATING-EVIDENCE/verification/tickets/risks/activeContext/docs histories/HANDOVER/etc; link hook diff.
+- **Implement-spec artifacts:** `evidence/implement-spec/` 38 files/678,598 B incl `MANIFEST.md` sha256 `9c2bee77...` + 37 preserved artifacts (raw session JSONLs/change logs, prompts, prereg/briefs, contract test, patches, git logs, gate outputs); report `evidence/implement-spec-2026-12-23.md` sha256 `cc3e790d...`; temp-clone exercise PASS 44 tests/46-46 contract/`check.py` OK, not production; tracker/PR/code-review skipped. Integrated references/checks into docs/evidence/verification.
+- **Skill-following follow-up 2:** `evidence/live/skill-following-ab-2-2026-12-23.md` sha256 `91bc0fc0...`; `evidence/live/skill-following-2/` 89 files/1,122,448 B (prereg `e7e782e3...`, prompt `5a0830d6...`, grader `457da7e9...`, runner `1a26cb95...`, results `d8459206...`; 6 raw session gz). Pre-registered primary (a+b+c+d) **control 0/3 vs kit 3/3 (+100 pp)**; full (a–e) **control 0/3 vs kit 2/3 (+66.7 pp)**; all 6 exit 0/no edits/one round; kit `skill://grilling` 3/3, control bundled `skill://grill-me` 3/3; **caveat** control-t1/t3 wrote 10/9 bold-numbered questions not matched by pre-registered marker regex; post-hoc descriptive sensitivity ~2/3 control primary (~+33 pp), not primary grade; single model/task/n=3/structural regex/adjacent control skill; no general/task-outcome lift claim. First A/B remains historical/null under old rubric.
+- **Checks:** `scripts/verify.py` adds provenance docs checks (17/17, 16/17, local fork, `body_sha256`, hook diff), provenance/hook-diff size+sha256, implement-spec directory 38/678,598 B + MANIFEST 37 rows/668,375 B + report hash/size, skill-following-2 dir 89/1,122,448 B + core/session hashes + JSON aggregates + primary/caveat/report docs checks + overclaim helper/probe; updated SESSION-INDEX check to 17 current; docs-trim metrics refreshed.
+- Raw reports/artifacts/Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **378 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **131/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **54/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **149/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **88.5/B at T `00655c0`**; post-T artifact integration is not self-scored and adds no external rating; next external fresh-context rating follows this final frozen tree; no Grade A claim.
+- [DEC] Provenance is 17/17 commits/trees verified with 16/17 upstream-identical bodies; hook is an intentional local fork documented Option B (NOTICE/MANIFEST/README + hook diff); `body_sha256` local snapshot; sync check offline/local-only.
+- [DEC] Implement-spec artifacts are preserved and auditable but remain a bounded temp-clone exercise, not production Ledgerly; skill-following follow-up 2 records primary pre-registered result plus marker-formatting caveat/post-hoc sensitivity and makes no general/task-outcome lift claim.
+- [DEC] Raw reports/artifacts/review appends/Ledgerly untouched; no commit/push; parked items unchanged.
+
+**Status:** ✅ Round-10 artifacts integrated; docs/checks green; no cache/commit/push.
+
+---
+
+## 2026-12-23 — Post-W rater-9 record, F-01/F-02 fixes and docs/context economy trim
+
+**Objective:** Record current rater-9 **86.0/B at W `8b0644e4c36b2bbd1e4df3b60e2322a7278adbc4`** (raw `evidence/rater/raw-report-2026-12-23-final-verdict-4.md`, 25,711 B sha256 `d1f5da11...`) replacing stale current 88.5/T and old R/M/P pointers; fix F-01 stale sensor/context counts and F-02 upstream `uv run`/`templates.obsidian/` divergence documentation; reduce default recovery/doc bloat while preserving evidence/history; no commit/push.
+
+**Actions:**
+- Recorded current 86.0/B at W across README/HANDOVER/RATING/RATING-EVIDENCE/evals README/activeContext/projectbrief/master-plan/plan/tickets/risks/verification/docs histories/page/SESSION-INDEX; historical T/R/P/M/K etc moved to `docs/{rating-history,evidence-history}.md`; archive metadata stays generic with external sidecar; rater-9 raw/prompt/metadata preserved.
+- Context trim: rewrote activeContext to 1,921 B/23 lines with validator headings; compact SESSION-INDEX (18 current + 11 archived; latest rater pointer rater-9 `final-verdict-4`); updated fast-path recovery in RULES/PIPELINE/playbooks/HANDOVER/README/memory-bank README; trimmed README/RATING/RATING-EVIDENCE/HANDOVER while keeping links/evidence.
+- F-02: NOTICE/README document `memory-bank-management` upstream `uv run scripts/...` and missing `templates.obsidian/` divergence; 16 Matt bodies copied verbatim, kit never auto-runs skill scripts, own scripts stdlib-only; provenance 17/17 commits/folder trees verified online, 16/17 upstream-identical bodies, hook intentional local fork.
+- F-01: replaced stale current sensor counts with pointers to latest SESSION Verified/command output; verify.py checks updated for rater-9 86/W/hash, stale rating/pointer detection (86 allowed; old 88.5/T and earlier current claims flagged), session index 18/11, installer guard docs, provenance/e2e, page tokens; probes updated.
+- Fixed docs check regressions: activeContext required headings, RATING Rated commit line, RATING-EVIDENCE documentation date 2026-12-22, README.payload wrapper script rows, evidence-history full W hash, SESSION-INDEX filenames/44-46 counts, projectbrief parked wording.
+- Metrics note updated `evidence/docs-trim-2026-12-23.md`; raw reports/review appends/Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **384 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **135/0**; `--check installer` **56/0**; `--check verification` **50/0**; feature gates 11/11 PASS; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **152/0**; wrapper `bash -n` OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating is **86.0/B at W `8b0644e4...`** (rater-9); prior 88.5/B at T and earlier ratings historical; no A/S claim; next external rating follows final frozen commit.
+- [DEC] F-01 current counts are not hard-coded; point to latest SESSION Verified/command output. F-02 divergence documented honestly; no upstream body edits.
+- [DEC] No commit/push; raw reports/review appends/Ledgerly untouched; parked items unchanged.
+
+**Status:** ✅ Post-W rater-9 record and docs/context trim integrated; checks green; no cache/commit/push.
+
+---
+
+## 2026-12-23 — R12-02/R12-03 current-doc wording, archive metadata and installer guard docs
+
+**Objective:** Remove current-state untracked/uncommitted wording for the rater-9 raw report and post-W fixes, remove concrete W archive counts/hashes from current docs, document the actual-OS-home installer guard accurately, update checks/probes and metrics; kit only; no Ledgerly edits; raw reports/review appends untouched; no commit/push.
+
+**Actions:**
+- R12-02 neutralized current-doc wording in `RATING-EVIDENCE.md`, `docs/evidence-history.md`, `verification.md`, `plan.md`, `evidence/zip-2026-12-23.md`, `risks.md`, `RATING.md` and related current docs: raw report described as preserved in tree/evidence; post-W fixes described as in this tree after W / final post-W fixes in current frozen tree (no working-tree-status claims).
+- R12-03 removed concrete W archive counts/hashes from current docs (`docs/evidence-history.md`, `verification.md`, and other current docs); generic wording now points to external sidecar `D:/Github/skills-2026-12-23.zip.sha256` for exact size/SHA-256/entries/integrity/parity, with old archive numbers historical only.
+- Installer guard docs: `README.md` and `HANDOVER.md` now state explicit `--dest`/`--commands`/`--payload` refuse filesystem roots and both configured and actual OS home directories (`HOME`/`USERPROFILE`/`Path.home`) before writing; legitimate subdirectories under home allowed. Propagated accurate wording to RATING/RATING-EVIDENCE/docs history/plan/tickets/risks/verification/projectbrief/master-plan/activeContext.
+- `scripts/verify.py`: archive detector extended for W concrete metadata with probes; stale worktree wording helper/check/probes; installer guard-doc helper requires roots + configured/actual OS homes + HOME/USERPROFILE/Path.home + before-writing + legitimate-home-subdir wording with probes; current-count regex/probes updated for new counts (verify/docs/installer/bank); rater-9 checks retained (86.0/B at W, raw sha `d1f5da11...`); SESSION-INDEX expects 19 current + 11 archived.
+- Refreshed `evidence/docs-trim-2026-12-23.md` metrics; added SESSION entry 19/index row/log; current rating stays **86.0/B at W** (historical 88.5/B at T etc unchanged); no new rating.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **396 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **138/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **65/0**; `--check verification` **50/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **152/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating remains **86.0/B at W `8b0644e4...`** (rater-9); 88.5/B at T and earlier ratings historical; no A/S claim; next external rating follows the final frozen commit.
+- [DEC] Current docs avoid untracked/uncommitted current-state wording and concrete current-archive metadata; exact archive metadata lives only in external sidecar.
+- [DEC] Installer first-write guard refuses filesystem roots and configured/actual OS home dirs before writing; legitimate home subdirectories allowed; docs/checks updated.
+- [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push.
+
+**Status:** ✅ R12-02/R12-03 and guard-doc wording fixed; checks green; no cache/commit/push.
+---
+
+## 2026-12-23 — Rater-10 87.5/B at Z, historical aggregate-only note and docs refresh
+
+**Objective:** Record external rater-10 verdict **87.5/100 (B)** at frozen Z `7e3bfa3824eed326d0a90701a65810a46822e161` (raw report 33,258 B sha256 `43875817...`; criteria W13.5/I14.0/V17.5/S13.5/C8.0/Cont9.0/Docs8.0/Eval4.0; confidence 0.82; no P0); keep historical 86.0/B at W and earlier ratings; add prompt/metadata final-verdict-5 from `history://external-rater-10`; annotate historical aggregate-only `evals/results-live-2026-12-23.md` separately without editing it; refresh current docs/checks; kit only; no Ledgerly/commit/push; raw/review/results untouched.
+
+**Actions:**
+- Created `evidence/rater/prompt-2026-12-23-final-verdict-5.md` (verbatim prompt from `history://external-rater-10`) and `metadata-2026-12-23-final-verdict-5.md`; raw report `raw-report-2026-12-23-final-verdict-5.md` preserved unedited (33,258 B sha256 `43875817cccc2665d85c117ea50c9d603a1fbd23b67af62fb5e75f0900da81ba`).
+- Added `evals/results-live-2026-12-23.NOTE.md` stating the original aggregate-only file is historical, superseded for auto-trigger by raw-backed `results-live-2026-12-23-rerun.md` and authoritative real-menu `results-live-2026-12-23-realmodel.md` (+ GLM-5.4/copilot evidence); original `results-live-2026-12-23.md` untouched (8,899 B sha `6db28b4a...`); linked from evals README/README/docs evidence history.
+- Updated current docs from W/86 to Z/87.5 and criteria: README, README.payload, HANDOVER, RATING, RATING-EVIDENCE, docs/rating-history, docs/evidence-history, evals/README, pages/skills-pipeline.html (visible + hidden source), memory-bank activeContext/projectbrief/master-plan, plan/tickets/risks/verification, evidence/zip/docs-trim, SESSION-INDEX/SESSION/log; historical 86.0/B at W and prior ratings retained historical.
+- `scripts/verify.py`: added rater-10 raw/prompt/metadata size/hash checks, current Z/87.5/hash docs check, historical rater-9 retention check, historical aggregate-only file hash check and NOTE content/reference checks; updated stale-current regex/probes to treat W/86 as stale current while allowing Z/87.5; SESSION-INDEX expects 20 current + 11 archived and rater-10 pointer.
+- Raw reports, prompt/metadata-5, historical results-live file, review appends, JSONL/artifacts and Ledgerly were not modified; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **401 passed, 0 failed** (exit 0; F1-F11 PASS); `--check docs` **143/0**; `--check closure` 14/0; `--check context` 14/0; `--check mechanisms` 41/0; `--check installer` 65/0; `verify_feature.py 2026-12-22-mega-improvement` 11/11 PASS; `eval_skills.py --static` 66/66; `--outcome` 7/0/0; `sync-skills.py --check` OK; `validate_memory_bank.py .` 155/0; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating is **87.5/100 (B) at Z `7e3bfa38...`** (rater-10); historical 86.0/B at W (rater-9) and prior ratings remain historical; no A/S claim; next external rating follows final frozen commit.
+- [DEC] Historical aggregate-only `evals/results-live-2026-12-23.md` is not edited; a separate NOTE links raw rerun/real-menu evidence.
+- [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push.
+
+---
+
+## 2026-12-23 — Plan-gate fix: feature gates for current plan and CURRENT_FEATURE switch
+
+**Objective:** Fix the rule violation where the current 2026-12-23 plan lacked `memory-bank/plans/2026-12-23-real-project-a-grade/features.json` (`verify_feature.py 2026-12-23-real-project-a-grade` failed closed) and `scripts/verify.py` still pinned `CURRENT_FEATURE` to `2026-12-22-mega-improvement`; preserve historical mega gates, docs/limits and unrelated working-tree edits; no commit/push/Ledgerly edits; raw reports and review appends untouched.
+
+**Actions:**
+- Added `memory-bank/plans/2026-12-23-real-project-a-grade/features.json` with F1–F11 mapping R1–R19 to command-backed `scripts/verify.py` categories/targeted `real-project --gate` checks and `eval_skills.py` checks (no vacuous `true`/`echo`).
+- `scripts/verify.py`: `CURRENT_FEATURE` now points to `2026-12-23-real-project-a-grade` (research notes stay tied to historical `2026-12-22-mega-improvement`); added `real-project` category with eight targeted gates (`ledgerly`, `runtime`, `evals`, `harness_ab`, `implement_spec_ui`, `review_ratings`, `archive`, `remote_ci`) verifying real evidence files, hashes/sizes, live counts, review chain, archive generic wording and parked remote CI; `--gate` only valid with `--check real-project`; closure adapted to feature-date SESSION/log and rating/rater evidence; docs checks assert README/HANDOVER feature-gate example and plan/verification reference `features.json`; category runs remain recursion-free (no feature gates inside `--check`).
+- Updated `README.md`, `HANDOVER.md` feature-gate examples and category list, `memory-bank/plans/2026-12-23-real-project-a-grade/{plan.md,verification.md,features.json}`, `memory-bank/activeContext.md` (1,988 B) and SESSION-INDEX count/row 21; verification R11 status wording now says verified by scripted checks/exercise with manual parked; no rating changes.
+- Feature gates pass for both current and historical mega plans; mega plan `features.json` untouched; raw reports, review appends, Ledgerly and parity artifacts untouched.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-23-real-project-a-grade` -> **11/11 PASS** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify_feature.py 2026-12-22-mega-improvement` -> **11/11 PASS** (exit 0); `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **430 passed, 0 failed** (exit 0); `--check docs` **146/0**; `--check closure` **14/0**; `--check context` **14/0**; `--check mechanisms` **41/0**; `--check installer` **68/0**; `--check verification` **50/0**; `--check real-project` **23/0**; `eval_skills.py --static` **66/66**; `--outcome` **7 passed, 0 failed, 0 pending**; `sync-skills.py --check` OK; `validate_memory_bank.py .` **156/0**; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current plan `features.json` gates execute only real category/evidence/eval checks; feature-gate category runs never call `verify_feature.py` again, avoiding recursion.
+- [DEC] Historical mega plan gates remain intact and passing; only `CURRENT_FEATURE` and research/closure path handling changed.
+- [DEC] Raw reports/review appends/Ledgerly untouched; no commit/push; current rating remains 87.5/B at Z (no new rating claim).
+---
+
+## 2026-12-23 — Rater-11 83.0/B at AB, convergence gate and stale-doc fixes
+
+**Objective:** Record external rater-11 verdict **83.0/100 (B)** at frozen AB `ca02cf9209097beda0d08ddb42d4dd7b6764f48a` (raw report 24,419 B sha256 `209049c5...`; criteria W12.5/I14.5/V17.5/S13.5/C7.0/Cont8.5/Docs7.0/Eval2.5; confidence 0.80; no P0); preserve raw unedited; create prompt/metadata final-verdict-6 from `history://external-rater-11`; keep historical 87.5/B at Z, 86.0/B at W and earlier; add short GLM-5.4 external review 78/C line in RATING-EVIDENCE/docs-rating-history (raw outside repo, not committed); fix rater-11 F1–F4/F6/F7 docs/closure items; kit only; no Ledgerly/commit/push.
+
+**Actions:**
+- Created `evidence/rater/prompt-2026-12-23-final-verdict-6.md` and `metadata-2026-12-23-final-verdict-6.md`; raw `raw-report-2026-12-23-final-verdict-6.md` preserved unedited (24,419 B sha256 `209049c55c9dc9eff2d18daa665f8f236b3666e48c73eae7115b51328b354453`).
+- Added `memory-bank/plans/2026-12-23-real-project-a-grade/convergence.md` (Status: converged; honest limits/no Grade A); made `verify.py` closure and real-project require convergence.md; plan/verification reference it.
+- Corrected archive evidence: `evidence/zip-2026-12-23.md` now records AB as current source, Z/W historical; archive gate requires AB and historical Z/W metadata stays historical; current docs generic sidecar.
+- Refreshed stale current docs: rewrote `memory-bank/techContext.md` (historical aggregate note, raw rerun 203/204, real-menu 8-skill 32-case 96/96/95/96/69/96, task A/B 0.0 pp, skill-following #1 null/#2 caveat 33 pp, implement-spec temp-only not production); updated `evidence/e2e/ledgerly-summary.md` historical rating note; refreshed current rating 83.0/B at AB across README/README.payload/HANDOVER/RATING/RATING-EVIDENCE/docs histories/evals README/page/activeContext/projectbrief/master-plan/plan/tickets/risks/verification/zip; refreshed docs-trim metrics later.
+- `scripts/verify.py`: rater-11 artifact/hash + current AB/83/209049c5 docs checks; retained historical rater-10 Z/87.5/43875817 and rater-9 W/86/8b0644e4/d1f5da11 checks; stale-current regex allows 83/AB and flags old 87.5/Z, 86/W; SESSION-INDEX expects 22 current/11 archived + rater-11 pointer; techContext and docs-trim metric checks/probes; archive gate AB; closure/real-project require convergence.md.
+- Raw reports, review appends, historical results-live file, JSONL/artifacts and Ledgerly untouched; no commit/push.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` -> **439 passed, 0 failed** (exit 0; F1–F11 PASS); `--check docs` 153/0; `--check closure` 15/0; `--check context` 14/0; `--check mechanisms` 41/0; `--check installer` 68/0; `--check verification` 50/0; `--check real-project` 24/0; `verify_feature.py 2026-12-23-real-project-a-grade` 11/11 PASS; mega 11/11 PASS; `eval_skills.py --static` 66/66; `--outcome` 7/0/0; `sync-skills.py --check` OK; `validate_memory_bank.py .` 160/0; `bash -n` wrappers OK; `py_compile` OK; no caches.
+
+**Decisions:**
+- [DEC] Current recorded rating is **83.0/B at AB `ca02cf92...`** (rater-11); historical 87.5/B at Z, 86.0/B at W and earlier historical; no A/S claim; next external rating follows final frozen commit.
+- [DEC] Current plan convergence is required (`convergence.md` Status: converged); archive evidence current source AB; raw reports/review/Ledgerly untouched; no commit/push.
 
 ---
 

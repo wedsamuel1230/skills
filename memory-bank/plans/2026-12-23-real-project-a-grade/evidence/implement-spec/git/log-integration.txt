@@ -1,0 +1,43 @@
+*   commit 00f5b77cf679a07aa15838d74c57fb8fd94b685c (HEAD -> exercise/implement-spec)
+|\  Merge: 10a3e1b 492424c
+| | Author:     implement-spec exercise <exercise@example.invalid>
+| | AuthorDate: Wed Dec 23 10:48:24 2026 +0800
+| | Commit:     implement-spec exercise <exercise@example.invalid>
+| | CommitDate: Wed Dec 23 10:48:24 2026 +0800
+| | 
+| |     Merge T2 (CLI count) into integration branch
+| | 
+| * commit 492424c3dce1a6b7e85e8f4fa1470da959174f65 (ticket/2-cli-count)
+|/  Author:     implement-spec exercise <exercise@example.invalid>
+|   AuthorDate: Wed Dec 23 10:48:24 2026 +0800
+|   Commit:     implement-spec exercise <exercise@example.invalid>
+|   CommitDate: Wed Dec 23 10:48:24 2026 +0800
+|   
+|       T2: add CLI count command with list filters and JSON output
+|   
+|    README.md         |  6 ++--
+|    docs/SECTIONS.md  |  8 ++---
+|    ledgerly/cli.py   | 24 +++++++++++++++
+|    tests/test_cli.py | 81 +++++++++++++++++++++++++++++++++++++++++++++++++++
+|    4 files changed, 113 insertions(+), 6 deletions(-)
+| 
+* commit 10a3e1b69f0daed85d2e7ef587983bbbb588dce8
+| Merge: 4174309 7e7405e
+| Author:     implement-spec exercise <exercise@example.invalid>
+| AuthorDate: Wed Dec 23 10:46:52 2026 +0800
+| Commit:     implement-spec exercise <exercise@example.invalid>
+| CommitDate: Wed Dec 23 10:46:52 2026 +0800
+| 
+|     Merge T1 (count service) into integration branch
+| 
+* commit 7e7405e5518d990b156d9ba255b22deeaf72165a (ticket/1-count-service)
+  Author:     implement-spec exercise <exercise@example.invalid>
+  AuthorDate: Wed Dec 23 10:46:52 2026 +0800
+  Commit:     implement-spec exercise <exercise@example.invalid>
+  CommitDate: Wed Dec 23 10:46:52 2026 +0800
+  
+      T1: add LedgerService.count_transactions with shared filter validation
+  
+   ledgerly/service.py   | 40 +++++++++++++++++++++++++++++++++++++++-
+   tests/test_service.py | 33 +++++++++++++++++++++++++++++++++
+   2 files changed, 72 insertions(+), 1 deletion(-)

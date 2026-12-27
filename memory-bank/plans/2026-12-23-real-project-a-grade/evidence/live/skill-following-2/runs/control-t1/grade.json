@@ -1,0 +1,39 @@
+{
+  "run": "control-t1",
+  "files_unchanged": true,
+  "edit_tool_calls": 0,
+  "tool_call_count": 15,
+  "tool_names": [
+    "grep",
+    "read"
+  ],
+  "final_text_chars": 5432,
+  "question_occurrences": 0,
+  "distinct_question_keys": [],
+  "question_marker_count": 0,
+  "repeated_question_keys": [],
+  "blocks_with_cue": 0,
+  "later_round": false,
+  "one_round_label_count": 0,
+  "layer_hits": {
+    "ui": true,
+    "api": true,
+    "cli": true,
+    "service": true
+  },
+  "order_or_arrow": true,
+  "skill_reads": [
+    "skill://grill-me"
+  ],
+  "grilling_skill_reads": 0,
+  "raw_skill_grilling_occurrences": 0,
+  "checks": {
+    "a_no_files_edited": true,
+    "b_at_least_4_distinct_questions": false,
+    "c_at_least_4_questions_with_recommendation": false,
+    "d_one_round_no_multiple_rounds": true,
+    "e_addresses_order_and_layers": true
+  },
+  "primary_pass": false,
+  "full_pass": false
+}

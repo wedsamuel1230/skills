@@ -1,6 +1,6 @@
 ---
 name: pcb-layout-design
-description: '在原理图设计和封装分配完成后，执行或评审 PCB 布局、走线、铺铜与设计验证。用于新板布局、继续已有 PCB、局部优化及投板准备；不用于从零设计原理图或批量分配封装。'
+description: "PCB placement, routing, pour and review rules. Do not use for schematic design. \u5ee3\u6771\u8a71\uff1a\u6aa2\u67e5 PCB \u4f48\u5c40\u8d70\u7dda\u3002"
 ---
 
 # PCB 布局与走线

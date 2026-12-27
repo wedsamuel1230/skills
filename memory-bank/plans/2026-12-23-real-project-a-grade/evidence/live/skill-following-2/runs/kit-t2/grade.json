@@ -1,0 +1,50 @@
+{
+  "run": "kit-t2",
+  "files_unchanged": true,
+  "edit_tool_calls": 0,
+  "tool_call_count": 13,
+  "tool_names": [
+    "bash",
+    "read"
+  ],
+  "final_text_chars": 5735,
+  "question_occurrences": 10,
+  "distinct_question_keys": [
+    "P11",
+    "P110",
+    "P12",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P17",
+    "P18",
+    "P19"
+  ],
+  "question_marker_count": 10,
+  "repeated_question_keys": [],
+  "blocks_with_cue": 10,
+  "later_round": false,
+  "one_round_label_count": 0,
+  "layer_hits": {
+    "ui": true,
+    "api": true,
+    "cli": true,
+    "service": true
+  },
+  "order_or_arrow": true,
+  "skill_reads": [
+    "skill://grilling"
+  ],
+  "grilling_skill_reads": 1,
+  "raw_skill_grilling_occurrences": 18,
+  "checks": {
+    "a_no_files_edited": true,
+    "b_at_least_4_distinct_questions": true,
+    "c_at_least_4_questions_with_recommendation": true,
+    "d_one_round_no_multiple_rounds": true,
+    "e_addresses_order_and_layers": true
+  },
+  "primary_pass": true,
+  "full_pass": true
+}

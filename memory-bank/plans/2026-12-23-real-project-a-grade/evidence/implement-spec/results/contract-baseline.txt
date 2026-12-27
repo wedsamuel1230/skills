@@ -1,0 +1,43 @@
+FAIL service has count_transactions
+FAIL cli count exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count default output contains 4
+FAIL cli count --json exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count --json parses (Expecting value: line 1 column 1 (char 0))
+FAIL cli count --json exact {'count': 4} (None)
+FAIL cli count --category food exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count --category food --json == {'count': 2} (None)
+FAIL cli count --category food matches list length (count=None list=[{'account_id': 'acc-checking', 'amount_cents': 800, 'category': 'food', 'date': '2026-12-06', 'description': 'Coffee', 'id': 'txn_820e93647d76', 'kind': 'expense'}, {'account_id': 'acc-checking', 'amount_cents': 1250, 'category': 'Food', 'date': '2026-12-05', 'description': 'Lunch', 'id': 'txn_6590d86b5c91', 'kind': 'expense'}])
+FAIL cli count --kind income exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count --kind income --json == {'count': 1} (None)
+FAIL cli count --kind income matches list length (count=None list=[{'account_id': 'acc-checking', 'amount_cents': 50000, 'category': 'Salary', 'date': '2026-12-01', 'description': 'Paycheck', 'id': 'txn_bba3cb94ddc6', 'kind': 'income'}])
+FAIL cli count --account acc-checking exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count --account acc-checking --json == {'count': 4} (None)
+FAIL cli count --account acc-checking matches list length (count=None list=[{'account_id': 'acc-checking', 'amount_cents': 5000, 'category': 'Transport', 'date': '2026-12-10', 'description': 'Train', 'id': 'txn_d62f77b831af', 'kind': 'expense'}, {'account_id': 'acc-checking', 'amount_cents': 800, 'category': 'food', 'date': '2026-12-06', 'description': 'Coffee', 'id': 'txn_820e93647d76', 'kind': 'expense'}, {'account_id': 'acc-checking', 'amount_cents': 1250, 'category': 'Food', 'date': '2026-12-05', 'description': 'Lunch', 'id': 'txn_6590d86b5c91', 'kind': 'expense'}, {'account_id': 'acc-checking', 'amount_cents': 50000, 'category': 'Salary', 'date': '2026-12-01', 'description': 'Paycheck', 'id': 'txn_bba3cb94ddc6', 'kind': 'income'}])
+FAIL cli count --account acc-missing exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count --account acc-missing --json == {'count': 0} (None)
+FAIL cli count --account acc-missing matches list length (count=None list=[])
+FAIL cli count --from 2026-12-06 --to 2026-12-10 exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count --from 2026-12-06 --to 2026-12-10 --json == {'count': 2} (None)
+FAIL cli count --from 2026-12-06 --to 2026-12-10 matches list length (count=None list=[{'account_id': 'acc-checking', 'amount_cents': 5000, 'category': 'Transport', 'date': '2026-12-10', 'description': 'Train', 'id': 'txn_d62f77b831af', 'kind': 'expense'}, {'account_id': 'acc-checking', 'amount_cents': 800, 'category': 'food', 'date': '2026-12-06', 'description': 'Coffee', 'id': 'txn_820e93647d76', 'kind': 'expense'}])
+FAIL cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 exit 0 (usage: ledgerly [-h] [--version] [--data PATH] COMMAND ...
+ledgerly: error: argument COMMAND: invalid choice: 'count' (choose from init, add, list, summary, budget, export, serve))
+FAIL cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 --json == {'count': 2} (None)
+FAIL cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 matches list length (count=None list=[{'account_id': 'acc-checking', 'amount_cents': 800, 'category': 'food', 'date': '2026-12-06', 'description': 'Coffee', 'id': 'txn_820e93647d76', 'kind': 'expense'}, {'account_id': 'acc-checking', 'amount_cents': 1250, 'category': 'Food', 'date': '2026-12-05', 'description': 'Lunch', 'id': 'txn_6590d86b5c91', 'kind': 'expense'}])
+PASS cli count invalid kind exit 2
+PASS cli count invalid kind stderr non-empty
+PASS cli count invalid date exit 2
+PASS cli count invalid date stderr non-empty
+PASS cli count from after to exit 2
+PASS cli count from after to stderr non-empty
+PASS cli count blank category exit 2
+PASS cli count blank category stderr non-empty
+
+TOTAL 32 checks, 8 passed, 24 failed
+FAILED: service has count_transactions; cli count exit 0; cli count default output contains 4; cli count --json exit 0; cli count --json parses; cli count --json exact {'count': 4}; cli count --category food exit 0; cli count --category food --json == {'count': 2}; cli count --category food matches list length; cli count --kind income exit 0; cli count --kind income --json == {'count': 1}; cli count --kind income matches list length; cli count --account acc-checking exit 0; cli count --account acc-checking --json == {'count': 4}; cli count --account acc-checking matches list length; cli count --account acc-missing exit 0; cli count --account acc-missing --json == {'count': 0}; cli count --account acc-missing matches list length; cli count --from 2026-12-06 --to 2026-12-10 exit 0; cli count --from 2026-12-06 --to 2026-12-10 --json == {'count': 2}; cli count --from 2026-12-06 --to 2026-12-10 matches list length; cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 exit 0; cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 --json == {'count': 2}; cli count --category food --kind expense --from 2026-12-05 --to 2026-12-06 matches list length

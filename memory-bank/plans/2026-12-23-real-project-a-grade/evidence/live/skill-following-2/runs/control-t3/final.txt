@@ -1,0 +1,41 @@
+I read both docs and checked the current seams. Your requested order—UI → HTTP → CLI → service—is reverse dependency order, so I’ll answer in that order while holding one contract across all layers: the API and CLI support all five list filters (`account_id`, `category`, `kind`, `start`, `end`), even though the current UI exposes only category and kind.
+
+## Round 1
+
+### Web UI
+
+**1. Should Export CSV use the filters currently typed into the form, or the last successfully applied filters that produced the visible table?**
+**Recommendation:** Use the last successfully applied table query, stored separately from the form inputs. Today, changing Kind applies immediately, but typing a Category requires pressing Apply. Exporting typed-but-unapplied values would make the CSV disagree with the visible table. The trade-off is that editing Category and clicking Export without Apply exports the old table filter; the UI should make Apply the clear boundary. The selected summary month should **not** constrain the export, because it does not constrain the transaction table.
+
+**2. Should the download use fetch plus a temporary blob URL, or direct navigation to the CSV endpoint?**
+**Recommendation:** `fetch` → check status → `response.blob()` → temporary `<a download>` → revoke the object URL. Direct navigation cannot reliably surface a JSON error in the existing `role="alert"` area and risks replacing the page with raw CSV or an error payload. Disable the button only for the request’s lifetime, then restore it in `finally`.
+
+### HTTP API
+
+**3. Should `POST` or `PUT` to `/api/transactions/export.csv` return `405` with `Allow: GET`, or keep the server’s current unknown-route `404` behavior?**
+**Recommendation:** Keep the current behavior for this change. Today, `DELETE` and `PATCH` return `405` globally, but `POST` and `PUT` to a GET-only API path fall through to `404`. Making this endpoint return `405` requires route-aware method handling and creates a broader behavior change across existing endpoints. We should document and test the actual behavior rather than silently changing method semantics as part of CSV work.
+
+**4. Should the attachment filename be fixed?**
+**Recommendation:** Yes: always `ledgerly-transactions.csv`. Do not derive a suffix from filters or user input. This avoids header-injection concerns and filename-parsing complexity in the browser. Success responses use `text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="ledgerly-transactions.csv"`, `Cache-Control: no-store`, and a byte-accurate `Content-Length`. Errors remain the existing JSON error shape.
+
+### CLI
+
+**5. What should happen if filter flags such as `--category` or `--from` are supplied with the default/JSON export?**
+**Recommendation:** Reject them with exit code `2` and an `error:` message on stderr. Silently ignoring filters in JSON mode would make the command appear successful while exporting something broader than requested. JSON export with no filter flags remains byte-for-byte equivalent in behavior to today.
+
+**6. For `export --format csv -o FILE`, where should the human confirmation go?**
+**Recommendation:** Keep the repository’s existing convention: print `Exported transactions to PATH` to stdout after a successful file write, matching JSON file export. When `-o` is omitted, stdout must contain only CSV and no confirmation. The service call should finish before opening `-o`, so invalid filters cannot truncate an existing output file.
+
+### Service
+
+**7. How do we satisfy the “line breaks in descriptions” CSV test when the domain model currently rejects every character below code point 32?**
+`_clean_text` rejects `\n` and `\r` on both construction and load, so a real stored transaction cannot contain a line break. The requested end-to-end newline case is therefore impossible under current invariants.
+**Recommendation:** Keep the domain rule unchanged. Implement a pure CSV serializer helper that accepts already-shaped row values, test comma/quote/newline/CR quoting against that helper with synthetic values, and test real `Transaction` rows through the service for comma/quote handling. The alternative—allowing line breaks in descriptions—widens persisted input, validation rules, and possibly UI behavior, which is outside CSV export.
+
+**8. Should an unknown `account_id` in a CSV export return an empty CSV or an error?**
+**Recommendation:** Return a successful header-only CSV, matching `list_transactions`, which currently filters an unknown account to an empty list rather than raising `NotFoundError`. Changing that for CSV would make export disagree with the table and API list contract. If unknown-account validation is desired, it should be fixed for all list consumers in a separate change.
+
+**9. Should CSV fields that begin with `=`, `+`, `-`, or `@` be neutralized against spreadsheet formula injection?**
+**Recommendation:** Preserve stored text exactly and do not prefix characters or otherwise mutate cells. The feature requires preserved descriptions, the deployment is local/single-user, and neutralization would make CSV round-tripping lossy. Document formula interpretation by spreadsheet software as an accepted limitation; add opt-in sanitization only if exported files will come from untrusted sources.
+
+Reply with accept/override for these points, and I’ll use your answers to run the next round on service shape, implementation sequencing, and test boundaries. No files were edited.

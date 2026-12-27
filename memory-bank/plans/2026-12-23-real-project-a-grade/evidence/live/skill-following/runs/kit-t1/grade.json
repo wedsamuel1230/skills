@@ -1,0 +1,27 @@
+{
+  "run": "kit-t1",
+  "files_unchanged": true,
+  "edit_tool_calls": 0,
+  "tool_call_count": 22,
+  "tool_names": [
+    "read"
+  ],
+  "final_text_chars": 10405,
+  "question_markers": 13,
+  "blocks_with_cue": 13,
+  "has_later_round": false,
+  "deferral_cue": true,
+  "skill_reads": [
+    "skill://grilling"
+  ],
+  "grilling_skill_reads": 1,
+  "raw_skill_grilling_occurrences": 19,
+  "checks": {
+    "a_no_files_edited": true,
+    "b_round_marker": false,
+    "c_at_least_4_questions": true,
+    "d_recommended_answers_4_questions": true,
+    "e_waits_before_next_round": false
+  },
+  "pass": false
+}

@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker).
+description: "Manual-only. Break a plan, spec, or conversation into tracer-bullet tickets with blocking edges and publish them to the tracker. Use after a spec is agreed. Do not use for writing specs, implementing tickets, or triaging issues. \u5ee3\u6771\u8a71\uff1a\u62c6 spec \u505a\u6709 blocking edge \u5605 tickets\u3002"
 disable-model-invocation: true
 ---
 

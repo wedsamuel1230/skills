@@ -1,18 +1,6 @@
 ---
 name: easyeda-api
-description: >-
-  EasyEDA (嘉立创EDA专业版) extension-development skill for AI coding agents, aimed at
-  extension developers. Use when writing, reviewing or debugging an EasyEDA extension, or
-  when looking up EasyEDA APIs and types: PCB design and primitives, schematic and symbols,
-  footprints, panels, libraries, project/document operations. Provides the complete API
-  reference (182 classes, 121 enums, 326 interfaces, 42 type aliases), extension-development
-  documentation, type information and usage examples, plus a pointer to the online API docs
-  site. Live operation of the editor is provided by the separate run-api-gateway extension
-  and its own MCP/SKILL — this skill is the API knowledge used to write extension code.
-  Trigger on: "EasyEDA extension", "EasyEDA API", "嘉立创EDA 扩展", "嘉立创EDA 插件",
-  "嘉立创EDA API", "EDA 扩展开发", "查 EasyEDA 接口", "look up EasyEDA API",
-  plus domain terms: "EasyEDA", "嘉立创EDA", "PCB", "schematic", "原理图", "footprint", "封装".
-  **IMPORTANT**: 嘉立创EDA's English name is **EasyEDA**; the two names refer to the SAME product. Use "EasyEDA" for English references and "嘉立创EDA" for Chinese references.
+description: "EasyEDA Pro extension API reference. Do not use for PCB layout rules. \u5ee3\u6771\u8a71\uff1a\u67e5 EasyEDA API\u3002"
 license: MIT
 compatibility: EasyEDA desktop client with extension support
 metadata:

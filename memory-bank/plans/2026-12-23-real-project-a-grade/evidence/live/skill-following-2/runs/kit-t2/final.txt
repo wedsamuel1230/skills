@@ -1,0 +1,61 @@
+I read `docs/ARCHITECTURE.md`, `docs/SECTIONS.md`, `docs/FEATURE_REQUEST.md`, and the current CLI/HTTP/UI code. No files were edited.
+
+❓ **Q1** - **Requested order vs dependency order**: Does “web UI, HTTP API, CLI, service” mean the plan should be discussed in that order, or that implementation/commits must happen in that exact sequence? The architecture requires one shared service formatter, so building the UI first would otherwise require a temporary contract or stub. Yes = organize the plan and contract discussion in your requested order, but implement bottom-up: service and tests first, then HTTP and CLI, then the UI.
+
+➡️ Yes. Use your order for the design walkthrough, but implement the shared service operation first so there is no temporary CSV implementation in the UI or boundaries.
+
+---
+
+❓ **Q2** - **Which UI filters does Export use**: Should the button export the **last-applied table filters**, or the values currently typed/selected in the form even if the user has not pressed Apply? Currently, changing Kind auto-applies, while changing Category requires Apply. Yes = export the last-applied filters so the CSV always matches the visible table; an unapplied Category edit does not change the export until Apply is pressed.
+
+➡️ Yes. Keep an explicit applied-filter state and have both the table and export use it. This avoids exporting rows the user cannot see.
+
+---
+
+❓ **Q3** - **UI export scope and month coupling**: Should the UI export remain limited to the existing Category and Kind transaction filters, ignoring the selected summary month and not adding account/date controls? Yes = export only what the Transactions table currently shows; the summary month remains independent.
+
+➡️ Yes. Do not couple export to the summary month or expand the UI filter surface in this change.
+
+---
+
+❓ **Q4** - **Browser download mechanism and filename**: Should the UI use `fetch` → `Blob` → temporary object URL → hidden anchor download, with a fixed filename `ledgerly-transactions.csv` from `Content-Disposition`, rather than direct navigation? Yes = use `fetch` so HTTP 400/500 errors can be shown in `transactions-error`, disable the button while preparing, revoke the object URL afterward, and keep the fixed filename.
+
+➡️ Yes. Direct navigation cannot reliably surface API errors in the existing error area and risks replacing the page with raw CSV.
+
+---
+
+❓ **Q5** - **Non-GET behavior on the export route**: Should `POST`, `PUT`, `DELETE`, and `PATCH` on `/api/transactions/export.csv` return `405` with `Allow: GET`, or follow the current unknown-path behavior where some methods return `404`? The current POST/PUT handlers return `404` for unknown paths, while DELETE/PATCH return `405`. Yes = add an explicit path check so this existing resource returns `405` with `Allow: GET` and the existing JSON error shape.
+
+➡️ Yes. `405` with `Allow: GET` is the correct semantics for a known resource. Also return `Cache-Control: no-store`, `Content-Type: text/csv; charset=utf-8`, a fixed `Content-Disposition` filename, and byte-accurate `Content-Length`.
+
+---
+
+❓ **Q6** - **CLI invalid combinations and file confirmation**: Should `export --format json` reject any of `--account`, `--category`, `--kind`, `--from`, or `--to` with exit code `2` instead of silently ignoring them? And in CSV file mode, should the confirmation go only to stderr, with no prompt before overwriting an existing file? Yes = reject filters in JSON mode, preserve existing JSON behavior, overwrite like the current JSON export, and print a CSV confirmation such as `Exported CSV to PATH` only to stderr.
+
+➡️ Yes. Silently ignored filters are a trap, and stdout must remain pure CSV in stdout mode. Keeping the confirmation off stdout also makes redirection safe.
+
+---
+
+❓ **Q7** - **LF line endings on Windows**: Should CSV output be guaranteed to use `\n` line endings on Windows as well, including when written to stdout? Python text-mode stdout can translate `\n` to `\r\n`, which would violate the requested format. Yes = write UTF-8 bytes to `sys.stdout.buffer` when available, with a text-stream fallback for captured tests, and use `newline="\n"` for file output.
+
+➡️ Yes. Treat byte-exact LF as part of the CSV contract on every platform.
+
+---
+
+❓ **Q8** - **Service reuse and locking**: Should `export_transactions_csv(...)` call the existing `list_transactions(...)` path under the service lock rather than duplicating filter and ordering logic? Yes = one filter implementation, one ordering rule, and formatting done from the returned immutable transactions while holding the lock.
+
+➡️ Yes. Reuse `list_transactions` directly. Format with `csv.writer(..., lineterminator="\n")`, emit the exact required header, and format cents using integer arithmetic—no floats or currency symbols.
+
+---
+
+❓ **Q9** - **Spreadsheet formula injection**: Should descriptions be emitted verbatim even when they begin with characters such as `=`, `+`, `-`, or `@`, accepting that spreadsheet software may interpret them as formulas? Yes = preserve the stored text exactly as required, do not prefix or alter it, and document that CSV exports are for trusted local data.
+
+➡️ Yes. Preserve raw text; changing it would violate the feature contract and surprise users. Document the risk rather than silently mutating data.
+
+---
+
+❓ **Q10** - **UI verification level**: Should UI coverage remain a documented manual browser checklist plus `node --check web/app.js` if Node is available, with no new browser-automation dependency? Yes = add service, CLI, and HTTP tests, and verify the UI manually against a running server.
+
+➡️ Yes. This matches the baseline’s no-third-party-dependency constraint.
+
+I’ll wait for your answers before opening the next round.

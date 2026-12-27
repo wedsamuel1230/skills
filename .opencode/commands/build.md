@@ -2,11 +2,11 @@
 description: Build one ticket with TDD in a fresh context
 ---
 
-Read the ticket, not the chat. Confirm its blockers are done.
+Read `RULES.md` and the ticket, not the chat. Confirm its blockers are done.
 
-Run `tdd` at the ticket's seam: red, green, refactor.
+Work exactly one ticket in a fresh context.
 
-Run the narrow test after each edit. Run the full suite once at the end.
+Run `tdd` first at the ticket's seam: red, green, refactor. Run the narrow test after each edit. Run the full suite once at the end.
 
 Run the ticket's acceptance check and record the output.
 

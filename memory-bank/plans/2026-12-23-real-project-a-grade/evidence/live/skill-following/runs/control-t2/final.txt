@@ -1,0 +1,25 @@
+I read `docs/FEATURE_REQUEST.md` and checked the baseline code. Your dependency order (service → CLI → API → web) is sound, and the repo matches the doc's baseline description. But I'm going to stress-test it one decision at a time, starting with something that blocks step 1.
+
+**Q1 — Your service-layer test vector for newline quoting cannot exist in this codebase.**
+
+The feature request requires:
+
+- "a description containing a comma, a double quote, and a newline round-trips when parsed back with `csv.reader`"
+- "Text is preserved as stored; do not mutate descriptions"
+
+But `ledgerly/models.py`:
+
+- `_clean_text()` (lines ~114–123) strips input and rejects **any** character with `ord(char) < 32` — that includes `\n`, `\r`, and `\t`.
+- `Transaction.__post_init__` calls `_clean_text` on `description`.
+- `add_transaction` builds a `Transaction`, and `list_transactions` rebuilds every row through `Transaction.from_dict(...)`, which also calls `__post_init__`.
+
+So a CSV exporter that reuses `list_transactions` can **never** see a stored description containing a newline: ingestion rejects it, and a hand-edited ledger containing one fails to load entirely. Only commas and double quotes are reachable through the normal service path.
+
+**Which contract do you want?**
+
+- **(a) Keep ingestion validation unchanged; verify comma/quote quoting end-to-end through `LedgerService`, and verify newline quoting at a pure formatting seam** (e.g. a `_csv_fields(...)` / `_render_csv(rows)` helper tested with a stub record, not a validated `Transaction`). This needs a recorded deviation from the doc's literal test wording.
+- **(b) Relax `_clean_text` for descriptions to allow line breaks** so the newline round-trip test can run through the service. That changes validation on **every** surface: `ledgerly list` table output breaks on embedded newlines, `GET /api/transactions` starts returning multi-line text, and web table rows render as multi-line cells. It's a separate feature, not a CSV detail.
+
+**My recommendation: (a).** It keeps the feature's blast radius to export-only code, preserves the "do not change schema/behavior" intent, and `csv.writer` with `QUOTE_MINIMAL` will still quote newlines correctly if a legacy/hand-edited record ever reaches the formatter — you just prove that property at the formatter seam instead of through `add_transaction`. The trade-off is that the service test must be structured to accept a stubbed record, and `docs/FEATURE_REQUEST.md` should record that the newline case is covered at the formatter rather than the ingestion path.
+
+Which way do you want to go?

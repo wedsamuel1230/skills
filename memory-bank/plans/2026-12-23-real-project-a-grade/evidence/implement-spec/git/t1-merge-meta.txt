@@ -1,0 +1,8 @@
+commit 10a3e1b69f0daed85d2e7ef587983bbbb588dce8
+Merge: 4174309 7e7405e
+Author:     implement-spec exercise <exercise@example.invalid>
+AuthorDate: Wed Dec 23 10:46:52 2026 +0800
+Commit:     implement-spec exercise <exercise@example.invalid>
+CommitDate: Wed Dec 23 10:46:52 2026 +0800
+
+    Merge T1 (count service) into integration branch

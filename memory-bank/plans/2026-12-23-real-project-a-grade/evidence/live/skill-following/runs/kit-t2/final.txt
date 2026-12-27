@@ -1,0 +1,45 @@
+❓ **Q1** - **CLI filter flags with JSON export**: What should `ledgerly export --format json --category Food` do? JSON is an unfiltered ledger snapshot, so accepting filter flags there would silently ignore what the user asked for. I recommend rejecting filter flags unless `--format csv`, with exit code `2` and an `error:` message.
+
+➡️ Yes — reject the combination; never silently ignore filters.
+
+---
+
+❓ **Q2** - **CLI confirmation and stdout cleanliness**: In CSV mode, when `-o FILE` is supplied, should stdout remain empty and the confirmation go to stderr as `Exported CSV to PATH`? When writing to stdout, there should be no confirmation anywhere. That keeps redirected stdout pure CSV while preserving feedback for file output.
+
+➡️ Yes — stderr confirmation only for `-o`, using wording we document.
+
+---
+
+❓ **Q3** - **Byte-exact LF on Windows stdout**: This matters on Windows: writing `\n` through normal text stdout can translate it to `\r\n` when redirected. Should the CLI guarantee UTF-8 bytes with LF line endings for both files and redirected stdout, bypassing text newline translation when necessary?
+
+➡️ Yes — test bytes, not just decoded strings; the contract is LF everywhere.
+
+---
+
+❓ **Q4** - **Unsupported methods on the CSV endpoint**: Existing behavior does not actually produce `405` for `POST /api/transactions/export.csv`; it falls through to the generic unknown-API-route `404`. Should the new route explicitly return `405` JSON with `Allow: GET` for non-GET methods such as `POST` and `PUT`?
+
+➡️ Yes — route-specific `405` is clearer and matches the intent, without changing existing routes.
+
+---
+
+❓ **Q5** - **Download filename**: Should `Content-Disposition` always use a fixed filename such as `ledgerly-transactions.csv`, with no date, filter, or client-supplied suffix?
+
+➡️ Yes — fixed filename; no dynamic naming or user input in headers.
+
+---
+
+❓ **Q6** - **Web filters for export**: A user can type a category without pressing Apply, while the table still shows the previously applied category. Should **Export CSV** use the values currently visible in the filter inputs, or only the filters last applied to the table? Using visible inputs is simpler and matches the button’s location, but can export a set the table is not yet showing. The alternative requires tracking applied filters separately so export exactly matches the table.
+
+➡️ Use the currently visible inputs and document that behavior; for the kind filter, existing auto-apply behavior stays unchanged.
+
+---
+
+❓ **Q7** - **Unknown account filter**: `list_transactions(account_id="missing")` currently returns an empty list rather than raising. Should CSV export preserve that exact behavior instead of introducing account-existence validation only for exports?
+
+➡️ Yes — mirror `list_transactions`; unknown account yields header-only CSV, and `list_transactions` itself is unchanged.
+
+---
+
+❓ **Q8** - **Spreadsheet formula injection**: Descriptions beginning with `=`, `+`, `-`, or `@` can be interpreted as formulas by spreadsheet software. The requirement says to preserve stored text and not mutate descriptions, so neutralizing them would violate the spec and alter user data. Should we keep raw values and document this limitation rather than adding prefixes?
+
+➡️ Yes — preserve raw values; if formula neutralization is wanted later, it needs an explicit contract change for all CSV consumers.

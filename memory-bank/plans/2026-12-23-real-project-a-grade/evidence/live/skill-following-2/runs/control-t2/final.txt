@@ -1,0 +1,17 @@
+I read `docs/ARCHITECTURE.md`, `docs/SECTIONS.md`, and the CSV contract in `docs/FEATURE_REQUEST.md`. No files changed.
+
+## Round 1 — Web UI
+
+**Q1. What is the source of truth for the export: the last filters applied to the table, or the filter inputs currently visible in the form?**
+**Recommendation:** Export the **last applied** `{category, kind}` filters, not unapplied text. Track them in UI state after a successful transaction load, and use that state to build the export query. If the form has been edited but not applied, **disable Export** with a hint such as “Apply filters to export”.
+**Trade-off:** Adds a small amount of state and one disabled state, but guarantees “Export CSV” exports the rows currently on screen. Without this, the existing category input can differ from the table while the button still appears to describe the visible table.
+
+**Q2. How should the download and errors work?**
+**Recommendation:** Use `fetch` against the CSV endpoint, check `response.ok`, then build a `Blob` and trigger a temporary `<a download="ledgerly-transactions.csv">`. On failure, parse the JSON error and show it in `#transactions-error`. Disable the button and mark it busy while preparing. Place it outside the filter `<form>` as `type="button"`.
+**Trade-off:** Buffers the CSV in browser memory, which is fine for a local single-user ledger. Direct navigation is simpler but cannot cleanly surface `400`/`500` errors and can replace the UI with a raw error response.
+
+**Q3. Should the web UI add date-range or account filters now so it matches the full API/CLI filter surface?**
+**Recommendation:** No. Keep the UI export scoped to the existing **category and kind** filters; leave account and date filtering to HTTP and CLI for this feature. Zero-row results should still export as header-only CSV once the initial transaction load has succeeded.
+**Trade-off:** Web users will not get date-delimited exports without adding controls later, but this avoids expanding the feature into a broader filter-UI change. Document that limitation clearly.
+
+Reply with your choices on these three; then I’ll move to the HTTP API round.

@@ -1,11 +1,6 @@
 ---
 name: easyeda-format
-description: >-
-  Generate EasyEDA format data for schematic/PCB/symbol/footprint.
-  Reads type definitions and JSON schemas, outputs to format/{type}_{timestamp}.txt.
-  Trigger: "generate via format", "create component", "draw wire", "add pad",
-  "generate bus", "create resistor", "create capacitor", "draw polygon",
-  "add text annotation", "generate via", "create rectangle"
+description: "Generate EasyEDA format data for schematic/PCB/symbol/footprint. Do not use for live board edits. \u5ee3\u6771\u8a71\uff1a\u751f\u6210 EasyEDA format\u3002"
 when_to_use: Use when you need to generate any EasyEDA format data. This covers schematic primitives (TSchLine, TSchPin, TSchComponent, …), PCB primitives (TPcbVia, TPcbPad, TPcbLine, TPcbPoly, …), panel primitives (TPanelPoly, TPanelString, …), rule primitives (TRuleSelector, TRule, TRuleTemplate, …), metadata (TMFont, TMBlob, TMBoard, …) and the formats of all other type definitions.
 argument-hint: <type> [field-values]
 allowed-tools: Bash Read Write Edit Glob

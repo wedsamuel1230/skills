@@ -1,6 +1,6 @@
 ---
 name: setup-matt-pocock-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
+description: "Manual-only. Configure a repo once for the engineering skills: issue tracker, triage label vocabulary, and domain doc layout. Use before other skills need tracker context. Do not use for triaging issues, installing skills, or writing specs. \u5ee3\u6771\u8a71\uff1a\u5e6b\u5462\u500b repo \u505a setup\u3002"
 disable-model-invocation: true
 ---
 

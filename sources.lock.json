@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "generated": "2026-12-28",
+  "format": {
+    "body_sha256": "sha256 hex (UTF-8, LF-normalized) of local SKILL.md with only the frontmatter 'description:' line removed; all other frontmatter and body bytes are preserved, so description overrides do not change it",
+    "upstream_tree": "git tree object id of the skill folder at the pinned commit (git rev-parse <ref>:<path>); null while a pin is pending",
+    "pending_pins": "documented {repo, reason} entries for sources whose ref is not yet a 40-hex commit SHA; sync skips those sources"
+  },
+  "pending_pins": [],
+  "sources": [
+    {
+      "repo": "mattpocock/skills",
+      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "skills": {
+        "grilling": {
+          "path": "skills/productivity/grilling",
+          "upstream_tree": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
+          "body_sha256": "8e3f282eec464c6fe54fe11f1f0b936a86c52fe5989492488805d413062cf3cd"
+        },
+        "grill-with-docs": {
+          "path": "skills/engineering/grill-with-docs",
+          "upstream_tree": "eedaf2562c83155115e9c649fa3ecaac2e10e81d",
+          "body_sha256": "ee1e41e6aeb9df4b01a7eb424375fc5f0eafc190c5aadffdcf31c8e8aa74dc8f"
+        },
+        "domain-modeling": {
+          "path": "skills/engineering/domain-modeling",
+          "upstream_tree": "6e2e1a485c9806f700102f7da1a5b0fa8a851dda",
+          "body_sha256": "95ccebd95af129b407ae1a0d45f7d78a2fcc0fae32a8bcf7bb579452c2fe5f75"
+        },
+        "to-spec": {
+          "path": "skills/engineering/to-spec",
+          "upstream_tree": "136b9651747cfccbfbb7c50a6b0dfb757e7547d2",
+          "body_sha256": "c7e39efa971e9609e86f378939d20280072378814fe49c26a450f25eab7ab3b3"
+        },
+        "to-tickets": {
+          "path": "skills/engineering/to-tickets",
+          "upstream_tree": "bf9012dd0781987ec693a52e3820f0dffc954824",
+          "body_sha256": "7fdc29ace8d7769e3cde66903ffb28829be592036005e9d2eade3f87da0ce02e"
+        },
+        "implement": {
+          "path": "skills/engineering/implement",
+          "upstream_tree": "13f634ff0bde6f39cc7dc02bd775e9b685b70178",
+          "body_sha256": "adc21ce107db857fbded182a7f711ff42228cefab29a73bf8812e4588650e5fb"
+        },
+        "implement-spec": {
+          "path": "skills/engineering/implement-spec",
+          "upstream_tree": "6f66ee87766755135eb224aa763bfdd1ab8d6474",
+          "body_sha256": "c2084f186c3d0c77c2e473868e8eea1802ff19c57177c9f8603f55deddd87a8c"
+        },
+        "tdd": {
+          "path": "skills/engineering/tdd",
+          "upstream_tree": "c1721392e602fd19c205036c1e79a375ffca7690",
+          "body_sha256": "391ded1d531c0b4e1f5f785bc9f9b0a371b6bec6469ad49ae2743515063fd7c1"
+        },
+        "code-review": {
+          "path": "skills/engineering/code-review",
+          "upstream_tree": "a9a6c457e738cf5761263878fb5a85c80b464b62",
+          "body_sha256": "4e013118ccf2266a15ca50ddb2561616e63f61e83334ce27708e178691cd7f7d"
+        },
+        "retro": {
+          "path": "skills/engineering/retro",
+          "upstream_tree": "b7bdff12ff1cf78179978ea0d316cff643b0cbc7",
+          "body_sha256": "0dcf684756825e03a3220f3558db7196a9637b65097530f7e07ee2ff329a0b72"
+        },
+        "handoff": {
+          "path": "skills/productivity/handoff",
+          "upstream_tree": "44fecd2acde867438e5373f50921487af6313a83",
+          "body_sha256": "06a4a35327f4115118037cfafb763ffc976a4edf78a405f2982fed6bbb6dd615"
+        },
+        "setup-matt-pocock-skills": {
+          "path": "skills/engineering/setup-matt-pocock-skills",
+          "upstream_tree": "6127a96e3b4cb8bdb3a5f088d3a549c20863c3e0",
+          "body_sha256": "d085021e24be96740e98f438d61b040442f4eaecaeaac0074d31c15f9c155b64"
+        },
+        "research": {
+          "path": "skills/engineering/research",
+          "upstream_tree": "2f8f36af48796faed5c687c75bb650071631a984",
+          "body_sha256": "7ec449e5c64095447ba3dadab02d997360bf64c72b2df4778b5e3162cde77e32"
+        },
+        "triage": {
+          "path": "skills/engineering/triage",
+          "upstream_tree": "4cb951d62ecccaed601cdc5f9a1b7b3d8a799635",
+          "body_sha256": "52bdde56fff8907a3048666ffc902ed286e6f430caa2c4aa8f6974e08e9cf8bd"
+        },
+        "codebase-design": {
+          "path": "skills/engineering/codebase-design",
+          "upstream_tree": "4cbe1c131e1ea54109cb1e4e5f3c505810db6606",
+          "body_sha256": "7a5cf36d2d3eaebd036ae43ccbe69894ab97272ee6e343d242112b07b2a4e887"
+        },
+        "writing-for-agents": {
+          "path": "skills/productivity/writing-for-agents",
+          "upstream_tree": "ad2925850efb8973a72d2e666f7a975f9a2d4a9b",
+          "body_sha256": "132fe4536311a1f8c04ea6343104bed4d05a3402cb711474828d75bb4605280b"
+        }
+      }
+    },
+    {
+      "repo": "wedsamuel1230/hook",
+      "ref": "7c437cee9a6ece5b0a745d777260439018b87ee9",
+      "skills": {
+        "memory-bank-management": {
+          "path": ".agents/skills/memory-bank-management",
+          "upstream_tree": "f09772565187be7264fd3d8df936a11add35faad",
+          "body_sha256": "9c80c1027552af48d9925e03376c7b05c217844998441af042e7f5efda85118d"
+        }
+      }
+    },
+    {
+      "repo": "easyeda/easyeda-api-skill",
+      "ref": "9c1ae6ade398e1b1eafda4ea9d9e2b6931ed7e43",
+      "skills": {
+        "easyeda-api": {
+          "path": ".",
+          "upstream_tree": "0ae60804ab5056219e0526d7f49bbd208b6c32ee",
+          "body_sha256": "081a03966ea657547cfc520065836353503ecc0e64f37742ba802dab65f05253"
+        }
+      }
+    },
+    {
+      "repo": "easyeda/easyeda-format-skill",
+      "ref": "c0ffeb4bcc03047bb32d88db9faed24e5ebcad30",
+      "skills": {
+        "easyeda-format": {
+          "path": "skill_en",
+          "upstream_tree": "4221f055c75a4c62429072a1827d0643c47ef0c8",
+          "body_sha256": "e75d78d8b84ce2783cc7c6b53100451c43b692917b788af9afc9339474245d12"
+        }
+      }
+    },
+    {
+      "repo": "zhoushoujianwork/easyeda-agent",
+      "ref": "add9e801a3351d8d56f85c3bb6a3749bca8f22c3",
+      "skills": {
+        "easyeda-agent": {
+          "path": ".agents/skills/easyeda-agent",
+          "upstream_tree": "c80bfa400b76c8b4d80e86ff5ea5ecaf1ceaa28e",
+          "body_sha256": "2018bb3fdbed41736af20bc6ff1bce3c900f32e354edde3fea3d4f154b62de04"
+        }
+      }
+    },
+    {
+      "repo": "zhbi98/pcb-layout-design",
+      "ref": "f316a68016443b4a43d8813d4ab1062eeff29243",
+      "skills": {
+        "pcb-layout-design": {
+          "path": ".",
+          "upstream_tree": "f9867b3bfffac4b58cbb45d1e1b75593c7259800",
+          "body_sha256": "97b15adad841e64bcc00d96e87e042bab97034e9612184194bbb4fa2c17f28c7"
+        }
+      }
+    }
+  ]
+}

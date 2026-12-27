@@ -1,0 +1,2 @@
+[ticket/2-cli-count 492424c] T2: add CLI count command with list filters and JSON output
+ 4 files changed, 113 insertions(+), 6 deletions(-)

@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: "Grill the user relentlessly about a plan, decision, or idea until understanding is shared. Use to stress-test thinking or when asked to \"grill me\". Do not use for research, specs, tickets, or issue triage. \u5ee3\u6771\u8a71\uff1a\u72e0\u72e0\u62f7\u554f\u6211\u500b\u8a08\u5283\u3002"
 ---
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.

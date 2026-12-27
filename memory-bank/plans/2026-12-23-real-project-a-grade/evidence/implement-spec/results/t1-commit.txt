@@ -1,0 +1,2 @@
+[ticket/1-count-service 7e7405e] T1: add LedgerService.count_transactions with shared filter validation
+ 2 files changed, 72 insertions(+), 1 deletion(-)

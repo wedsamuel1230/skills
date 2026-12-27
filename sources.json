@@ -3,7 +3,7 @@
   "sources": [
     {
       "repo": "mattpocock/skills",
-      "ref": "main",
+      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "skills": {
         "grilling": "skills/productivity/grilling",
         "grill-with-docs": "skills/engineering/grill-with-docs",
@@ -24,49 +24,63 @@
       }
     },
     {
-      "repo": "obra/superpowers",
-      "ref": "main",
-      "skills": {
-        "writing-plans": "skills/writing-plans"
-      }
-    },
-    {
       "repo": "wedsamuel1230/hook",
-      "ref": "main",
+      "ref": "7c437cee9a6ece5b0a745d777260439018b87ee9",
       "auth": "SKILLS_SYNC_TOKEN",
       "skills": {
         "memory-bank-management": {
           "path": ".agents/skills/memory-bank-management",
-          "preserve": ["LICENSE"]
+          "preserve": [
+            "LICENSE",
+            "agents/openai.yaml"
+          ]
         }
       }
     },
     {
       "repo": "easyeda/easyeda-api-skill",
-      "ref": "v2.0.1",
+      "ref": "9c1ae6ade398e1b1eafda4ea9d9e2b6931ed7e43",
       "skills": {
-        "easyeda-api": "."
+        "easyeda-api": {
+          "path": ".",
+          "preserve": [
+            "LICENSE",
+            "agents/openai.yaml"
+          ]
+        }
       }
     },
     {
       "repo": "easyeda/easyeda-format-skill",
-      "ref": "v2026-12-24",
+      "ref": "c0ffeb4bcc03047bb32d88db9faed24e5ebcad30",
       "skills": {
-        "easyeda-format": "skill_en"
+        "easyeda-format": {
+          "path": "skill_en",
+          "preserve": [
+            "LICENSE",
+            "agents/openai.yaml"
+          ]
+        }
       }
     },
     {
       "repo": "zhoushoujianwork/easyeda-agent",
-      "ref": "v1.27.0",
+      "ref": "add9e801a3351d8d56f85c3bb6a3749bca8f22c3",
       "skills": {
         "easyeda-agent": ".agents/skills/easyeda-agent"
       }
     },
     {
       "repo": "zhbi98/pcb-layout-design",
-      "ref": "main",
+      "ref": "f316a68016443b4a43d8813d4ab1062eeff29243",
       "skills": {
-        "pcb-layout-design": "."
+        "pcb-layout-design": {
+          "path": ".",
+          "preserve": [
+            "LICENSE",
+            "agents/openai.yaml"
+          ]
+        }
       }
     }
   ]
