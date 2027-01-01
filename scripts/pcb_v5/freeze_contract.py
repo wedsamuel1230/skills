@@ -109,13 +109,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--contract", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    contract = json.loads(Path(args.contract).read_text())
+    contract = json.loads(Path(args.contract).read_text(encoding="utf-8"))
     try:
         frozen = freeze_contract(contract)
     except ValueError as exc:
         print(json.dumps({"status": "FAIL", "errors": str(exc).split("; ")}, indent=2))
         return 1
-    Path(args.out).write_text(json.dumps(frozen, indent=2) + "\n")
+    Path(args.out).write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "PASS", "contract_digest": frozen["contract_digest"]}, indent=2))
     return 0
 

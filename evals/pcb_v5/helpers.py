@@ -16,7 +16,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 
 
 def load_json(path: str | Path) -> dict:
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def load_fixture(rel: str) -> dict:

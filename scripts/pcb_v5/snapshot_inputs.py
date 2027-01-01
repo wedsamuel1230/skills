@@ -48,7 +48,7 @@ def make_snapshot(source: str | Path, dest: str | Path, required_checks: list[st
         "rule_path": rule_path,
         "rule_digest": files.get(rule_path) if rule_path else None,
     }
-    (dst / "snapshot_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (dst / "snapshot_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     os.chmod(dst / "snapshot_manifest.json", stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
     return manifest
 

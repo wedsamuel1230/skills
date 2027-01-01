@@ -34,10 +34,10 @@ class RulesTests(unittest.TestCase):
             self.assertTrue(r["replacement"])
 
     def test_docs_declare_v5_precedence_not_silent_old_gate(self):
-        w = (ROOT / "docs" / "easyeda-workflow.md").read_text()
-        g = (ROOT / "docs" / "pcb-design-guardrails.md").read_text()
-        r = (ROOT / "easyeda-official-skill-workflow" / "RUNBOOK.md").read_text()
-        c = (ROOT / ".opencode" / "commands" / "easyeda.md").read_text()
+        w = (ROOT / "docs" / "easyeda-workflow.md").read_text(encoding="utf-8")
+        g = (ROOT / "docs" / "pcb-design-guardrails.md").read_text(encoding="utf-8")
+        r = (ROOT / "easyeda-official-skill-workflow" / "RUNBOOK.md").read_text(encoding="utf-8")
+        c = (ROOT / ".opencode" / "commands" / "easyeda.md").read_text(encoding="utf-8")
         for text in (w, g, r, c):
             self.assertIn("v5", text)
             self.assertIn("supersed", text.lower())
@@ -50,7 +50,7 @@ class RulesTests(unittest.TestCase):
     def test_ticket_plan_exists(self):
         p = ROOT / "memory-bank" / "plans" / "2026-12-27-pcb-workflow-v5" / "tickets.md"
         self.assertTrue(p.is_file())
-        t = p.read_text()
+        t = p.read_text(encoding="utf-8")
         for i in range(1, 20):
             self.assertIn(f"V5-{i:02d}", t)
 

@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     files = sorted(root.glob("*.json")) if root.is_dir() else [root]
     results = {}
     for p in files:
-        rec = json.loads(p.read_text())
+        rec = json.loads(p.read_text(encoding="utf-8"))
         errs = validate_part(rec)
         results[str(p)] = {"status": "PASS" if not errs else "FAIL", "errors": errs}
     status = "PASS" if all(v["status"] == "PASS" for v in results.values()) and results else "FAIL"

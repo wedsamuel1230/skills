@@ -132,8 +132,8 @@ def validate_evidence(record: dict, manifest: dict, manifest_path: str | Path | 
 
 
 def evaluate_file(evidence_path: str | Path, manifest_path: str | Path) -> dict:
-    record = json.loads(Path(evidence_path).read_text())
-    manifest = json.loads(Path(manifest_path).read_text())
+    record = json.loads(Path(evidence_path).read_text(encoding="utf-8"))
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     errors = validate_evidence(record, manifest, manifest_path, raw_base=Path(evidence_path).resolve().parent)
     status = "PASS" if not errors and record.get("status") == "PASS" else "FAIL"
     if record.get("status") in ("BLOCKED", "UNKNOWN") and not errors:

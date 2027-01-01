@@ -20,7 +20,7 @@ def sha256_file(path: Path) -> str:
 
 def check_package(package_dir: str | Path, manifest_path: str | Path, expected_revision: str | None = None) -> dict:
     root = Path(package_dir)
-    manifest = json.loads(Path(manifest_path).read_text())
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     checks = []
     def add(cid, status, detail):
         checks.append({"check_id": cid, "status": status, "detail": detail})
@@ -44,7 +44,7 @@ def check_package(package_dir: str | Path, manifest_path: str | Path, expected_r
     layers = []
     for p in sorted(root.iterdir()):
         if p.suffix in (".gtl", ".gbl", ".gko", ".gto", ".gbo"):
-            g = parse_gerber(p.read_text(errors="ignore"))
+            g = parse_gerber(p.read_text(encoding="utf-8", errors="ignore"))
             parsed[p.name] = g
             layers.extend(g["layers"])
     for expected in manifest.get("expected_layers", []):
@@ -89,7 +89,7 @@ def check_package(package_dir: str | Path, manifest_path: str | Path, expected_r
         if not candidates:
             add(f"package.drill.{kind}", "FAIL", f"missing {kind} drill file")
             continue
-        holes = sum(parse_drill(p.read_text(errors="ignore"))["count"] for p in candidates)
+        holes = sum(parse_drill(p.read_text(encoding="utf-8", errors="ignore"))["count"] for p in candidates)
         expected = manifest.get(f"drill_{kind.lower()}_count")
         if expected is not None and holes != expected:
             add(f"package.drill.{kind}", "FAIL", f"{kind} holes {holes} != expected {expected}")

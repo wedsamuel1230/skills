@@ -1,6 +1,6 @@
 # Session Index
 
-Compact recovery index. `SESSION.md` is append-only full history (16 current entries); `archive/sessions-2026.md` holds 24 archived entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
+Compact recovery index. `SESSION.md` is append-only full history (17 current entries); `archive/sessions-2026.md` holds 24 archived entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
 
 ## Current entries (newest last) — [SESSION.md](SESSION.md)
 
@@ -23,6 +23,7 @@ Compact recovery index. `SESSION.md` is append-only full history (16 current ent
 | 14 | 2027-01-01 | [wed-mode system: pack, router, config, Jev shadow and discipline loop](SESSION.md) | Additive `packs/wed-mode/` 7 skills; 28 skills/12 commands; Jev shadow PENDING/off; no push/PR | static 99/99; bundle 28/0; installer 68/0; mechanisms 66/0; verification 52/0; features 6/6; unit 22+24; regressions 3/3 |
 | 15 | 2027-01-01 | [Jev live shadow measured; push/PR #2 and issue #1 update](SESSION.md) | Live shadow 20/20, 0 errors, p95 728 ms, avg cost $0.00001927; auto off; PR #2 open; issue #1 updated | live 20/20; eval check 20 valid; full verify after docs edits |
 | 16 | 2027-01-01 | [Jev auto mode enabled; cross-platform pack hash fix; PR #2 merge approved](SESSION.md) | `jev_auto` enabled by Wed approval; pack hash POSIX sort fix; Windows CI failures pre-existing on main | wed unit 23; Jev unit 24; mechanisms 66/0; full verify after edits |
+| 17 | 2027-01-01 | [Windows CI fixes: Git Bash MSYS paths and UTF-8 PCB I/O](SESSION.md) | `bash_visible_path` returns `/c/...` on MSYS; PCB eval/v5 explicit UTF-8; branch `fix/windows-ci` pending push | non-UTF8 verification 52/0; PCB eval 175/0; PCB v5 80 tests OK; regressions 3/3 |
 
 ## Archived entries (oldest first) — [archive/sessions-2026.md](archive/sessions-2026.md)
 

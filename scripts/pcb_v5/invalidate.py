@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def load_graph(path: str | Path = "docs/pcb-numbers.json") -> dict:
-    data = json.loads(Path(path).read_text())
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
     return data["workflow_v5"]["invalidation_graph"]
 
 
@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     records = []
     for p in sorted(Path(args.evidence).glob("*.json")):
         try:
-            obj = json.loads(p.read_text())
+            obj = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
         if isinstance(obj, dict) and "check_id" in obj:

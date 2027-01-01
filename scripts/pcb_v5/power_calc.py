@@ -114,11 +114,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--input", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    result = evaluate(json.loads(Path(args.input).read_text()))
-    Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
+    result = evaluate(json.loads(Path(args.input).read_text(encoding="utf-8")))
+    Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     expected = None
-    doc = json.loads(Path(args.input).read_text())
+    doc = json.loads(Path(args.input).read_text(encoding="utf-8"))
     expected = doc.get("expect_status")
     ok = result["status"] == expected if expected else result["status"] == "PASS"
     return 0 if ok else 1

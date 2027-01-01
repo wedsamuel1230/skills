@@ -351,3 +351,25 @@
 - [DEC] Windows CI failures are pre-existing on main and left untouched; only the branch-caused cross-platform hash mismatch is fixed.
 
 **Status:** ✅ Auto mode enabled and hash fix pushed; PR #2 merge approved; install target omp requested; remote CI re-run pending.
+
+---
+
+## 2027-01-01 — Windows CI fixes: Git Bash MSYS paths and UTF-8 PCB I/O
+
+**Objective:** Fix the 3 pre-existing Windows CI failures (fake runtime probes, PCB numbers eval encoding, PCB v5 unit suite encoding) on a branch, without masking with environment flags.
+
+**Actions:**
+- Reproduced probe failure with Git for Windows bash 5.2.37: MSYS Bash cannot resolve `C:/...` PATH entries inside `PATH`; `bash_visible_path` now returns `/<drive>/...` for mingw/msys/cygwin (Linux/WSL stays `/mnt/<drive>/...`); updated `regression-windows-bash-path` expected value and old-bug note.
+- Added explicit `encoding="utf-8"` to all `.read_text()`/`.write_text()` in `evals/eval-pcb-numbers.sh`, `scripts/pcb_v5/*.py`, `evals/pcb_v5/*.py`, and UTF-8 decoding to PCB test subprocess captures; no pytest/env workaround.
+- Verified local probe against Git for Windows bash: `fake_runtime_probe_problems` returns `[]` for both `C:\Program Files\Git\bin\bash.exe` and `usr\bin\bash.exe`.
+- Confirmed PCB eval `175 passed, 0 failed` and PCB v5 unittest `Ran 80 tests ... OK` under a non-UTF-8 locale (`PYTHONUTF8`/`PYTHONIOENCODING` unset, cp950 local; remote cp1252).
+- Branch `fix/windows-ci` created from `main` after PR #2 merge; push/PR pending exact Wed approval.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_regressions.py --run` -> **3/3 PASS**; `python scripts/verify.py --check verification` with UTF-8 env unset -> **52 passed, 0 failed**; `evals/eval-pcb-numbers.sh` (non-UTF-8 env) -> **175 passed, 0 failed**; `python -m unittest discover -s evals/pcb_v5 -p 'test_*.py'` (non-UTF-8 env) -> **80 tests OK**; Git Bash fake-runtime probe -> `[]`.
+
+**Decisions:**
+- [DEC] Fix Windows CI at the root (MSYS path conversion + explicit UTF-8 file/subprocess encoding), not by setting `PYTHONUTF8` in CI.
+- [DEC] Keep Linux `/mnt/<drive>/...` and Git Bash `/c/...` paths distinct; regression fixture updated to the corrected MINGW contract.
+- [DEC] Changes live on branch `fix/windows-ci`; push/PR/merge requires exact Wed confirmation.
+
+**Status:** ✅ Local fixes complete and targeted checks pass; branch `fix/windows-ci` ready, push/PR pending approval.

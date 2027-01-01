@@ -131,11 +131,11 @@ class DefectSuite(unittest.TestCase):
     def test_F20_skipped_required_stage(self):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td); src = base / "src"; src.mkdir()
-            (src / "contract.json").write_text('{"c":1}\n'); (src / "verifier.py").write_text("v=1\n")
+            (src / "contract.json").write_text('{"c":1}\n', encoding="utf-8"); (src / "verifier.py").write_text("v=1\n", encoding="utf-8")
             snap = base / "snap"; manifest = snapshot_inputs.make_snapshot(src, snap, ["stage1", "stage2"])
             sub = base / "sub"; sub.mkdir()
             for cid in ("stage1", "stage2"):
-                raw = sub / f"raw-{cid}.txt"; raw.write_text("raw fixture\n")
+                raw = sub / f"raw-{cid}.txt"; raw.write_text("raw fixture\n", encoding="utf-8")
                 rec = {
                     "check_id": cid, "design_revision": manifest["design_revision"],
                     "artifact_digest": manifest["artifact_digest"], "rule_digest": manifest["rule_digest"],
@@ -146,7 +146,7 @@ class DefectSuite(unittest.TestCase):
                     "raw_evidence": raw.name, "timestamp": "2026-12-28T00:00:00+08:00",
                     "scope": ["package_verification"],
                 }
-                (sub / f"{cid}.json").write_text(json.dumps(rec))
+                (sub / f"{cid}.json").write_text(json.dumps(rec), encoding="utf-8")
             control = verify_release.verify_release(snap, sub, base / "out")["status"] == "PASS"
             (sub / "stage2.json").unlink()
             res = verify_release.verify_release(snap, sub, base / "out2")
@@ -154,7 +154,7 @@ class DefectSuite(unittest.TestCase):
 
 
 def load_json_fixture(rel):
-    return json.loads((FIX / rel).read_text())
+    return json.loads((FIX / rel).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

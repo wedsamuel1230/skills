@@ -55,7 +55,7 @@ def record_decision(path: str | Path, option: str, board_revision: str,
     }
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(rec, indent=2) + "\n")
+    p.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
     return rec
 
 
@@ -64,7 +64,7 @@ def check_file(path: str | Path, expected_revision: str | None = None) -> dict:
     if not p.is_file():
         return decision_status(None, expected_revision)
     try:
-        rec = json.loads(p.read_text())
+        rec = json.loads(p.read_text(encoding="utf-8"))
     except Exception as exc:
         return {"status": "FAIL", "decision_id": DECISION_ID, "reason": f"malformed decision json: {exc}"}
     return decision_status(rec, expected_revision)
