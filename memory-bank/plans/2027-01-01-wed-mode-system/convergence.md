@@ -19,7 +19,7 @@
 |---|---|---|---|
 | G1 | Spec vs code: 7 pack skills exact descriptions, manual flags, LICENSE/openai, self-contained references; no user-invoked -> user-invoked edge | `verify.py --check mechanisms` 66/0; invocation audit 14/14; call-edge check; eval static 99/99 | closed |
 | G2 | Spec vs code: scripts behave as specified (stdlib, cross-platform, fail-closed) | wed_config/bootstrap/regressions/Jev shadow checks + 22+24 unit tests; regression 3/3 | closed |
-| G3 | Jev shadow evidence: 20 labelled cases offline; live only real run; PENDING/no auto; authorizes:false; L3 non-downgrade | `eval_jev_shadow.py --check` 20 valid; `--live` exit 2 PENDING/no key; Jev tests 24; live remains parked (not claimed) | closed (offline) / parked (live) |
+| G3 | Jev shadow evidence: 20 labelled cases offline; live only real run; no auto; authorizes:false; L3 non-downgrade | `eval_jev_shadow.py --check` 20 valid; `--live` 2027-01-01: 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927, promotion_pass=true, auto_enabled=false; Jev tests 24 | closed (live measured; auto off pending explicit Wed approval) |
 | G4 | Integration: installer/verifier/evals/context budget/docs support pack; 28 skills/12 commands; root docs; root skills untouched | full `verify.py` **477 passed, 0 failed**; installer 68/0; docs 158/0; bundle 28/0; supply-chain 24/0; context 14/0 | closed |
 | G5 | Final verification: full suite + features; Windows Bash path fix; stale counts refreshed | full verify 477/0; `verify_feature.py 2027-01-01-wed-mode-system` 6/6; regression `regression-windows-bash-path`; docs refreshed | closed |
 | G6 | Packaging completeness: metadata files; local content hashes filled (no fabricated SHAs); copy-only/no telemetry | pack checks + lock verification in `check_wed_mode`; sources.lock hashes recomputed; installer dry-run/payload checks | closed |
@@ -42,4 +42,4 @@
 - [x] Fresh-context two-axis review completed on exact commit `f281298`; Critical findings 0; all findings resolved and re-verified.
 - [x] No green or CI-passed claim without recorded command output (full verify 477/0 recorded locally; remote CI not claimed).
 
-Status: converged locally on branch `feat/wed-mode-system`; push/PR/GitHub writes and live Jev shadow await Wed's exact confirmation.
+Status: converged; branch `feat/wed-mode-system` pushed and PR #2 opened with issue #1 updated after Wed's approval; live Jev shadow measured 20/20 with auto off pending explicit Wed approval; remote CI/merge not claimed.

@@ -7,6 +7,7 @@ The eval suite has three layers: a deterministic static gate, deterministic kit-
 - `cases.json` (schema v2): `routing_cases` cover all 12 commands (10 pipeline commands + `easyeda` + `wed`); `trigger_cases` cover all 28 bundled skills (21 upstream/core + 7 wed-mode pack) with English positives, adjacent near-miss negatives, Cantonese/mixed-language prompts, explicit `expect: "trigger" | "not_trigger"` and `split: "train" | "held-out"`.
 - `regressions.json`: correction regression cases (error, category, rule, catching_test, check, fails_on_old_bug); validated/run by `scripts/eval_regressions.py --check|--run`.
 - `jev_shadow_cases.json`: 20 labelled cases for Jev shadow mode (8 playbook pick + 12 L1/L2/L3 classify); `scripts/eval_jev_shadow.py --check` validates offline; `--live` requires `OPENCODE_API_KEY` and records accuracy/latency/cost; missing key is PENDING and auto stays off.
+- `results-jev-shadow-2027-01-01.json`: recorded live Jev shadow summary (`jev-1.16`, OpenCode Go, 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927; promotion gate passes; `auto_enabled:false`, `requires_human_approval:true`).
 - `outcome_cases.json`: deterministic kit-gate cases run in temporary directories with `sys.executable`.
 - `results-2026-12-22.md`: what was actually run on 2026-12-22; live runs were parked/unrun for that earlier revision.
 - `results-live-2026-12-23.md`: recorded live trigger eval for 2026-12-23 (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`, 3 trials/case, 68/68 cases, all 17 skills avg 1.00, single model). Kept as the historical aggregate-only artifact, preserved unedited; see `results-live-2026-12-23.NOTE.md` for the superseded/historical note (superseded for auto-trigger by `results-live-2026-12-23-rerun.md` and authoritative real-menu `results-live-2026-12-23-realmodel.md`).
@@ -96,7 +97,7 @@ Recorded live runs and limits: historical aggregate-only `results-live-2026-12-2
 
 ## wed-mode evals (2027-01-01)
 
-- `scripts/eval_jev_shadow.py --check` validates the 20 labelled Jev playbook/level cases offline; `--live` is paid, needs `OPENCODE_API_KEY`, writes `evals/results-jev-shadow-<date>.json` and never enables auto. Current recorded status: **PENDING** (no key in this environment; no live accuracy/latency/cost claim).
+- `scripts/eval_jev_shadow.py --check` validates the 20 labelled Jev playbook/level cases offline; `--live` is paid, needs `OPENCODE_API_KEY`, writes `evals/results-jev-shadow-<date>.json` and never enables auto. Live run 2027-01-01 (`jev-1.16`, OpenCode Go): **20/20 correct (100%), 0 errors, p95 728 ms, avg cost $0.00001927**; promotion gate passes (`promotion_pass:true`), but `auto_enabled:false` and `requires_human_approval:true` — auto mode stays disabled pending explicit Wed approval. Summary: `evals/results-jev-shadow-2027-01-01.json`.
 - `scripts/eval_regressions.py --check` validates regression cases; `--run` executes each `{python}` catching test. `evals/wed_mode/test_wed_scripts.py` covers config/bootstrap/regression validator behavior; `evals/jev_gate/test_jev_decide.py` covers Jev thresholds, redaction, fallback, dangerous fail-closed and audit.
 - Router samples: `evals/wed_mode/router_samples.json` covers all 7 playbooks and L1/L2/L3; static contract check only, not a live model run.
 

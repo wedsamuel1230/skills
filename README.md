@@ -76,7 +76,7 @@ python scripts/eval_skills.py --outcome
 python scripts/wed_config.py --validate docs/agents/wed-config.json
 python scripts/wed_bootstrap.py --check
 python scripts/eval_regressions.py --check
-python scripts/eval_jev_shadow.py --check          # offline; live shadow is PENDING without a key
+python scripts/eval_jev_shadow.py --check          # offline; recorded live shadow: evals/results-jev-shadow-2027-01-01.json
 python -m unittest discover -s evals/wed_mode -p 'test_*.py'
 python -m unittest discover -s evals/jev_gate -p 'test_*.py'
 ./evals/eval-pcb-numbers.sh            # deterministic PCB numbers/placement eval
@@ -86,7 +86,7 @@ bash scripts/verify.sh                 # compatibility wrapper where Bash exists
 
 On Windows run the same `python` commands. Counts come from command output / `memory-bank/plans/2026-12-23-real-project-a-grade/evidence/docs-trim-2026-12-23.md` / the latest `SESSION` `Verified` entry. `verify_feature.py` fails closed on blank/missing/failing gates.
 
-The opt-in `--live` runner is paid and requires a pinned model; recorded runs/limits are in [evals/README.md](evals/README.md), `evals/results-live-2026-12-23.md` (historical aggregate-only note `evals/results-live-2026-12-23.NOTE.md`) and related recorded results under `evals/` (raw rerun, real-menu DeepSeek/GLM-5.4, provider-limited copilot; task A/B 12 runs 0.0 pp lift/0 skill reads). Further paid runs need approval + pinned model; no capability claim. Jev shadow live measurement is **PENDING** (no `OPENCODE_API_KEY` in this environment); offline case validation passes, auto mode stays disabled, and Jev never authorizes dangerous operations.
+The opt-in `--live` runner is paid and requires a pinned model; recorded runs/limits are in [evals/README.md](evals/README.md), `evals/results-live-2026-12-23.md` (historical aggregate-only note `evals/results-live-2026-12-23.NOTE.md`) and related recorded results under `evals/` (raw rerun, real-menu DeepSeek/GLM-5.4, provider-limited copilot; task A/B 12 runs 0.0 pp lift/0 skill reads). Further paid runs need approval + pinned model; no capability claim. Jev shadow live measurement (2027-01-01, `jev-1.16` via OpenCode Go): **20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927**; promotion gate passes, but **auto mode remains disabled pending explicit Wed approval**; Jev never authorizes dangerous operations. Summary: `evals/results-jev-shadow-2027-01-01.json`; offline validation passes.
 
 ## wed-mode pack
 

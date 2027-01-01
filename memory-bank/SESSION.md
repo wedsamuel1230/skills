@@ -309,3 +309,22 @@
 - [DEC] No push, PR, issue update or remote CI run; all GitHub writes need exact Wed confirmation.
 
 **Status:** ✅ Local implementation complete on branch `feat/wed-mode-system`; live Jev shadow, push/PR/issue/remote CI, PCB live/hardware and paid evals parked.
+
+---
+
+## 2027-01-01 — Jev live shadow measured; push/PR #2 and issue #1 update
+
+**Objective:** Run the real 20-case Jev shadow after Wed set `OPENCODE_API_KEY`; record the result and keep auto disabled unless explicitly approved; publish branch/PR/issue update within the prior approval.
+
+**Actions:**
+- Read the Windows User env key per-process without printing it; key never entered repo files, state or logs.
+- Ran `python scripts/eval_jev_shadow.py --live`: **20/20 correct (100%), 0 errors, p50 610 ms, p95 728 ms, avg cost $0.00001927**, model `jev-1.16`, endpoint `go` for all 20; `promotion_pass=true`, `auto_enabled=false`, `requires_human_approval=true`; wrote `evals/results-jev-shadow-2027-01-01.json` (7,672 B; no secret-like strings).
+- Updated current status docs (README, README.payload, MANIFEST, evals/README, pack README/SCOPE/changeset, plan verification/convergence, activeContext, evidence history) while keeping historical PENDING notes where they describe the earlier pre-key state.
+- Pushed branch `feat/wed-mode-system`, opened PR #2, and commented on issue #1 with implementation/verification status; no merge, no auto enable, no secret in outputs.
+
+**Verified:** live command output `jev shadow live: accuracy 20/20 (100%), errors 0, p95 728 ms, avg cost $0.00001927; promotion_pass=True; auto_enabled=false; requires_human_approval=true`; `python scripts/eval_jev_shadow.py --check` -> 20 valid, live not run; full `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` run after docs edits and recorded in latest output.
+
+**Decisions:**
+- [DEC] Auto mode remains disabled pending explicit Wed approval; Jev never authorizes dangerous operations; live measurement does not imply capability lift or auto promotion.
+
+**Status:** ✅ Live Jev shadow measured and recorded; auto off; PR #2 open; remote CI not claimed; merge pending Wed approval.

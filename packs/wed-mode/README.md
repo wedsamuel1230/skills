@@ -62,7 +62,11 @@ read only this config; they do not create a second one.
 
 ## Jev shadow policy
 
-Jev status is **PENDING** and operates in **shadow only**. There is **no auto**
+Jev operates in **shadow only**. Live measurement on 2027-01-01 (`jev-1.16`,
+OpenCode Go) passed the promotion gate: **20/20 correct, 0 errors, p95 728 ms,
+avg cost $0.00001927**; recorded summary is
+`evals/results-jev-shadow-2027-01-01.json`. **Auto mode remains disabled
+pending explicit Wed approval.** There is **no auto**
 routing, auto-authorization or automatic promotion. `wed-mode` may use Jev via
 OpenCode Go only for playbook selection and L1/L2/L3 classification. Jev never
 authorizes dangerous operations (install, delete, purchase, login, publish,
@@ -87,8 +91,8 @@ Shared kit support (repo root):
   `python scripts/eval_regressions.py --check`,
   `python scripts/eval_regressions.py --run`
 - Check Jev shadow cases (offline):
-  `python scripts/eval_jev_shadow.py --check`; `--live` is PENDING without a
-  key and never enables auto mode.
+  `python scripts/eval_jev_shadow.py --check`; `--live` requires a key (PENDING
+  without one) and never enables auto mode.
 - Repo validator (from the repo root):
   `python scripts/verify.py`
 - Static skill eval: `python scripts/eval_skills.py --static`

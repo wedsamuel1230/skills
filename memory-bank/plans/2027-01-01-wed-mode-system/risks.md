@@ -2,7 +2,7 @@
 
 **Feature:** 2027-01-01-wed-mode-system
 **Date:** 2027-01-01
-**Status:** open; evidence pending integration. No risk is closed without recorded evidence.
+**Status:** converged locally; live Jev shadow measured 2027-01-01 (20/20, 0 errors, p95 728 ms, avg cost $0.00001927); auto stays disabled pending explicit Wed approval; branch pushed, PR #2 open, issue #1 updated; remote CI/merge parked.
 
 ## Risks (RAID-lite)
 
@@ -11,7 +11,7 @@
 | R1 | User-invoked skill calls another user-invoked skill, or a skill lacks invocation classification | Med | High | Classify all 21 existing + 7 new skills; manual skills carry `disable-model-invocation: true`; rewrite edges as "name it, Wed runs it"; audit + trigger evals | K1 | M1-03 / M4-04 | open |
 | R2 | Missing/bad `wed-config.json` still lets wed components run, or config leaks secrets / placeholder slugs | Med | High | `scripts/wed_config.py --validate` fail-closed on missing/invalid fields, duplicate/blank boundaries, secret-looking values, placeholders; all components read only this config | K2 | M1-02 / M3-03 | open |
 | R3 | Router selects the wrong playbook or drops a step without reason | Med | Med | 7 playbooks + principles index + explicit skip reason; router fixture samples for playbooks and levels | K3 | M1-01 / M3-03 | open |
-| R4 | Jev shadow gate is bypassed: < 20 cases, thresholds not met, errors, or auto enabled without recorded live measurement | Med | High | Offline `--check` requires 20 cases; promotion thresholds fixed (accuracy >= 0.90, p95 <= 2500 ms, avg cost <= $0.0005, 0 errors); `--live` exits 2 PENDING without key; auto stays disabled; human approval required | K4 | M2-01 / M2-02 | open (live parked) |
+| R4 | Jev shadow gate is bypassed: < 20 cases, thresholds not met, errors, or auto enabled without recorded live measurement | Med | High | Offline `--check` requires 20 cases; promotion thresholds fixed (accuracy >= 0.90, p95 <= 2500 ms, avg cost <= $0.0005, 0 errors); `--live` exits 2 PENDING without key; auto stays disabled; human approval required | K4 | M2-01 / M2-02 | closed (live 20/20, 0 errors, p95 728 ms, avg cost $0.00001927; auto off pending approval) |
 | R5 | Jev authorizes a dangerous action or downgrades L3 | Low | Critical | Dangerous profile always `authorizes: false`, `requires_confirmation: true`; exact-item Wed confirmation; L3 cannot be downgraded; safety tests including P(safe)=0.999 | K5 | M2-01 / M2-03 | open |
 | R6 | Secret leaks into state, request log, audit, output, config or commit | Low | High | Env-only keys; redaction/truncation; hash-only JSONL audit; planted-secret tests; config secret check | K6 | M2-03 / M1-02 | open |
 | R7 | Light bootstrap is not light (over budget or full workflow) or missing after compaction | Med | Med | `scripts/wed_bootstrap.py --check` enforces index presence + block <= 1600 chars; bootstrap block includes re-inject instruction; no universal-hook claim | K7 | M1-03 | open |
@@ -23,7 +23,7 @@
 | R13 | Claiming local green when verify has failures, or claiming remote CI passed when not run | Med | High | Record exact command output; pre-existing Windows failure (448 passed, 1 failed baseline) must be fixed and re-run; remote CI/push parked pending Wed confirmation | K13 | M0-01 / M4-05 | open |
 | R14 | Windows `verify.py` still exits non-zero due to Bash path bug | High (baseline failing) | High | Fix path normalization at root cause; add regression check that fails before/passes after; run on Windows before claiming M0 gate | K14 | M0-01 | open |
 | R15 | Repo/upstream parity broken by adding pack skills or editing root folders | Med | High | Pack lives under `packs/wed-mode/`; root skill folders untouched; counts/parity/description budget updated in one integration change; existing 21 skill snapshots preserved | K12 / K13 | M4-04 | open |
-| R16 | Live Jev shadow unmeasured; auto accidentally enabled by default | High (no key on 2027-01-01) | High | `auto_enabled: false` default in cases/script; live run parked until `OPENCODE_API_KEY` + Wed approval; PENDING recorded honestly, no mock result | K4 | M2-02 | parked |
+| R16 | Live Jev shadow unmeasured; auto accidentally enabled by default | High (no key on 2027-01-01) | High | `auto_enabled: false` default in cases/script; live run measured 2027-01-01 with key from env; recorded summary has `auto_enabled:false` and `requires_human_approval:true`; PENDING recorded honestly when no key, no mock result | K4 | M2-02 | closed (measured 20/20; auto remains off pending approval) |
 | R17 | ADR immutability conflict (repo docs vs `domain-modeling` ADR-FORMAT) causes contradictory grill updates | Med | Med | Proposal: repo uses immutable + superseded; record decision in M4-02 and align references | K11 | M4-02 | open |
 | R18 | Scope creep / over-engineering beyond the approved pack (extra skills, wholesale upstream copies) | Low | Med | Stakeholder scope fixed to 7 skills; additive pack; rejection criteria recorded in `.out-of-scope`; code review | K12 | Main / M4-03 | open |
 
@@ -57,7 +57,7 @@ A kill test that fails stops or changes the plan; it cannot be waived to claim d
 ## Issues
 
 - Baseline Windows verifier failure (`448 passed, 1 failed`) exists before this plan's implementation; must be fixed in M0-01 before any full-green claim.
-- No `OPENCODE_API_KEY` / `OPENCODE_GO_API_KEY` in the environment on 2027-01-01; live Jev shadow is PENDING.
+- Key was initially absent on 2027-01-01, so live Jev shadow started PENDING; after Wed set `OPENCODE_API_KEY` in Windows User env, the live run measured 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927 (`jev-1.16`, endpoint `go`); auto remains disabled pending explicit Wed approval.
 
 ## Dependencies
 
@@ -67,8 +67,8 @@ A kill test that fails stops or changes the plan; it cannot be waived to claim d
 
 ## Parked / excluded from verified claims
 
-- Live Jev shadow run (PENDING; needs key + Wed approval; auto stays disabled).
-- Remote push, PR, GitHub issue updates, remote CI matrix runs.
+- Jev auto mode enablement (live shadow measured 20/20, promotion gate passes; needs explicit Wed approval; auto stays disabled).
+- Remote CI matrix result and merge for PR #2 (branch push/PR/issue update were done after Wed's approval; remote CI not claimed).
 - Publish/register/delete/order/purchase/login operations.
 - Paid model calls beyond the approved Jev shadow.
 - A "full suite green" or "CI passed" claim until the integrator runs the commands and records output.

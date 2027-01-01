@@ -32,7 +32,7 @@ Old stage names (Memory load, Grill, Spec, Tickets, Implement, Review, Memory wr
 
 ## wed-mode pack (2027-01-01)
 
-7 pack skills under `packs/wed-mode/skills/` (local MIT; editable copy-first; no auto-update, no telemetry; Jev shadow is PENDING and auto stays disabled). Manifest and metadata live in `packs/wed-mode/pack.json`, `README.md`, `CHANGELOG.md`, `VERSION`, `SCOPE.md`, `.out-of-scope`, `changeset/` and `sources.lock.json`.
+7 pack skills under `packs/wed-mode/skills/` (local MIT; editable copy-first; no auto-update, no telemetry; Jev live shadow 2027-01-01: 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927; promotion gate passes, auto remains disabled pending explicit Wed approval). Manifest and metadata live in `packs/wed-mode/pack.json`, `README.md`, `CHANGELOG.md`, `VERSION`, `SCOPE.md`, `.out-of-scope`, `changeset/` and `sources.lock.json`.
 
 | Skill | Stage | Source | Purpose |
 |---|---|---|---|

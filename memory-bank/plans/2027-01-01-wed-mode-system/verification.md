@@ -12,7 +12,7 @@ Scripted evidence on 2027-01-01 after final edits:
 - `python -m unittest discover -s evals/wed_mode -p 'test_*.py'` -> **22 passed**
 - `python -m unittest discover -s evals/jev_gate -p 'test_*.py'` -> **24 passed**
 - `python scripts/eval_regressions.py --run` -> **3/3**
-- `python scripts/eval_jev_shadow.py --check` -> **20 valid**; `--live` -> **PENDING exit 2** (no key; nothing sent; auto disabled)
+- `python scripts/eval_jev_shadow.py --check` -> **20 valid**; `--live` (2027-01-01, `jev-1.16`, OpenCode Go) -> **20/20 correct, 0 errors, p50 610 ms, p95 728 ms, avg cost $0.00001927, promotion_pass=true, auto_enabled=false, requires_human_approval=true**; summary `evals/results-jev-shadow-2027-01-01.json`
 - `python scripts/wed_config.py --validate docs/agents/wed-config.json` -> OK
 - `python scripts/wed_bootstrap.py --check` -> 712 chars <= 1600
 
@@ -25,7 +25,7 @@ Scripted evidence on 2027-01-01 after final edits:
 | R3 | Light bootstrap: index + L1/L2/L3 only, <=1600 chars, re-inject after compaction, no false hook claim | M1-03 | `scripts/wed_bootstrap.py --check` -> 712 chars; F4; router test bootstrap check | verified |
 | R4 | Setup-once config schema/validator; placeholders/secrets/duplicates rejected; template accepted | M1-02 | `wed_config.py --validate` on repo config + template; regression 1; `evals/wed_mode` suite | verified |
 | R5 | Jev skill/script: Go+Console fallback, env-only key, redaction, hash-only audit, fail-closed dangerous `authorizes:false`, probabilities range-checked, exit codes | M2-01 / M2-03 | `evals/jev_gate` 24 tests; review fixes: pack-relative command, input-error decision block, range validation, dangerous fallback human | verified |
-| R6 | Jev shadow: 20 labelled cases (8 playbook + 12 level, >=3 L3); `--check` offline; `--live` key-only/PENDING; auto off | M2-01 / M2-02 | `eval_jev_shadow.py --check` 20 valid; `--live` exit 2 PENDING/no key; live parked | verified (offline) / parked (live) |
+| R6 | Jev shadow: 20 labelled cases (8 playbook + 12 level, >=3 L3); `--check` offline; `--live` key-only/PENDING; auto off | M2-01 / M2-02 | `eval_jev_shadow.py --check` 20 valid; live 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927, promotion_pass true, auto_enabled false; summary file exists | verified (live measured; auto remains off pending explicit Wed approval) |
 | R7 | Reflect: correction -> regression case with error/category/rule/catching test/check/fails_on_old_bug; validate/run; catching test fails on old bug | M3-01 | `eval_regressions.py --check` and `--run` 3/3; 3 cases incl. old Windows path bug; `evals/wed_mode` tests | verified |
 | R8 | Meditate: weekly audit, backup first, branch before edits, contradictions/expired/approval gates, Wed approval, early exit <3, never auto-apply | M3-02 | `meditate-wed-skills` SKILL + `references/audit-checklist.md` reviewed | verified (manual review) |
 | R9 | Diagnose: transcript path:line/history evidence, should/shouldn't fire, root-cause categories, regression case output, no code fix | M3-02 | `diagnosing-wed-skills` SKILL + `references/root-causes.md` reviewed | verified (manual review) |
@@ -48,6 +48,6 @@ Scripted evidence on 2027-01-01 after final edits:
 
 ## Parked / not claimed
 
-- Live Jev shadow measurement requires `OPENCODE_API_KEY`/`OPENCODE_GO_API_KEY` + Wed approval; no paid calls; auto stays off.
-- Push / PR / issue update / remote CI / GitHub writes require exact Wed confirmation; branch is local only.
+- Jev auto mode remains disabled pending explicit Wed approval; live shadow result is recorded (2027-01-01: 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927); Jev never authorizes dangerous operations.
+- Branch `feat/wed-mode-system` was pushed after Wed's approval; PR #2 is open and issue #1 was updated; remote CI result is not claimed here (check GitHub separately); merge requires approval.
 - PCB live/hardware tickets, manual Ledgerly UI checks, paid evals and new external rating remain parked.
