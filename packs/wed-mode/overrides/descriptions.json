@@ -1,5 +1,5 @@
 {
-  "wed-mode": "Manual. Route Wed's tasks through playbooks, levels and existing skills. Do not use for unattended auto-routing or replacing the full pipeline. 廣東話：用 wed-mode 揀 playbook。",
+  "wed-mode": "Manual. Route Wed's tasks through playbooks, levels and existing skills. Do not use for routing outside the approved Jev playbook/level scope or replacing the full pipeline. 廣東話：用 wed-mode 揀 playbook。",
   "setup-wed-skills": "Manual. Configure one wed-mode repo config: tracker, labels, docs, model roles and dangerous boundaries. Do not use for running the pipeline or triage. 廣東話：一次過設定 wed-mode。",
   "reflect-wed-skills": "Manual. Turn a correction into a regression case with rule and catching test. Do not use for brainstorm notes or one-off retros without a catching test. 廣東話：將 correction 變 regression case。",
   "meditate-wed-skills": "Manual. Weekly audit of skills, memory, contradictions and approval gates; fix on a branch after backup. Do not use for feature planning or one-off cleanup. 廣東話：每週 meditate skills。",

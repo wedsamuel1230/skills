@@ -1,6 +1,6 @@
 ---
 name: wed-mode
-description: "Manual. Route Wed's tasks through playbooks, levels and existing skills. Do not use for unattended auto-routing or replacing the full pipeline. 廣東話：用 wed-mode 揀 playbook。"
+description: "Manual. Route Wed's tasks through playbooks, levels and existing skills. Do not use for routing outside the approved Jev playbook/level scope or replacing the full pipeline. 廣東話：用 wed-mode 揀 playbook。"
 disable-model-invocation: true
 ---
 
@@ -65,9 +65,12 @@ playbooks both seem to fit, that is low confidence: ask Wed to choose.
 | Generic | Anything that does not match a specific playbook | [references/playbooks/generic.md](references/playbooks/generic.md) |
 
 Jev via OpenCode Go may be used for **playbook pick** only if its output is
-available; report the choice and probability in one line. Low confidence
-(escalate, unavailable or below threshold) goes to Wed. Jev never selects a
-dangerous action.
+available and report the choice and probability in one line. Follow the
+`docs/agents/wed-config.json` `jev_auto` policy: when enabled with recorded
+approval/evidence, an accepted `choice` (p >= 0.75) may be applied
+automatically with the report line; when disabled/missing, it is advice only.
+Low confidence (escalate, unavailable or below threshold) goes to Wed. Jev
+never selects a dangerous action.
 
 ### 3. Copy the playbook into the todo list
 
@@ -80,9 +83,11 @@ owner, verification surface and required log still apply.
 ### 4. Classify the level
 
 Classify L1, L2 or L3 using the ladder below. Jev via OpenCode Go may assist
-with **L1/L2/L3 classification**; low confidence goes to Wed. L3 may be
-confirmed or raised by anyone, but **L3 is never downgraded** unless Wed
-explicitly changes the scope.
+with **L1/L2/L3 classification**; under `jev_auto.enabled` an accepted
+`choice` may be applied automatically and reported, while disabled/missing
+config is advice only. Low confidence goes to Wed. L3 may be confirmed or
+raised by anyone, but **L3 is never downgraded** unless Wed explicitly
+changes the scope.
 
 | Level | Flow | Use when |
 |---|---|---|

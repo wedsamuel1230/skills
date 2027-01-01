@@ -48,6 +48,10 @@ Present one compact proposed config covering:
 - **Dangerous boundaries**: operations that always require exact-item Wed
   confirmation - include `install`, `delete`, `purchase`, `login`, `publish`,
   `register`, `order`, `push` and `remote_write`.
+- **Jev auto policy** (`jev_auto`): default `enabled: false`, scope
+  `[playbook_pick, level_classify]`. Enable only when Wed explicitly approves
+  after a recorded live shadow promotion gate; require non-empty
+  `approved_by`, `approved_at` (`YYYY-MM-DD`) and `evidence`.
 
 Ask Wed to confirm the proposal and, separately, each model slug. **Never
 write a model slug you have not confirmed with Wed.** The validator rejects
@@ -111,6 +115,7 @@ claim success without the fresh validation output.
 | `docs` | `{adr, glossary, domain}` | Relative paths such as `docs/adr`, `docs/glossary.md`, `docs/domain` |
 | `model_roles` | `{code, judgment, review}` | Confirmed model slugs; placeholders and unconfirmed values fail validation |
 | `dangerous_boundaries` | non-empty array of unique strings | Include `install`, `delete`, `purchase`, `login`, `publish`, `register`, `order`, `push`, `remote_write` |
+| `jev_auto` | optional `{enabled, scope, approved_by?, approved_at?, evidence?}` | Scope only `playbook_pick` + `level_classify`; when `enabled: true`, approval fields and `YYYY-MM-DD` date are required |
 
 No secrets, tokens, passwords, API keys or credentials anywhere in the file;
 the validator rejects secret-looking keys and values.

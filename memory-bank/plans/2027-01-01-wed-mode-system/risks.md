@@ -2,7 +2,7 @@
 
 **Feature:** 2027-01-01-wed-mode-system
 **Date:** 2027-01-01
-**Status:** converged locally; live Jev shadow measured 2027-01-01 (20/20, 0 errors, p95 728 ms, avg cost $0.00001927); auto stays disabled pending explicit Wed approval; branch pushed, PR #2 open, issue #1 updated; remote CI/merge parked.
+**Status:** converged; live Jev shadow measured 2027-01-01 (20/20, 0 errors, p95 728 ms, avg cost $0.00001927); auto mode enabled 2027-01-01 by explicit Wed approval (`docs/agents/wed-config.json` `jev_auto`, scope playbook_pick + level_classify only); branch pushed, PR #2 open with merge approved; cross-platform hash-order bug fixed; Windows CI failures pre-existing on main.
 
 ## Risks (RAID-lite)
 
@@ -67,8 +67,8 @@ A kill test that fails stops or changes the plan; it cannot be waived to claim d
 
 ## Parked / excluded from verified claims
 
-- Jev auto mode enablement (live shadow measured 20/20, promotion gate passes; needs explicit Wed approval; auto stays disabled).
-- Remote CI matrix result and merge for PR #2 (branch push/PR/issue update were done after Wed's approval; remote CI not claimed).
+- Jev auto mode is enabled 2027-01-01 by explicit Wed approval in `docs/agents/wed-config.json` `jev_auto` for playbook_pick + level_classify only; dangerous operations never auto-authorized; low confidence escalates to Wed; L3 never downgraded.
+- Remote CI Windows failures are pre-existing on main (runtime probe fake PATH, PCB encoding/unit suite); Ubuntu/macOS pack hash-order failure fixed; merge approved by Wed.
 - Publish/register/delete/order/purchase/login operations.
 - Paid model calls beyond the approved Jev shadow.
 - A "full suite green" or "CI passed" claim until the integrator runs the commands and records output.

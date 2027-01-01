@@ -18,9 +18,11 @@ Adds the local `wed-mode` pack with seven skills and its supporting contracts.
   `templates/wed-config.json` and `scripts/wed_config.py --validate`.
 - Explain: `explain-wed-skills` (model-invoked) explains `how` with parallel
   explorers and `why` with labeled evidence sources; never invents evidence.
-- Jev: shadow-only; live shadow 2027-01-01 20/20 correct, 0 errors, p95 728 ms,
-  avg cost $0.00001927 (promotion gate passes); auto remains disabled pending
-  explicit Wed approval; no automatic routing or authorization.
+- Jev: promotion-gated; live shadow 2027-01-01 20/20 correct, 0 errors, p95
+  728 ms, avg cost $0.00001927 (promotion gate passes); auto mode enabled
+  2027-01-01 by explicit Wed approval in `docs/agents/wed-config.json`
+  `jev_auto` for playbook pick + L1/L2/L3 only; never auto-authorizes dangerous
+  operations and L3 is never downgraded.
 - Licenses: MIT; root LICENSE copied to pack and each skill folder.
 - Attribution: principles-only MIT inspiration from poteto/plugins,
   poteto/brainmaxxing, mattpocock/skills, obra/superpowers and

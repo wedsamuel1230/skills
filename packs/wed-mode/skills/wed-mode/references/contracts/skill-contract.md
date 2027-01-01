@@ -69,8 +69,8 @@ Schedule/stage: <setup-once | router-entry | on-demand | verify | converge | ref
 
 - Trigger: Wed starts a task that needs playbook selection, level, routing or
   dangerous-operation gating.
-- Negative scope: unattended auto-routing, replacing the full pipeline or
-  invoking another manual skill on Wed's behalf.
+- Negative scope: routing outside the approved Jev playbook/level auto scope,
+  replacing the full pipeline or invoking another manual skill on Wed's behalf.
 - Invocation type: manual (`disable-model-invocation: true`).
 - Prerequisites: principles index read; repo config read if present.
 - Inputs: user request, repo files, optional `docs/agents/wed-config.json`.

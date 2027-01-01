@@ -28,5 +28,15 @@
     "order",
     "push",
     "remote_write"
-  ]
+  ],
+  "jev_auto": {
+    "enabled": true,
+    "scope": [
+      "playbook_pick",
+      "level_classify"
+    ],
+    "approved_by": "Wed",
+    "approved_at": "2027-01-01",
+    "evidence": "evals/results-jev-shadow-2027-01-01.json"
+  }
 }

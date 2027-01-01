@@ -1571,7 +1571,7 @@ def check_docs(c: Checker) -> None:
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "15 current" in session_index
+        and "16 current" in session_index
         and "24 archived" in session_index
         and ("83.0/B" in session_index or "83.0/100" in session_index)
         and "final-verdict-6" in session_index

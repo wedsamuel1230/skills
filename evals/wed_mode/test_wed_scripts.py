@@ -111,6 +111,42 @@ class WedConfigTests(unittest.TestCase):
         not_list["dangerous_boundaries"] = "push"
         self.assertTrue(wed_config.validate_config(not_list))
 
+    def test_jev_auto_requires_approval_when_enabled(self) -> None:
+        config = wed_config.default_config()
+        config["jev_auto"]["enabled"] = True
+        problems = wed_config.validate_config(config)
+        for field in ("approved_by", "approved_at", "evidence"):
+            self.assertTrue(
+                any(f"jev_auto.{field}" in problem for problem in problems),
+                (field, problems),
+            )
+        config["jev_auto"].update(
+            {
+                "approved_by": "Wed",
+                "approved_at": "2027-01-01",
+                "evidence": "evals/results-jev-shadow-2027-01-01.json",
+            }
+        )
+        self.assertEqual(wed_config.validate_config(config), [])
+
+        bad_scope = wed_config.default_config()
+        bad_scope["jev_auto"]["scope"] = ["playbook_pick", "dangerous"]
+        self.assertTrue(
+            any("unsupported scope" in problem for problem in wed_config.validate_config(bad_scope))
+        )
+        bad_date = json.loads(json.dumps(config))
+        bad_date["jev_auto"]["approved_at"] = "01/01/2027"
+        self.assertTrue(
+            any("YYYY-MM-DD" in problem for problem in wed_config.validate_config(bad_date))
+        )
+        repo_config = wed_config.load_config(ROOT / "docs" / "agents" / "wed-config.json")
+        self.assertEqual(wed_config.validate_config(repo_config), [])
+        self.assertTrue(repo_config["jev_auto"]["enabled"])
+        self.assertEqual(
+            repo_config["jev_auto"]["evidence"],
+            "evals/results-jev-shadow-2027-01-01.json",
+        )
+
     def test_rejects_missing_and_invalid_fields(self) -> None:
         self.assertTrue(wed_config.validate_config([]))
         for field in ("version", "tracker", "labels", "docs", "model_roles", "dangerous_boundaries"):

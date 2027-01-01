@@ -53,9 +53,12 @@ router, the playbooks and the contracts.
 | L2 | grill -> plan -> build -> verify | Decisions and plan recorded before edits |
 | L3 | full pipeline + plan gate | Plan gate must pass before building; L3 is never downgraded |
 
-Jev via OpenCode Go may advise on level classification and playbook pick only.
-Low confidence or unavailable Jev goes to Wed. Jev never authorizes dangerous
-operations and never promotes itself from shadow mode.
+Jev via OpenCode Go may be used for level classification and playbook pick
+only. Auto mode applies accepted choices only when `docs/agents/wed-config.json`
+`jev_auto` is enabled with recorded live promotion + explicit Wed approval
+(this repo: enabled 2027-01-01 for those two decisions); low confidence or
+unavailable Jev goes to Wed. Jev never authorizes dangerous operations and
+never promotes itself from shadow mode.
 
 ## Router rule
 

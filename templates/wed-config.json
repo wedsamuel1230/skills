@@ -26,5 +26,12 @@
     "order",
     "push",
     "remote_write"
-  ]
+  ],
+  "jev_auto": {
+    "enabled": false,
+    "scope": [
+      "playbook_pick",
+      "level_classify"
+    ]
+  }
 }

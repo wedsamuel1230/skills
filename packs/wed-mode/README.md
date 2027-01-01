@@ -2,7 +2,7 @@
 
 A local, MIT-licensed skill pack for Wed. It adds a lightweight manual router
 (`wed-mode`), a one-file repo setup skill, supporting discipline skills, an
-evidence-labeled explain skill and a shadow-only Jev decision gate.
+evidence-labeled explain skill and a promotion-gated Jev decision gate.
 
 - Pack version: `0.1.0` (`VERSION`)
 - License: MIT (`LICENSE`)
@@ -62,16 +62,21 @@ read only this config; they do not create a second one.
 
 ## Jev shadow policy
 
-Jev operates in **shadow only**. Live measurement on 2027-01-01 (`jev-1.16`,
-OpenCode Go) passed the promotion gate: **20/20 correct, 0 errors, p95 728 ms,
-avg cost $0.00001927**; recorded summary is
-`evals/results-jev-shadow-2027-01-01.json`. **Auto mode remains disabled
-pending explicit Wed approval.** There is **no auto**
-routing, auto-authorization or automatic promotion. `wed-mode` may use Jev via
-OpenCode Go only for playbook selection and L1/L2/L3 classification. Jev never
-authorizes dangerous operations (install, delete, purchase, login, publish,
-register, order, push, remote writes); those require exact-item confirmation
-from Wed. Missing, unavailable or ambiguous Jev output falls back to Wed.
+Jev live measurement on 2027-01-01 (`jev-1.16`, OpenCode Go) passed the
+promotion gate: **20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927**;
+recorded summary is `evals/results-jev-shadow-2027-01-01.json`. **Auto mode
+was enabled on 2027-01-01 by explicit Wed approval**, recorded in
+`docs/agents/wed-config.json` `jev_auto` (`enabled: true`, scope
+`playbook_pick` + `level_classify`, `approved_by` Wed, `approved_at`
+2027-01-01, evidence path above). When enabled, accepted `choice` decisions
+for those two points may be applied automatically and reported in one line;
+when config is missing/disabled, Jev stays shadow-only and is advice only.
+`wed-mode` may use Jev via OpenCode Go only for playbook selection and
+L1/L2/L3 classification. Low confidence still goes to Wed; L3 is never
+downgraded. Jev never authorizes dangerous operations (install, delete,
+purchase, login, publish, register, order, push, remote writes); those
+require exact-item confirmation from Wed. Missing, unavailable or ambiguous
+Jev output falls back to Wed.
 
 ## Validator and eval usage
 

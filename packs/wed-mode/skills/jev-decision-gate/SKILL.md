@@ -93,7 +93,7 @@ JSONL record with the SHA-256 of the prepared `state`+`questions`, model,
 endpoint, latency, usage, verdicts and decision. The raw `state` and
 instructions are not written, and the API key is never logged.
 
-## Shadow mode before automation
+## Promotion and auto mode
 
 Twenty labelled cases for the playbook pick and L1/L2/L3 classify surface
 live in `evals/jev_shadow_cases.json`. Validate them offline with
@@ -102,8 +102,20 @@ live in `evals/jev_shadow_cases.json`. Validate them offline with
 measures accuracy, p95 latency and estimated cost and writes
 `results-jev-shadow-<date>.json` in the evals directory. Promotion requires 20 cases,
 accuracy ≥ 0.90, p95 ≤ 2500 ms, average cost ≤ $0.0005 and no errors, plus
-human approval. Live measurement without a key is `PENDING`, never faked;
-Jev shadow auto mode stays disabled until measured and approved.
+explicit human approval. Live measurement without a key is `PENDING`, never
+faked.
+
+Auto mode is read from `docs/agents/wed-config.json` `jev_auto`: it may be
+enabled only after the recorded promotion gate passes and explicit Wed
+approval (`approved_by`, `approved_at`, `evidence`). When enabled, accepted
+`choice` decisions for `playbook_pick` and `level_classify` may be applied
+automatically and reported in one line with the probability. Low confidence
+still escalates to Wed; L3 is never downgraded; dangerous operations always
+require exact-item Wed confirmation and Jev never authorizes them. When
+config is missing or `enabled` is false, stay shadow-only. This repo:
+enabled 2027-01-01 (`approved_by` Wed, evidence
+`evals/results-jev-shadow-2027-01-01.json`, live 20/20, 0 errors, p95 728 ms,
+avg cost $0.00001927).
 
 ## Question design
 

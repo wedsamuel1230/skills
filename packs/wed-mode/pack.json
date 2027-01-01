@@ -3,7 +3,7 @@
   "name": "wed-mode",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Local wed-mode skill pack: a manual router with seven playbooks, a one-file repo config and evidence-labeled explain mode. Jev stays shadow-only and never authorizes dangerous operations.",
+  "description": "Local wed-mode skill pack: a manual router with seven playbooks, a one-file repo config and evidence-labeled explain mode. Jev auto mode is enabled only by recorded promotion + explicit approval in jev_auto (scope: playbook pick + L1/L2/L3) and never authorizes dangerous operations.",
   "entry_skill": "wed-mode",
   "skills": [
     "wed-mode",

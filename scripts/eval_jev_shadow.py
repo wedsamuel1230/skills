@@ -234,8 +234,10 @@ def measure_live(
         "cost_source": "mixed_heuristic" if heuristic_cost else "usage",
         "promotion_checks": checks,
         "promotion_pass": all(checks.values()),
-        "auto_enabled": False,
-        "requires_human_approval": True,
+        "auto_enabled": bool(promotion.get("auto_enabled", False)),
+        "requires_human_approval": bool(
+            promotion.get("requires_human_approval", True)
+        ),
         "results": results,
     }
 
@@ -255,7 +257,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument(
         "--live",
         action="store_true",
-        help="opt-in real calls; requires OPENCODE_API_KEY and never enables auto mode",
+        help="opt-in real calls; requires OPENCODE_API_KEY and never flips auto mode itself",
     )
     parser.add_argument(
         "--model", default=None, help="model id (default: script default jev-1.16)"
@@ -289,7 +291,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.live:
         print(
             f"PASS jev shadow cases: {len(data['cases'])} valid; "
-            "live measurement not run; auto disabled"
+            "live measurement not run; auto policy lives in docs/agents/wed-config.json jev_auto"
         )
         return 0
 
@@ -320,8 +322,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         f"jev shadow live: accuracy {summary['correct']}/{summary['cases']} "
         f"({summary['accuracy']:.0%}), errors {summary['errors']}, "
         f"p95 {summary['p95_latency_ms']} ms, avg cost ${summary['avg_cost_usd']:.8f}; "
-        f"promotion_pass={summary['promotion_pass']}; auto_enabled=false; "
-        f"requires_human_approval=true; summary={out_path}"
+        f"promotion_pass={summary['promotion_pass']}; "
+        f"auto_enabled={str(summary['auto_enabled']).lower()}; "
+        f"requires_human_approval={str(summary['requires_human_approval']).lower()}; "
+        f"summary={out_path}"
     )
     return 0 if summary["promotion_pass"] else 1
 

@@ -82,7 +82,7 @@ The right-hand column is the reality, not a suggestion.
 - Using Jev for open-ended prose, naming or facts readable from disk.
 - Lowering thresholds at call time or treating escalate as yes.
 - Treating `advise_allow` as permission for a dangerous operation.
-- Making Jev auto-route or auto-promote itself out of shadow mode.
+- Promoting Jev auto mode without recorded live promotion + explicit Wed approval, or using auto mode outside playbook/level scope.
 - Omitting the probability/decision line or inventing a verdict when exit 3.
 
 ## Related contracts

@@ -12,6 +12,8 @@ records project-level Wed Mode settings:
     docs.domain          domain-notes directory
     model_roles          model slug per role: code, judgment, review
     dangerous_boundaries actions that always need exact-item confirmation
+    jev_auto             optional Jev auto-mode policy: enabled/scope, and when
+                         enabled requires approved_by, approved_at and evidence
 
 Validation fails closed on missing/invalid fields, blank or duplicate
 dangerous boundaries, secret-looking values anywhere in the document, and
@@ -46,6 +48,8 @@ DEFAULT_DANGEROUS_BOUNDARIES = [
     "remote_write",
 ]
 
+ALLOWED_JEV_AUTO_SCOPE = ("playbook_pick", "level_classify")
+
 DEFAULT_CONFIG: Dict[str, Any] = {
     "version": 1,
     "tracker": "local",
@@ -65,6 +69,10 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "review": "sonnet",
     },
     "dangerous_boundaries": list(DEFAULT_DANGEROUS_BOUNDARIES),
+    "jev_auto": {
+        "enabled": False,
+        "scope": list(ALLOWED_JEV_AUTO_SCOPE),
+    },
 }
 
 DOC_KEYS = ("adr", "glossary", "domain")
@@ -270,6 +278,53 @@ def validate_config(data: Any) -> List[str]:
                 )
             else:
                 seen[folded] = index
+
+    if "jev_auto" in data:
+        jev_auto = data["jev_auto"]
+        if not isinstance(jev_auto, dict):
+            problems.append("jev_auto: must be an object")
+        else:
+            enabled = jev_auto.get("enabled")
+            if not isinstance(enabled, bool):
+                problems.append("jev_auto.enabled: must be a boolean")
+            scope = jev_auto.get("scope")
+            if not isinstance(scope, list) or not scope:
+                problems.append(
+                    "jev_auto.scope: must be a non-empty list of allowed decisions"
+                )
+            else:
+                seen_scope: Dict[str, int] = {}
+                for index, item in enumerate(scope):
+                    if not isinstance(item, str) or not item.strip():
+                        problems.append(
+                            f"jev_auto.scope[{index}]: must be a non-empty string"
+                        )
+                        continue
+                    normalized = item.strip()
+                    folded = normalized.casefold()
+                    if folded in seen_scope:
+                        problems.append(
+                            f"jev_auto.scope[{index}]: duplicate scope {normalized!r}"
+                        )
+                    elif normalized not in ALLOWED_JEV_AUTO_SCOPE:
+                        problems.append(
+                            f"jev_auto.scope[{index}]: unsupported scope {normalized!r}"
+                        )
+                    else:
+                        seen_scope[folded] = index
+            if enabled is True:
+                for key in ("approved_by", "approved_at", "evidence"):
+                    if not isinstance(jev_auto.get(key), str) or not jev_auto[key].strip():
+                        problems.append(
+                            f"jev_auto.{key}: required non-empty string when enabled"
+                        )
+                approved_at = jev_auto.get("approved_at")
+                if (
+                    isinstance(approved_at, str)
+                    and approved_at.strip()
+                    and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", approved_at.strip())
+                ):
+                    problems.append("jev_auto.approved_at: must be YYYY-MM-DD")
 
     return problems
 

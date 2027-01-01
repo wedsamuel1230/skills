@@ -3513,7 +3513,11 @@ def check_wed_mode(c: Checker) -> None:
     for name in PACK_SKILL_NAMES:
         digest = hashlib.sha256()
         folder = PACK_SKILLS_DIR / name
-        for file in sorted(path for path in folder.rglob("*") if path.is_file()):
+        files = sorted(
+            (path for path in folder.rglob("*") if path.is_file()),
+            key=lambda path: path.relative_to(folder).as_posix(),
+        )
+        for file in files:
             rel = file.relative_to(folder).as_posix()
             digest.update(rel.encode("utf-8"))
             digest.update(b"\x00")

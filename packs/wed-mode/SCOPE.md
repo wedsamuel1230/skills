@@ -27,10 +27,12 @@ explain skill. It does not replace the root pipeline or root skill folders.
   skill-provided scripts, auto-overwrite local changes or send telemetry.
 - `docs/agents/wed-config.json` is the only shared config file. Other skills
   read it; they do not write a second config.
-- Jev is shadow-only. Live shadow measurement on 2027-01-01 passed the promotion
-  gate (20/20, 0 errors, p95 728 ms, avg cost $0.00001927); auto mode remains
-  disabled pending explicit Wed approval, and Jev never auto-routes, never
-  auto-authorizes and never approves dangerous operations.
+- Jev is promotion-gated. Live shadow measurement on 2027-01-01 passed the
+  promotion gate (20/20, 0 errors, p95 728 ms, avg cost $0.00001927); auto mode
+  was enabled on 2027-01-01 by explicit Wed approval recorded in
+  `docs/agents/wed-config.json` `jev_auto` for playbook pick + L1/L2/L3 only.
+  Jev never auto-authorizes or approves dangerous operations; low confidence
+  escalates to Wed and L3 is never downgraded.
 - The full pipeline remains optional. `wed-mode` is a lightweight router, not
   a mandatory full-workflow gate.
 

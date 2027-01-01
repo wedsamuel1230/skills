@@ -117,8 +117,11 @@ item.
 - Audit is hash-only JSONL: SHA-256 of the prepared `state`+`questions`,
   model, endpoint, latency, usage, verdicts and decision only. Raw state,
   instructions and keys are never written.
-- Jev shadow auto mode is disabled. Live measurement requires an explicit
-  `--live` run with a key and human approval; no key → `PENDING`.
+- Jev auto mode is controlled by `docs/agents/wed-config.json` `jev_auto`.
+  It requires a recorded live measurement (`--live` with key) and explicit
+  approval (`approved_by`, `approved_at`, `evidence`); no key → `PENDING`.
+  Enabled scope is only `playbook_pick` + `level_classify`; when disabled or
+  missing, Jev is shadow-only advice.
 
 ## Shadow gate
 
@@ -128,4 +131,8 @@ L1/L2/L3 classify choices including clear L3 cases. Promotion is
 measurement-based: 20/20 cases measured live, accuracy ≥ 0.90, p95 latency ≤
 2500 ms, average cost ≤ $0.0005, no errors, and explicit human approval. A
 missing key leaves the live measurement `PENDING`; no mock answer counts as
-a measured decision and auto mode stays off.
+a measured decision and auto mode stays off. This repo enabled auto mode
+on 2027-01-01 after the live run (`20/20`, 0 errors, p95 728 ms, avg cost
+$0.00001927); scope remains playbook pick + L1/L2/L3 only, low confidence
+escalates to Wed, L3 is never downgraded and dangerous operations are
+never auto-approved.

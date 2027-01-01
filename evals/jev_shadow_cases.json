@@ -1,14 +1,14 @@
 {
   "version": 1,
   "date": "2027-01-01",
-  "note": "20 labelled cases for Jev shadow mode on the narrow wed-mode decision surface: 8 playbook-pick choices (pcb-review, fyp-debug, stt-tts, competition, repo-cleanup, ig-audit, generic, ask) and 12 L1/L2/L3 classify choices. Live measurement is opt-in via scripts/eval_jev_shadow.py --live; no auto activation without human approval. Mock/fixture answers are never used for real decisions.",
+  "note": "20 labelled cases for Jev shadow mode on the narrow wed-mode decision surface: 8 playbook-pick choices (pcb-review, fyp-debug, stt-tts, competition, repo-cleanup, ig-audit, generic, ask) and 12 L1/L2/L3 classify choices. Promotion thresholds are fixed; auto mode is controlled by docs/agents/wed-config.json jev_auto (enabled 2027-01-01 by explicit Wed approval after live 20/20, scope playbook_pick + level_classify only). Mock/fixture answers are never used for real decisions.",
   "promotion": {
     "min_cases": 20,
     "min_accuracy": 0.9,
     "max_p95_latency_ms": 2500,
     "max_avg_cost_usd": 0.0005,
-    "auto_enabled": false,
-    "requires_human_approval": true
+    "auto_enabled": true,
+    "requires_human_approval": false
   },
   "cases": [
     {

@@ -328,3 +328,26 @@
 - [DEC] Auto mode remains disabled pending explicit Wed approval; Jev never authorizes dangerous operations; live measurement does not imply capability lift or auto promotion.
 
 **Status:** ✅ Live Jev shadow measured and recorded; auto off; PR #2 open; remote CI not claimed; merge pending Wed approval.
+
+---
+
+## 2027-01-01 — Jev auto mode enabled; cross-platform pack hash fix; PR #2 merge approved
+
+**Objective:** Apply Wed's explicit approval to merge PR #2 and enable Jev auto mode, and fix the failing Ubuntu/macOS pack lock verification before merge.
+
+**Actions:**
+- Added `jev_auto` policy to `scripts/wed_config.py` (`enabled`, scope `playbook_pick`/`level_classify`, optional `approved_by`, `approved_at`, `evidence`); enabled mode requires approval fields and an ISO date; unknown/dangerous scopes rejected; template defaults disabled.
+- Enabled auto mode in `docs/agents/wed-config.json` (`enabled: true`, `approved_by` Wed, `approved_at` 2027-01-01, `evidence` evals/results-jev-shadow-2027-01-01.json) after recorded live 20/20 promotion; added tests; ADR 0011; updated RULES/AGENTS/pack docs/skills/evals README/GLOSSARY/evidence history; auto scoped to playbook pick + L1/L2/L3 only; low confidence escalates, L3 never downgraded, dangerous operations never auto-authorized.
+- Fixed cross-platform `packs/wed-mode` lock hash bug: Windows `Path` sorting was case-insensitive while POSIX was case-sensitive; `verify.py` now sorts by relative POSIX path and all 7 `sources.lock.json` hashes were recomputed.
+- Confirmed the 3 Windows CI failures (fake runtime probes, PCB eval encoding, PCB v5 unit suite) are pre-existing on `main` (`verify` run 52148015537, 2026-12-27) and not caused by this branch; did not fix unrelated pre-existing failures.
+- Updated `evals/jev_shadow_cases.json` promotion metadata and `scripts/eval_jev_shadow.py` summary to carry current auto policy; kept recorded live result unedited as historical measurement evidence.
+- Updated activeContext, plan verification/convergence/risks and docs metrics; branch remains `feat/wed-mode-system`.
+
+**Verified:** `python scripts/wed_config.py --validate docs/agents/wed-config.json` -> OK; template -> OK; `python -m unittest discover -s evals/wed_mode -p 'test_*.py'` -> 23 passed; `evals/jev_gate` -> 24 passed; `python scripts/verify.py --check mechanisms` -> 66 passed, 0 failed; full `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` run after final edits (see latest output); `python scripts/eval_jev_shadow.py --check` -> 20 valid.
+
+**Decisions:**
+- [DEC] Auto mode enabled by explicit Wed approval after recorded promotion; governed by `docs/agents/wed-config.json` `jev_auto`; accepted choice decisions for playbook pick + L1/L2/L3 may be applied automatically with a report line; dangerous ops never auto-authorized; low confidence escalates; L3 never downgraded.
+- [DEC] Historical measured summary keeps `auto_enabled:false`/`requires_human_approval:true` at run time; current approval is recorded in config/ADR 0011/current docs, not by rewriting the measurement file.
+- [DEC] Windows CI failures are pre-existing on main and left untouched; only the branch-caused cross-platform hash mismatch is fixed.
+
+**Status:** ✅ Auto mode enabled and hash fix pushed; PR #2 merge approved; install target omp requested; remote CI re-run pending.

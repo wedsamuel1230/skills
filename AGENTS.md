@@ -39,6 +39,6 @@ Commands: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/
 
 - Copy-only installs; never run skill-provided scripts or `npx`/`skills.sh`.
 - Do not edit root skill folders in place; local descriptions only via `overrides/descriptions.json`; the wed-mode pack is editable copy-first under `packs/wed-mode/`.
-- Invocation axis: a user-invoked skill never calls another user-invoked skill; dangerous operations need exact-item Wed confirmation; Jev never authorizes dangerous ops and auto stays disabled until shadow measurement + approval.
+- Invocation axis: a user-invoked skill never calls another user-invoked skill; dangerous operations need exact-item Wed confirmation; Jev never authorizes dangerous ops. Jev auto mode is enabled only after recorded live shadow promotion + explicit Wed approval in `docs/agents/wed-config.json` `jev_auto` (this repo: enabled 2027-01-01 for playbook pick + L1/L2/L3 only; otherwise shadow-only).
 - No remote push without Wed's confirmation.
 - Non-negotiables, done criteria and artifact paths: see `RULES.md`.

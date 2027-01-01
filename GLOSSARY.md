@@ -21,6 +21,6 @@ Repo-specific terms used across the pipeline, plans and ADRs.
 - **Invocation axis** — User-invoked skills (manual-only; `disable-model-invocation: true`) are triggered by Wed and never call another user-invoked skill; model-invoked skills are reusable by the agent.
 - **wed-config** — Single per-repo file `docs/agents/wed-config.json` holding tracker, labels, docs/ADR/glossary paths, model roles and dangerous boundaries; written once by `setup-wed-skills`.
 - **Playbook** — Verbatim steps matched by wed-mode; skipped steps keep an explicit reason.
-- **Jev shadow gate** — 20 labelled cases measured live for accuracy, p95 latency and cost before auto is considered; missing key is PENDING, never mocked; auto stays off until Wed approves.
+- **Jev shadow gate** — 20 labelled cases measured live for accuracy, p95 latency and cost before auto is considered; missing key is PENDING, never mocked. Live 2027-01-01: 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927; auto was then enabled by explicit Wed approval in `docs/agents/wed-config.json` `jev_auto` for playbook pick + L1/L2/L3 only (see ADR 0011); dangerous operations are never auto-authorized.
 - **Receipt** — Evidence record with status USED / IMITATED / UNVERIFIED and command/output; no evidence means BLOCKED/UNVERIFIED.
 - **Regression case** — Correction record with error, category, rule and catching test; the test must fail on the old bug before the fix.

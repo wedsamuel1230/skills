@@ -11,37 +11,37 @@
     {
       "name": "wed-mode",
       "path": "skills/wed-mode",
-      "content_sha256": "b85e761906a0deb5de7f55aaec24d456263cd48c92c5cf68c9fe3d62b27d8b73"
+      "content_sha256": "eee91fbe6930f69efe531600e1174169cf097790f95553e329b581896f6cc9a0"
     },
     {
       "name": "setup-wed-skills",
       "path": "skills/setup-wed-skills",
-      "content_sha256": "ca14a911e7cacfbbfa5289b1fb1982ca470cb4c31e55f286dc08234a076072fa"
+      "content_sha256": "d9634d217af3983e35cacdda6470af7afd1a49988d90b727d9c03be6375760a9"
     },
     {
       "name": "reflect-wed-skills",
       "path": "skills/reflect-wed-skills",
-      "content_sha256": "43b181565eaf389b30b53af098dd8d6c1602e06c1cfc0bcf372cb252a3cbe573"
+      "content_sha256": "b4e5b1f021a64df377fa58775cc1a080c0630b4751fc77cff0b6ab36b87ca19a"
     },
     {
       "name": "meditate-wed-skills",
       "path": "skills/meditate-wed-skills",
-      "content_sha256": "47c4a43e0e3cccada082aa212e688cd943add37724c1b58cda37d05b24f69ca5"
+      "content_sha256": "e11efaa4f4cba68c477400dc44e5a80837e11bf7aa4eb642e88ffc2ffcaf7aa1"
     },
     {
       "name": "diagnosing-wed-skills",
       "path": "skills/diagnosing-wed-skills",
-      "content_sha256": "ba02c16f9b12118638bd2e6455181b44ec2e965df072ef7c3ac55d45c9f47109"
+      "content_sha256": "98aac8d2a22a02bab77200c09900a11787fcaafaa1311be4175ff450299a3582"
     },
     {
       "name": "explain-wed-skills",
       "path": "skills/explain-wed-skills",
-      "content_sha256": "d7d92fe892e4d79d257159d2649a3f120536a3547dc51f482621462a82508b19"
+      "content_sha256": "9c54682d5877932e20509638b6bb571afcba4071ad6225cb0ec1b6d7a45f992f"
     },
     {
       "name": "jev-decision-gate",
       "path": "skills/jev-decision-gate",
-      "content_sha256": "5193e5e1c61a5a9bc3c3988128d00b9189919a600a7b5c6039dcd5d02d0fcc3c"
+      "content_sha256": "9e9dc646ef5d3013c100c27f39cde124ca7fc96e5a8a6fbf2b550ae7bfe36fac"
     }
   ]
 }
