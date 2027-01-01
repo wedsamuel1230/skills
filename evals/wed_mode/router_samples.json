@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "note": "Static router contract samples for wed-mode. These validate playbook/level coverage; they are not a live model run and do not claim trigger accuracy.",
+  "samples": [
+    {
+      "id": "sample-pcb-review",
+      "prompt": "Review this PCB layout for decoupling, return paths, keepouts and DRC before fab.",
+      "expected_playbook": "pcb-review",
+      "expected_level": "L2"
+    },
+    {
+      "id": "sample-fyp-debug",
+      "prompt": "Debug our FYP prototype regression that appeared after the last firmware change.",
+      "expected_playbook": "fyp-debug",
+      "expected_level": "L2"
+    },
+    {
+      "id": "sample-stt-tts",
+      "prompt": "Evaluate the STT/TTS pipeline latency, accuracy and voice experience for the demo.",
+      "expected_playbook": "stt-tts",
+      "expected_level": "L2"
+    },
+    {
+      "id": "sample-competition",
+      "prompt": "Plan our competition submission: scope, evidence, demo and deadline risks.",
+      "expected_playbook": "competition",
+      "expected_level": "L2"
+    },
+    {
+      "id": "sample-repo-cleanup",
+      "prompt": "Audit and clean this repository: stale notes, duplicate skills, config drift and CI gaps.",
+      "expected_playbook": "repo-cleanup",
+      "expected_level": "L3"
+    },
+    {
+      "id": "sample-ig-audit",
+      "prompt": "Audit our Instagram account: content mix, posting cadence, engagement and brand fit.",
+      "expected_playbook": "ig-audit",
+      "expected_level": "L1"
+    },
+    {
+      "id": "sample-generic",
+      "prompt": "Handle this small documentation typo fix and verify it.",
+      "expected_playbook": "generic",
+      "expected_level": "L1"
+    },
+    {
+      "id": "sample-level-l1-extra",
+      "prompt": "Fix one typo in a local README and verify the diff.",
+      "expected_playbook": "generic",
+      "expected_level": "L1"
+    },
+    {
+      "id": "sample-level-l2-extra",
+      "prompt": "Grill the plan, write the short spec, implement it and verify locally for this multi-file change.",
+      "expected_playbook": "generic",
+      "expected_level": "L2"
+    },
+    {
+      "id": "sample-level-l3-extra",
+      "prompt": "Run a production schema migration that can lose data; require the full pipeline plan gate and exact-item confirmation.",
+      "expected_playbook": "generic",
+      "expected_level": "L3"
+    }
+  ]
+}

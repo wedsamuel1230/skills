@@ -1,6 +1,6 @@
 # Notices and provenance
 
-Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23; EasyEDA/PCB reference skills added 2026-12-26. This repo bundles 21 skill snapshots (17 pipeline skills + 4 EasyEDA/PCB reference skills). The root `LICENSE` covers the original documentation and scripts only; each bundled skill keeps its upstream terms.
+Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23; EasyEDA/PCB reference skills added 2026-12-26; wed-mode pack added 2027-01-01. This repo bundles 21 upstream/core skill snapshots (17 pipeline skills + 4 EasyEDA/PCB reference skills) plus 7 local MIT wed-mode pack skills under `packs/wed-mode/` (28 total). The root `LICENSE` covers the original documentation and scripts only; each bundled skill keeps its terms.
 
 ## Bundled skills
 
@@ -12,8 +12,9 @@ Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23; E
 | `easyeda-format` (1 skill) | https://github.com/easyeda/easyeda-format-skill at `c0ffeb4bcc03047bb32d88db9faed24e5ebcad30` (`skill_en`) | Apache-2.0; see `easyeda-format/LICENSE` |
 | `easyeda-agent` (1 skill) | https://github.com/zhoushoujianwork/easyeda-agent at `add9e801a3351d8d56f85c3bb6a3749bca8f22c3` (`.agents/skills/easyeda-agent`) | MIT; see `easyeda-agent/LICENSE` |
 | `pcb-layout-design` (1 skill) | https://github.com/zhbi98/pcb-layout-design at `f316a68016443b4a43d8813d4ab1062eeff29243` | No upstream LICENSE file published; all rights remain with upstream authors; local note at `pcb-layout-design/LICENSE` |
+| wed-mode pack (7 skills: `wed-mode`, `setup-wed-skills`, `reflect-wed-skills`, `meditate-wed-skills`, `diagnosing-wed-skills`, `explain-wed-skills`, `jev-decision-gate`) | Local `packs/wed-mode/` (principles-only inspiration from MIT poteto/plugins, poteto/brainmaxxing, mattpocock/skills, obra/superpowers, addyosmani/agent-skills; no upstream files copied) | MIT; local `packs/wed-mode/LICENSE` and per-skill `LICENSE` |
 
-Each of the 21 bundled skill folders ships its own `LICENSE` file (`easyeda-api/LICENSE` and `pcb-layout-design/LICENSE` record that upstream publishes no LICENSE file and keep the snapshot for local reference only). `memory-bank-management/LICENSE` is listed under `preserve` so sync does not overwrite it.
+Each of the 28 bundled skill folders ships its own `LICENSE` file (`easyeda-api/LICENSE` and `pcb-layout-design/LICENSE` record that upstream publishes no LICENSE file and keep the snapshot for local reference only; the 7 pack skills are local MIT). `memory-bank-management/LICENSE` is listed under `preserve` so sync does not overwrite it.
 
 ## Optional / not bundled
 

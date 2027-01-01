@@ -4,7 +4,9 @@ The eval suite has three layers: a deterministic static gate, deterministic kit-
 
 ## Files
 
-- `cases.json` (schema v2): `routing_cases` cover all 11 commands (10 pipeline commands + `easyeda`); `trigger_cases` cover all 21 bundled skills with English positives, adjacent near-miss negatives, Cantonese/mixed-language prompts, explicit `expect: "trigger" | "not_trigger"` and `split: "train" | "held-out"`.
+- `cases.json` (schema v2): `routing_cases` cover all 12 commands (10 pipeline commands + `easyeda` + `wed`); `trigger_cases` cover all 28 bundled skills (21 upstream/core + 7 wed-mode pack) with English positives, adjacent near-miss negatives, Cantonese/mixed-language prompts, explicit `expect: "trigger" | "not_trigger"` and `split: "train" | "held-out"`.
+- `regressions.json`: correction regression cases (error, category, rule, catching_test, check, fails_on_old_bug); validated/run by `scripts/eval_regressions.py --check|--run`.
+- `jev_shadow_cases.json`: 20 labelled cases for Jev shadow mode (8 playbook pick + 12 L1/L2/L3 classify); `scripts/eval_jev_shadow.py --check` validates offline; `--live` requires `OPENCODE_API_KEY` and records accuracy/latency/cost; missing key is PENDING and auto stays off.
 - `outcome_cases.json`: deterministic kit-gate cases run in temporary directories with `sys.executable`.
 - `results-2026-12-22.md`: what was actually run on 2026-12-22; live runs were parked/unrun for that earlier revision.
 - `results-live-2026-12-23.md`: recorded live trigger eval for 2026-12-23 (`opencode-go/deepseek-v4.1-flash`, `omp/19.8.9`, 3 trials/case, 68/68 cases, all 17 skills avg 1.00, single model). Kept as the historical aggregate-only artifact, preserved unedited; see `results-live-2026-12-23.NOTE.md` for the superseded/historical note (superseded for auto-trigger by `results-live-2026-12-23-rerun.md` and authoritative real-menu `results-live-2026-12-23-realmodel.md`).
@@ -38,13 +40,13 @@ Exit codes for `eval_skills.py`:
 
 Fails closed on any of these:
 
-1. `overrides/descriptions.json` is missing, not a JSON object, or does not cover exactly the bundled skills (21).
+1. `overrides/descriptions.json` (root + pack combined) is missing, not a JSON object, or does not cover exactly the bundled skills (28).
 2. A description is empty, over 1024 chars, lacks an explicit `Do not use for ...` boundary, lacks a Cantonese/mixed trigger phrase (`廣東話：...` or `Cantonese: ...`), or a manual-only skill (`disable-model-invocation: true`) loses its manual wording.
-3. Total decoded description length exceeds 5,000 chars (current total: 4,946).
-4. Any root `SKILL.md` `description:` line is not a double-quoted JSON scalar or differs from `overrides/descriptions.json`.
-5. `cases.json` is not schema v2, routing cases do not cover all 11 commands, a referenced command/skill artifact is missing, a trigger is absent from its routing prompt, or case ids/prompts duplicate.
+3. Total decoded description length exceeds 7,000 chars (measured after wed-mode pack lands).
+4. Any root/pack `SKILL.md` `description:` line is not a double-quoted JSON scalar or differs from its override file.
+5. `cases.json` is not schema v2, routing cases do not cover all 12 commands, a referenced command/skill artifact is missing, a trigger is absent from its routing prompt, or case ids/prompts duplicate.
 6. A trigger case has an invalid skill, `expect`, `kind`, `split`, or `language`; a positive does not expect `trigger`; a near-miss negative is labelled `trigger`; or a `yue`/`mixed` prompt has no CJK text.
-7. Any of the 21 skills lacks an English positive, a near-miss negative, a Cantonese/mixed case, a `train` case, or a `held-out` case.
+7. Any of the 28 skills lacks an English positive, a near-miss negative, a Cantonese/mixed case, a `train` case, or a `held-out` case.
 8. `yue` or `mixed` prompts are absent overall, or train/held-out ratio leaves the ~60/40 band (0.55-0.65) for trigger cases or overall.
 9. `outcome_cases.json` is invalid, has fewer than three cases, unsupported fixtures, duplicate ids, or malformed expected fields.
 
@@ -75,7 +77,7 @@ Any missing/unparseable choice (`?`) or non-zero harness exit is a failed trial 
 
 Pass `--raw PATH` to also write one JSONL record per trial for independent audit: case id, skill, expect, split, lang, trial index, model, argv, exit code, raw stdout/stderr, parsed choice, parse/error status and pass/fail. Without `--raw`, results output and behavior are unchanged.
 
-Pass `--real-menu` to evaluate the menu the real harness exposes: skills whose `SKILL.md` frontmatter has `disable-model-invocation: true` are excluded from the prompt and their trigger cases are skipped and listed with counts/reasons. It writes `evals/results-live-<YYYY-MM-DD>-realmodel.md`, keeps the normal output format/trial records (raw records add `menu_mode`/`menu_skills`), and without the flag the synthetic 21-skill behavior is unchanged.
+Pass `--real-menu` to evaluate the menu the real harness exposes: skills whose `SKILL.md` frontmatter has `disable-model-invocation: true` are excluded from the prompt and their trigger cases are skipped and listed with counts/reasons. It writes `evals/results-live-<YYYY-MM-DD>-realmodel.md`, keeps the normal output format/trial records (raw records add `menu_mode`/`menu_skills`), and without the flag the synthetic 28-skill behavior is unchanged.
 
 Recorded live runs and limits: historical aggregate-only `results-live-2026-12-23.md` (68/68 cases, 3/3 trials; annotated by `results-live-2026-12-23.NOTE.md`); raw-backed rerun `results-live-2026-12-23-rerun.md` (203/204 trials, 204 JSONL records); authoritative real-menu `results-live-2026-12-23-realmodel.md` (8 model-invocable skills, 32/32 cases, 96/96 trials, 36 manual-only skipped); second strong model `results-live-2026-12-23-realmodel-glm-5.4.md` (32/32 cases, 95/96 trials, one false-positive, 0 errors); provider-limited `results-live-2026-12-23-realmodel-copilot.md` (27/32 cases, 69/96 trials; 27 token-limit failures, all completed correct); task A/B 12 runs 0.0 pp lift/0 skill reads (`evidence/live/ab-2026-12-23.md`); harness `evidence/live/harness-2026-12-23.md`. Provenance: 17/17 commits/folder trees verified online; 16/17 upstream-identical bodies; `memory-bank-management` intentional local fork (`evidence/{provenance,hook-upstream-diff}-2026-12-23.md`). Details: `RATING.md`, `RATING-EVIDENCE.md`, `docs/evidence-history.md`.
 
@@ -90,7 +92,13 @@ Recorded live runs and limits: historical aggregate-only `results-live-2026-12-2
 
 ## Train/held-out rule
 
-`trigger_cases` are split 49 train / 31 held-out (61/39); each skill has at least one train and one held-out case. Routing cases are 7 train / 4 held-out. **Held-out cases are for scoring only and must not be edited to fit descriptions**; tune wording only against train cases and validate against held-out prompts. Prompts vary phrasing, formality, and language (`en`, `yue`, `mixed`). Negative cases are near-misses in the same domain as overlapping skills (for example spec vs tickets, glossary/ADR vs interview, code review vs debugging, skill/AGENTS docs vs human API docs).
+`trigger_cases` are split 70 train / 45 held-out (61/39); each skill has at least one train and one held-out case. Routing cases are 8 train / 4 held-out. **Held-out cases are for scoring only and must not be edited to fit descriptions**; tune wording only against train cases and validate against held-out prompts. Prompts vary phrasing, formality, and language (`en`, `yue`, `mixed`). Negative cases are near-misses in the same domain as overlapping skills (for example spec vs tickets, glossary/ADR vs interview, code review vs debugging, skill/AGENTS docs vs human API docs).
+
+## wed-mode evals (2027-01-01)
+
+- `scripts/eval_jev_shadow.py --check` validates the 20 labelled Jev playbook/level cases offline; `--live` is paid, needs `OPENCODE_API_KEY`, writes `evals/results-jev-shadow-<date>.json` and never enables auto. Current recorded status: **PENDING** (no key in this environment; no live accuracy/latency/cost claim).
+- `scripts/eval_regressions.py --check` validates regression cases; `--run` executes each `{python}` catching test. `evals/wed_mode/test_wed_scripts.py` covers config/bootstrap/regression validator behavior; `evals/jev_gate/test_jev_decide.py` covers Jev thresholds, redaction, fallback, dangerous fail-closed and audit.
+- Router samples: `evals/wed_mode/router_samples.json` covers all 7 playbooks and L1/L2/L3; static contract check only, not a live model run.
 
 ## PCB knowledge evals (2026-12-27)
 

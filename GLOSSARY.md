@@ -17,3 +17,10 @@ Repo-specific terms used across the pipeline, plans and ADRs.
 - **Payload** — The installable kit content (PIPELINE, templates, scripts, evals, bank skeleton, commands) copied into a target repo.
 - **Copy-only** — Installation copies files and never executes skill-provided scripts or package managers.
 - **Decision frontier round** — A Discover interview round that resolves facts by agent and decisions by Wed.
+- **wed-mode** — User-invoked router that reads the principles index, matches one verbatim playbook (PCB review, FYP debug, STT/TTS, competition, repo cleanup, IG audit, generic), classifies L1/L2/L3 and routes to existing skills.
+- **Invocation axis** — User-invoked skills (manual-only; `disable-model-invocation: true`) are triggered by Wed and never call another user-invoked skill; model-invoked skills are reusable by the agent.
+- **wed-config** — Single per-repo file `docs/agents/wed-config.json` holding tracker, labels, docs/ADR/glossary paths, model roles and dangerous boundaries; written once by `setup-wed-skills`.
+- **Playbook** — Verbatim steps matched by wed-mode; skipped steps keep an explicit reason.
+- **Jev shadow gate** — 20 labelled cases measured live for accuracy, p95 latency and cost before auto is considered; missing key is PENDING, never mocked; auto stays off until Wed approves.
+- **Receipt** — Evidence record with status USED / IMITATED / UNVERIFIED and command/output; no evidence means BLOCKED/UNVERIFIED.
+- **Regression case** — Correction record with error, category, rule and catching test; the test must fail on the old bug before the fix.

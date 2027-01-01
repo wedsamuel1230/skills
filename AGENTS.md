@@ -8,6 +8,10 @@ This repo is a portable skill kit, not an application.
 
 Read `RULES.md`. Fast path: read `memory-bank/activeContext.md` and `memory-bank/SESSION-INDEX.md`, then only the latest `SESSION.md` entry. Full Recover order is in `PIPELINE.md` (projectbrief -> activeContext -> SESSION-INDEX -> latest SESSION entry -> master-plan). Read `PIPELINE.md` only when a stage gate is unclear. Read plan artifacts only for the active feature.
 
+## Light wed-mode bootstrap
+
+On session start and after compaction read only `packs/wed-mode/skills/wed-mode/references/principles/index.md` plus the L1/L2/L3 lines (`python scripts/wed_bootstrap.py` prints the block; installed layout is `.agents/skills/wed-mode/references/principles/index.md`). Use `/wed` or `wed-mode` when you need the router; do not load every playbook. This is not a mandatory full workflow on every task.
+
 ## Install in three steps
 
 1. Copy the skills and commands with the copy-only installer:
@@ -27,12 +31,14 @@ Read `RULES.md`. Fast path: read `memory-bank/activeContext.md` and `memory-bank
 | Many tickets or sessions | [multi-session.md](multi-session.md) |
 | Too foggy to scope | `grilling` -> `to-spec` -> `/pipeline` |
 | Incoming bug or request | `triage` -> `implement` |
+| Wed-mode routing / playbook / level | `/wed` or `wed-mode` (then `setup-wed-skills` once per repo if config is missing) |
 
-Commands: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`. Playbooks at repo root: `single-session.md` and `multi-session.md`.
+Commands: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`, `/easyeda`, `/wed`. Playbooks at repo root: `single-session.md` and `multi-session.md`.
 
 ## Boundaries
 
 - Copy-only installs; never run skill-provided scripts or `npx`/`skills.sh`.
-- Do not edit root skill folders in place; local descriptions only via `overrides/descriptions.json`.
+- Do not edit root skill folders in place; local descriptions only via `overrides/descriptions.json`; the wed-mode pack is editable copy-first under `packs/wed-mode/`.
+- Invocation axis: a user-invoked skill never calls another user-invoked skill; dangerous operations need exact-item Wed confirmation; Jev never authorizes dangerous ops and auto stays disabled until shadow measurement + approval.
 - No remote push without Wed's confirmation.
 - Non-negotiables, done criteria and artifact paths: see `RULES.md`.

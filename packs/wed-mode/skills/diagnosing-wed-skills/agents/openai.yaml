@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diagnose (Wed Skills)"
+  short_description: "Diagnose skill misfires from transcript line evidence"
+  default_prompt: "Use $diagnosing-wed-skills to diagnose a skill misfire from transcript line evidence and produce a regression case."

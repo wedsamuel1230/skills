@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jev Decision Gate"
+  short_description: "Typed Jev choices for wed-mode playbook pick and L1/L2/L3 classify"
+  default_prompt: "Use $jev-decision-gate for a closed wed-mode choice (playbook pick or L1/L2/L3 classify); escalate low confidence to Wed, keep dangerous actions Wed-confirmed, and report the probability."

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "example-regression",
+      "error": "Describe the bug that was observed before the fix.",
+      "category": "config",
+      "rule": "State the invariant the check protects.",
+      "catching_test": "evals/wed_mode/test_wed_scripts.py::ExampleTests::test_example",
+      "check": [
+        "{python}",
+        "-c",
+        "import sys; sys.exit(0)"
+      ],
+      "fails_on_old_bug": "Explain why this check failed on the old buggy behavior."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "regression-wed-config-template-valid",
+      "error": "The starter wed-config template drifted from the validator, and the validator accepted placeholder model slugs and secret-looking values.",
+      "category": "config",
+      "rule": "templates/wed-config.json must validate cleanly, and wed_config must reject placeholder model slugs and secret-looking values.",
+      "catching_test": "evals/wed_mode/test_wed_scripts.py::WedConfigTests::test_default_config_and_template_valid",
+      "check": [
+        "{python}",
+        "-c",
+        "import json, pathlib, sys; sys.path.insert(0, 'scripts'); import wed_config as w; data = json.loads(pathlib.Path('templates/wed-config.json').read_text(encoding='utf-8')); errors = w.validate_config(data); assert not errors, errors; bad = json.loads(json.dumps(data)); bad['model_roles']['code'] = '<model>'; assert w.validate_config(bad), 'placeholder model slug accepted'; secret = json.loads(json.dumps(data)); secret['tracker'] = 'ghp_' + 'a' * 24; assert w.validate_config(secret), 'secret-looking value accepted'"
+      ],
+      "fails_on_old_bug": "Before the wed config gate, templates/wed-config.json was not validated and placeholder model slugs or secret-looking values passed validation without errors."
+    },
+    {
+      "id": "regression-regressions-schema-check",
+      "error": "Invalid regression case schema was accepted: checks without the {python} placeholder and cases without fails_on_old_bug slipped past validation.",
+      "category": "eval",
+      "rule": "evals/regressions.json must validate, and validate_cases must reject checks that do not use the {python} placeholder.",
+      "catching_test": "evals/wed_mode/test_wed_scripts.py::EvalRegressionsTests::test_validator_rejects_bad_cases",
+      "check": [
+        "{python}",
+        "-c",
+        "import json, pathlib, sys; sys.path.insert(0, 'scripts'); import eval_regressions as r; data = json.loads(pathlib.Path('evals/regressions.json').read_text(encoding='utf-8')); errors = r.validate_cases(data); assert not errors, errors; bad = {'version': 1, 'cases': [{'id': 'x', 'error': 'e', 'category': 'c', 'rule': 'r', 'catching_test': 't', 'check': ['python', '-c', 'pass'], 'fails_on_old_bug': 'n'}]}; assert r.validate_cases(bad), 'check without {python} placeholder accepted'"
+      ],
+      "fails_on_old_bug": "Earlier the regression harness accepted cases without the {python} placeholder or without a fails_on_old_bug note, so checks could silently invoke the wrong interpreter or document no old-bug expectation."
+    }
+  ]
+}

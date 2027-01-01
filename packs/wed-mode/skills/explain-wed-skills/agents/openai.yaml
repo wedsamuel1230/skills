@@ -1,0 +1,4 @@
+interface:
+  display_name: "Explain Wed Skills"
+  short_description: "Explain how or why with parallel evidence and labeled sources"
+  default_prompt: "Use $explain-wed-skills to explain how with parallel read-only explorers or why with labeled VERIFIED, INFERENCE and UNKNOWN sources and dates; do not edit."

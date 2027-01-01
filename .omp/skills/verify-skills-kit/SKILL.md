@@ -16,8 +16,8 @@ prove the host sees the skills.
 ```bash
 tmp_home=$(mktemp -d)
 HOME="$tmp_home" ./install.sh --target omp --commands "$tmp_home/commands"
-find "$tmp_home/.omp/agent/skills" -maxdepth 2 -name SKILL.md | wc -l   # expect 18
-find "$tmp_home/commands" -maxdepth 1 -name '*.md' | wc -l             # expect 10
+find "$tmp_home/.omp/agent/skills" -maxdepth 2 -name SKILL.md | wc -l   # expect 28 (21 core + 7 wed-mode pack + 12 wrappers if --target project)
+find "$tmp_home/commands" -maxdepth 1 -name '*.md' | wc -l             # expect 12
 rm -rf "$tmp_home"
 ```
 
@@ -33,14 +33,14 @@ Deterministic, ~2 s, no model call:
 ./scripts/verify.sh
 ```
 
-Expect `N passed, 0 failed`, ending with the 18 named checks including `features.json gates`. A single
+Expect `N passed, 0 failed`, ending with the named checks including `features.json gates`. A single
 `FAIL` line names the file and the mismatch. For the plan-level gates only:
 
 ```bash
-./scripts/verify-feature.sh memory-bank/plans/2026-11-30-skill-pipeline
+python scripts/verify_feature.py 2027-01-01-wed-mode-system
 ```
 
-`uv` must be on PATH: check 4 validates the memory bank through `uv run`.
+Python >= 3.9 standard library is sufficient; no `uv` is required.
 
 ## Drive
 

@@ -1,0 +1,11 @@
+automatic or unattended routing without Wed
+replacing or modifying the root pipeline, root skills or root manifests
+Jev auto-routing, auto-authorization or shadow-to-live promotion
+automatic dangerous operations (install, delete, purchase, login, publish, register, order, push, remote writes)
+storing secrets, API keys, tokens or passwords in config or skills
+copying upstream skill files or text; attribution is principles-only inspiration
+installing or executing skill-provided scripts at install time
+writing a second repo config beside docs/agents/wed-config.json
+claiming a model slug was confirmed when Wed did not confirm it
+claiming universal host hook support
+fabricated upstream commit SHAs, evidence or verification results

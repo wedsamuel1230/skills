@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wed Mode"
+  short_description: "Route Wed's tasks through playbooks, levels and existing skills"
+  default_prompt: "Use $wed-mode to read the principles index, pick exactly one playbook, classify L1/L2/L3, and route to existing skills without calling another user-invoked skill."
+policy:
+  allow_implicit_invocation: false

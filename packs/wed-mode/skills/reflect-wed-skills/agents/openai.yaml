@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reflect (Wed Skills)"
+  short_description: "Turn a correction into a proven regression case"
+  default_prompt: "Use $reflect-wed-skills to turn this correction into a regression case with a rule and a catching test."

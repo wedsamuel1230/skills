@@ -1,0 +1,6 @@
+interface:
+  display_name: "Setup Wed Skills"
+  short_description: "Configure one wed-mode repo config"
+  default_prompt: "Use $setup-wed-skills to inspect the repo, confirm tracker, labels, docs, model roles and dangerous boundaries with Wed, then write and validate docs/agents/wed-config.json."
+policy:
+  allow_implicit_invocation: false

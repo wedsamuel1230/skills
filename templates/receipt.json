@@ -1,0 +1,9 @@
+{
+  "status": "UNVERIFIED",
+  "claim": "<what the skill says it did or established>",
+  "evidence": {
+    "command": "<command that produced the evidence>",
+    "output": "<observed output excerpt or summary>"
+  },
+  "timestamp": "1970-01-01T00:00:00Z"
+}

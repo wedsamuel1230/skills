@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "tracker": "github:wedsamuel1230/skills",
+  "labels": {
+    "discipline": "wed/discipline",
+    "stage": "wed/stage",
+    "risk": "wed/risk",
+    "needs-triage": "needs-triage",
+    "ready-for-agent": "ready-for-agent"
+  },
+  "docs": {
+    "adr": "docs/adr",
+    "glossary": "GLOSSARY.md",
+    "domain": "docs/agents"
+  },
+  "model_roles": {
+    "code": "opencode-go/deepseek-v4.1-flash",
+    "judgment": "opencode-go/deepseek-v4.1-flash",
+    "review": "opencode-go/deepseek-v4.1-flash"
+  },
+  "dangerous_boundaries": [
+    "install",
+    "delete",
+    "purchase",
+    "login",
+    "publish",
+    "register",
+    "order",
+    "push",
+    "remote_write"
+  ]
+}

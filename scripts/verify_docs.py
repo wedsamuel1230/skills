@@ -672,8 +672,8 @@ def check_docs(c: Checker) -> None:
         "README.md carries the copy-only supply-chain warning",
     )
     c.check(
-        bool(re.search(r"21\s+skills", readme)),
-        "README.md names the 21-skill count",
+        bool(re.search(r"28\s+skills", readme)),
+        "README.md names the 28-skill count",
     )
 
     notice = read_file(ROOT / "NOTICE.md")
@@ -1571,7 +1571,7 @@ def check_docs(c: Checker) -> None:
         nonblank(ROOT / "memory-bank" / "SESSION-INDEX.md")
         and "SESSION.md" in session_index
         and "archive/sessions-2026.md" in session_index
-        and "13 current" in session_index
+        and "14 current" in session_index
         and "24 archived" in session_index
         and ("83.0/B" in session_index or "83.0/100" in session_index)
         and "final-verdict-6" in session_index

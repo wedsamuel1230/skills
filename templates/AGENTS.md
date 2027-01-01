@@ -6,9 +6,11 @@ This project uses the `skills` pipeline. If the kit payload supplied `RULES.kit.
 
 Fast path: read `RULES.kit.md` (when present), `memory-bank/activeContext.md` and `memory-bank/SESSION-INDEX.md`, then only the latest `memory-bank/SESSION.md` entry. Read plan artifacts only for the active feature. Read `PIPELINE.md` only when a stage gate is unclear.
 
+Light wed-mode bootstrap: on session start and after compaction inject only the wed-mode index and L1/L2/L3 lines (from `.agents/skills/wed-mode/references/principles/index.md` or `packs/wed-mode/skills/wed-mode/references/principles/index.md`); not the full workflow.
+
 ## Commands
 
-If `.opencode/commands/` or `.claude/commands/` exists: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`. Run `/setup` once before the pipeline.
+If `.opencode/commands/` or `.claude/commands/` exists: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`, `/easyeda`, `/wed`. Run `/setup` once before the pipeline and `setup-wed-skills` once for `docs/agents/wed-config.json`.
 
 ## Route
 
@@ -30,3 +32,4 @@ Copy `templates/` into `memory-bank/plans/<date>-<feature>/` and fill only the f
 - Learn ladder: architecture -> types -> lint -> test -> docs; every new check must fail on the old bug; prune stale notes; record `Decision / Rejected / Why`.
 - Copy-only installs; never run skill-provided scripts or `npx`/`skills.sh`; parked live questions are not verified.
 - No push or publication without the owner's confirmation.
+- User-invoked skills never call another user-invoked skill; Jev only advises playbook + L1/L2/L3 and never authorizes dangerous ops; L3 is never downgraded; no evidence = BLOCKED/UNVERIFIED.

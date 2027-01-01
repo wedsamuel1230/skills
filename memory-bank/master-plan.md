@@ -11,6 +11,7 @@
 7. [x] **Phase 7: 2026-12-23 Ledgerly validation and external ratings** — Ledgerly validated (60 tests, 10/10 gates, 48/48, 7/0/0, bank 31/0, pack 28/28 normalized parity); live/real-menu/GLM/A-B/skill-following evidence; Bash 3.2/Docker proofs; historical ratings in `docs/rating-history.md`; current recorded **83.0/B at AB `ca02cf9209097beda0d08ddb42d4dd7b6764f48a`** (rater-11; raw `evidence/rater/raw-report-2026-12-23-final-verdict-6.md`; details `RATING.md`/`RATING-EVIDENCE.md`); no Grade A claim.
 8. [ ] **Phase 8: Remote** — parked awaiting Wed confirmation; no push performed.
 9. [ ] **Phase 9: New external rating** — next external fresh-context rating after final frozen commit/fixes; AB is rated tree; no Grade A claim.
+10. [x] **Phase 10: wed-mode system** — branch `feat/wed-mode-system`: additive `packs/wed-mode/` (7 local MIT skills), `/wed` router + 7 playbooks, one `docs/agents/wed-config.json`, light bootstrap, Jev shadow gate (offline 20 valid; live PENDING/no key; auto off), reflect/meditate/diagnose/contracts/receipts/two-axis/converge/how-why/grill glossary+ADR, 28 skills / 12 commands / 115 trigger cases; no push/PR.
 
 ## Upcoming Work (parked only)
 
@@ -30,4 +31,4 @@
 - [x] Rater-9/rater-10/rater-11 findings handled/tracked; docs/context re-trim and stale pointers/provenance fixed (`evidence/docs-trim-2026-12-23.md`); raw reports/appends preserved.
 
 ---
-*Last Updated: 2026-12-23*
+*Last Updated: 2027-01-01*

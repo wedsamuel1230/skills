@@ -22,9 +22,11 @@ Skipped in <harness>: <step>. <reason>.
 
 ## Entry points
 
-The ten commands live in `.opencode/commands/`: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`.
+The twelve commands live in `.opencode/commands/`: `/pipeline`, `/recover`, `/discover`, `/define`, `/plan`, `/build`, `/verify`, `/converge`, `/learn`, `/setup`, `/easyeda`, `/wed`.
 
-`/setup` configures the repo (tracker, triage labels, domain docs) before the pipeline runs. `/pipeline` chooses single-session ([single-session.md](single-session.md)) or multi-session ([multi-session.md](multi-session.md)), copies the selected playbook's steps into the todo verbatim, then starts at the earliest unfinished stage.
+`/setup` configures the repo (tracker, triage labels, domain docs) before the pipeline runs; `setup-wed-skills` writes the single `docs/agents/wed-config.json` used by the wed-mode pack. `/wed` routes through `wed-mode` (principles index, one of 7 verbatim playbooks, L1/L2/L3 classify). `/pipeline` chooses single-session ([single-session.md](single-session.md)) or multi-session ([multi-session.md](multi-session.md)), copies the selected playbook's steps into the todo verbatim, then starts at the earliest unfinished stage.
+
+Light bootstrap injects only the wed-mode index and L1/L2/L3 at session start and after compaction; the full playbook loads only when needed. User-invoked skills never call another user-invoked skill. Jev only advises playbook pick and L1/L2/L3 (shadow pending, auto off), never authorizes dangerous operations, and L3 is never downgraded. Dangerous operations need exact-item Wed confirmation. Verification claims need fresh command output; two-axis Standards/Spec review runs in parallel and Critical blocks; converge gaps become new tasks.
 
 ## Stage mapping (old -> new)
 

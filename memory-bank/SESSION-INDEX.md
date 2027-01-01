@@ -1,6 +1,6 @@
 # Session Index
 
-Compact recovery index. `SESSION.md` is append-only full history (13 current entries); `archive/sessions-2026.md` holds 24 archived entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
+Compact recovery index. `SESSION.md` is append-only full history (14 current entries); `archive/sessions-2026.md` holds 24 archived entries. Read the latest entry unless an older detail is needed. Verified pointers summarize each entry's recorded command/result; full text stays in the entry.
 
 ## Current entries (newest last) — [SESSION.md](SESSION.md)
 
@@ -20,6 +20,7 @@ Compact recovery index. `SESSION.md` is append-only full history (13 current ent
 | 11 | 2026-12-27 | [PCB workflow v3 (gate-enforced EasyEDA workflow)](SESSION.md) | Workflow v3 docs/numbers/eval gates | `evals/eval-pcb-numbers.sh` 103/0; `scripts/verify.sh` 67/0 (historical) |
 | 12 | 2026-12-27 | [XL1509 5 V buck converter module (design-only)](SESSION.md) | Fixed-5 V XL1509-5.0E1 design; schematic + PCB DRC 0 | Independent schematic PASS; PCB review PASS WITH CAVEATS (design only) |
 | 13 | 2026-12-27 | [PCB workflow v5 (paste-2 executable verification controls)](SESSION.md) | Offline v5 controls `scripts/pcb_v5/` + `evals/pcb_v5/`; live/hardware tickets BLOCKED | unittest 80/0; eval 175/0; verify 68/0; verify-feature 4/4 |
+| 14 | 2027-01-01 | [wed-mode system: pack, router, config, Jev shadow and discipline loop](SESSION.md) | Additive `packs/wed-mode/` 7 skills; 28 skills/12 commands; Jev shadow PENDING/off; no push/PR | static 99/99; bundle 28/0; installer 68/0; mechanisms 66/0; verification 52/0; features 6/6; unit 22+22; regressions 2/2 |
 
 ## Archived entries (oldest first) — [archive/sessions-2026.md](archive/sessions-2026.md)
 

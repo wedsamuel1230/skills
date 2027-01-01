@@ -285,3 +285,27 @@
 **Verified:** `python3 -m unittest discover -s evals/pcb_v5 -p 'test_*.py' -v` -> **80 passed, 0 failed**; `./evals/eval-pcb-numbers.sh` -> **175 passed, 0 failed**; `./scripts/verify.sh` -> **68 passed, 0 failed**; `./scripts/verify-feature.sh memory-bank/plans/2026-12-27-pcb-workflow-v5` -> 4/4 PASS. Independent reviewer `ReviewV5Implementation` found F1-F5; all fixed and re-verified (see `verification.md`).
 
 **Status:** ✅ Complete offline slice; live/hardware tickets BLOCKED; no fab release.
+
+---
+
+## 2027-01-01 — wed-mode system: pack, router, config, Jev shadow and discipline loop
+
+**Objective:** Implement the approved L3 wed-mode system and issue #1 Jev layer on branch `feat/wed-mode-system`: invocation axis, setup-once config, router/playbooks/light bootstrap, reflect/meditate/diagnose/evals, contracts/receipts/anti-rationalization, two-axis review + converge, how/why + glossary/ADR, pack metadata and pack-aware integration; no push/PR/GitHub writes.
+
+**Actions:**
+- Created branch `feat/wed-mode-system`; kept the approved Jev draft as M2 base and moved it into `packs/wed-mode/skills/jev-decision-gate/`; no root skill folders edited.
+- Added additive local MIT pack `packs/wed-mode/` (pack.json, README, CHANGELOG, LICENSE, VERSION, SCOPE, `.out-of-scope`, changeset, local content-hash lockfile, overrides) and 7 skills: manual `wed-mode`, `setup-wed-skills`, `reflect-wed-skills`, `meditate-wed-skills`, `diagnosing-wed-skills`; model-invoked `explain-wed-skills`, `jev-decision-gate`.
+- Added `/wed` command; 7 verbatim playbooks; principles index; light bootstrap (712 chars, index + L1/L2/L3 only); contracts for skill contract, receipts (USED/IMITATED/UNVERIFIED), anti-rationalization/Red Flags, two-axis Standards/Spec with Critical blocking, converge gaps-as-tasks, how->why->edit, inline glossary/ADR during grilling.
+- Added `docs/agents/wed-config.json`, templates (wed-config, skill-contract, receipt, regression-case), scripts `wed_config.py`, `wed_bootstrap.py`, `eval_regressions.py`, `eval_jev_shadow.py`; router samples and unit tests under `evals/wed_mode` and `evals/jev_gate`; 2 regression cases in `evals/regressions.json`.
+- Jev narrowed to playbook pick + L1/L2/L3 (20 labelled shadow cases: 8 playbook + 12 level, >=3 clear L3); OpenCode Go + Console fallback; env-only key; redaction; fail-closed dangerous decision with `authorizes:false`; hash-only audit; shadow live PENDING/no key/auto off.
+- Integrated pack into installer/verifier/evals/context budget/manifests/docs: 28 skills (21 core + 7 pack; 14 auto/14 manual), 12 commands, 115 trigger cases, pack overrides, description budget 7,000 (measured 6,055), docs/CHANGELOG v0.5.0, ADR 0010; fixed Windows Bash path handling for PCB eval.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> **99/99**; `python scripts/verify.py --check bundle` -> **28/0**; `--check installer` -> **68/0**; `--check mechanisms` -> **66/0**; `--check verification` -> **52/0**; `--check context` -> **14/0**; `--check supply-chain` -> **24/0**; `python scripts/verify_feature.py 2027-01-01-wed-mode-system` -> **6/6 PASS**; `python -m unittest discover -s evals/wed_mode -p 'test_*.py'` -> **22 passed**; `python -m unittest discover -s evals/jev_gate -p 'test_*.py'` -> **22 passed**; `python scripts/eval_regressions.py --run` -> **2/2**; `python scripts/eval_jev_shadow.py --check` -> **20 valid**; `--live` -> **PENDING exit 2** (no key, nothing sent); `python scripts/wed_config.py --validate docs/agents/wed-config.json` -> OK; `python scripts/wed_bootstrap.py --check` -> 712 chars <=1600.
+
+**Decisions:**
+- [DEC] Additive local pack at `packs/wed-mode/` (editable copy-first, no auto-update overwrite, no telemetry); root skills stay upstream snapshots; pack lockfile records local content hashes only, no fabricated upstream SHAs.
+- [DEC] 14 user-invoked skills never call another user-invoked skill; model-invoked skills may be called; L3 is never downgraded; dangerous ops need exact-item Wed confirmation.
+- [DEC] Jev shadow stays PENDING without a key/approval; auto disabled; Jev never authorizes; secrets never in state/commits; audit hash-only; fallback Go -> Console -> main LLM -> human.
+- [DEC] No push, PR, issue update or remote CI run; all GitHub writes need exact Wed confirmation.
+
+**Status:** ✅ Local implementation complete on branch `feat/wed-mode-system`; live Jev shadow, push/PR/issue/remote CI, PCB live/hardware and paid evals parked.
