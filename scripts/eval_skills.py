@@ -26,11 +26,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-EXPECTED_BUNDLED = 21
+EXPECTED_BUNDLED = 28
 EXPECTED_COMMANDS = (
     "pipeline", "setup", "recover", "discover", "define",
-    "plan", "build", "verify", "converge", "learn", "easyeda",
+    "plan", "build", "verify", "converge", "learn", "easyeda", "wed",
 )
+PACK_SKILL_NAMES = (
+    "wed-mode",
+    "setup-wed-skills",
+    "reflect-wed-skills",
+    "meditate-wed-skills",
+    "diagnosing-wed-skills",
+    "explain-wed-skills",
+    "jev-decision-gate",
+)
+TOTAL_DESCRIPTION_LIMIT = 7000
 SUPPORTED_FIXTURES = {
     "verify_feature_pending",
     "verify_feature_passing_list",
@@ -62,16 +72,29 @@ def skills_in_dir(
     return sorted(names)
 
 
+def pack_skills_in(root: Path) -> list[str]:
+    return skills_in_dir(root / "packs" / "wed-mode" / "skills")
+
+
+def skill_md_path(root: Path, layout: str, skills_dir: Path, name: str) -> Path:
+    if layout == "payload":
+        return skills_dir / name / "SKILL.md"
+    pack_path = root / "packs" / "wed-mode" / "skills" / name / "SKILL.md"
+    if name in PACK_SKILL_NAMES and pack_path.is_file():
+        return pack_path
+    return root / name / "SKILL.md"
+
+
 def resolve_skills(root: Path = ROOT) -> tuple[str, Path, list[str]]:
-    """Resolve repo root */SKILL.md or payload .agents/skills/*/SKILL.md.
+    """Resolve repo root + pack SKILL.md or payload .agents/skills/*/SKILL.md.
 
     Payload layouts exclude generated project-local verify-* skills from the
     bundled bundle membership; repo layouts remain strict and include every
-    root skill folder.
+    root and pack skill folder.
     """
     root_skills = skills_in_dir(root)
     if root_skills:
-        return "repo", root, root_skills
+        return "repo", root, root_skills + pack_skills_in(root)
     payload_dir = root / ".agents" / "skills"
     all_payload_skills = skills_in_dir(payload_dir)
     payload_skills = skills_in_dir(
@@ -152,6 +175,24 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_overrides(root: Path, layout: str) -> tuple[dict | None, bool]:
+    """Return combined overrides and whether the layout validates them."""
+    if layout == "payload" and not (root / "overrides" / "descriptions.json").exists():
+        return None, False
+    loaded = load_json(root / "overrides" / "descriptions.json")
+    if not isinstance(loaded, dict):
+        raise ValueError("top level must be a JSON object")
+    pack_path = root / "packs" / "wed-mode" / "overrides" / "descriptions.json"
+    if layout == "repo" and pack_path.is_file():
+        pack_loaded = load_json(pack_path)
+        if not isinstance(pack_loaded, dict):
+            raise ValueError("pack overrides must be a JSON object")
+        merged = dict(loaded)
+        merged.update(pack_loaded)
+        return merged, True
+    return loaded, True
+
+
 def static_checks(root: Path = ROOT) -> int:
     report = Report()
     layout, skills_dir, bundled = resolve_skills(root)
@@ -172,10 +213,7 @@ def static_checks(root: Path = ROOT) -> int:
         )
     else:
         try:
-            loaded = load_json(overrides_path)
-            if not isinstance(loaded, dict):
-                raise ValueError("top level must be a JSON object")
-            overrides = loaded
+            overrides, _ = load_overrides(root, layout)
             report.check(True, "overrides/descriptions.json is a JSON object")
         except Exception as exc:  # noqa: BLE001 - report any load error as FAIL
             report.check(False, "overrides/descriptions.json is a JSON object", [str(exc)])
@@ -195,7 +233,7 @@ def static_checks(root: Path = ROOT) -> int:
     elif payload_without_overrides:
         description_values = {}
         for skill in bundled:
-            skill_path = skills_dir / skill / "SKILL.md"
+            skill_path = skill_md_path(root, layout, skills_dir, skill)
             try:
                 value, _ = read_skill_description(skill_path)
                 description_values[skill] = value
@@ -219,22 +257,22 @@ def static_checks(root: Path = ROOT) -> int:
                     problems.append("missing explicit 'Do not use for' boundary")
                 if not CANTONESE_RE.search(desc):
                     problems.append("missing Cantonese/mixed trigger phrase")
-                skill_path = skills_dir / skill / "SKILL.md"
+                skill_path = skill_md_path(root, layout, skills_dir, skill)
                 if skill_path.is_file() and has_disable_model_invocation(skill_path):
                     if "manual" not in desc.lower():
                         problems.append("manual-only skill description must say manual")
             report.check(not problems, f"description contract for {skill}", problems)
 
         report.check(
-            total_chars <= 5000,
-            f"total description chars {total_chars} <= 5000",
-            [f"total is {total_chars}"] if total_chars > 5000 else [],
+            total_chars <= TOTAL_DESCRIPTION_LIMIT,
+            f"total description chars {total_chars} <= {TOTAL_DESCRIPTION_LIMIT}",
+            [f"total is {total_chars}"] if total_chars > TOTAL_DESCRIPTION_LIMIT else [],
         )
 
         if overrides is not None:
             for skill in bundled:
                 problems = []
-                skill_path = skills_dir / skill / "SKILL.md"
+                skill_path = skill_md_path(root, layout, skills_dir, skill)
                 try:
                     value, is_json_scalar = read_skill_description(skill_path)
                     if not is_json_scalar:
@@ -280,7 +318,7 @@ def static_checks(root: Path = ROOT) -> int:
         missing_commands = sorted(set(EXPECTED_COMMANDS) - set(routing_commands))
         report.check(
             not missing_commands,
-            "routing cases cover all 11 commands",
+            f"routing cases cover all {len(EXPECTED_COMMANDS)} commands",
             [f"missing: {', '.join(missing_commands)}"] if missing_commands else [],
         )
 
@@ -857,18 +895,27 @@ def live_checks(
         return 3
 
     try:
-        overrides = load_json(root / "overrides" / "descriptions.json")
+        layout, skills_dir, all_names = resolve_skills(root)
+        overrides, _ = load_overrides(root, layout)
+        if overrides is None:
+            overrides = {
+                name: read_skill_description(
+                    skill_md_path(root, layout, skills_dir, name)
+                )[0]
+                for name in all_names
+            }
         cases = load_json(root / "evals" / "cases.json")["trigger_cases"]
     except Exception as exc:  # noqa: BLE001
         print(f"FAIL  could not load eval inputs: {exc}")
         return 1
 
     if real_menu:
-        _, skills_dir, all_names = resolve_skills(root)
         manual_names = [
             name
             for name in all_names
-            if has_disable_model_invocation(skills_dir / name / "SKILL.md")
+            if has_disable_model_invocation(
+                skill_md_path(root, layout, skills_dir, name)
+            )
         ]
         names = [name for name in all_names if name not in manual_names]
         skipped_cases = [case for case in cases if case["skill"] in manual_names]

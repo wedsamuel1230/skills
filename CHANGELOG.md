@@ -3,6 +3,26 @@
 All notable changes to this kit are documented here. Versions follow the plugin
 version in `.claude-plugin/plugin.json`.
 
+## [0.5.0] - 2027-01-01
+
+### Added
+
+- Additive local `packs/wed-mode/` pack (editable copy-first, no auto-update overwrite, no telemetry) with manifest, README, CHANGELOG, LICENSE, VERSION, SCOPE, `.out-of-scope`, changeset, lockfile, overrides and 7 skills: `wed-mode`, `setup-wed-skills`, `reflect-wed-skills`, `meditate-wed-skills`, `diagnosing-wed-skills`, `explain-wed-skills`, `jev-decision-gate`.
+- `/wed` command and light bootstrap: index + L1/L2/L3 only at session start/after compaction; 7 verbatim playbooks (PCB review, FYP debug, STT/TTS, competition, repo cleanup, IG audit, generic).
+- One `docs/agents/wed-config.json` per repo (tracker, labels, docs/ADR/glossary, model roles, dangerous boundaries) validated by `scripts/wed_config.py`; `scripts/wed_bootstrap.py`, `scripts/eval_regressions.py`.
+- Skill contract, receipt (USED/IMITATED/UNVERIFIED), anti-rationalization/Red Flags, two-axis Standards/Spec review with Critical blocking, converge gap loop, regression cases, Jev shadow gate (20 labelled cases, PENDING live measurement, auto off), fail-closed dangerous advice with hash-only audit.
+- Pack-aware verifier/installer/eval coverage: 28 skills (21 upstream/core + 7 pack), 12 commands, 115 trigger cases, contract/regression/unit checks; Windows bash path fix for the PCB eval.
+
+### Changed
+
+- Invocation axis documented; user-invoked skills never call another user-invoked skill; L3 is never downgraded; Jev never authorizes dangerous operations; secrets never in state/commits.
+- Context budget measures root + pack skills (14 auto / 14 manual, static budget 7,000 chars) and is regenerated in `docs/context-budget.md`.
+- Plugin version bumped to 0.5.0.
+
+### Parked
+
+- Live Jev shadow measurement requires `OPENCODE_API_KEY` and Wed approval; auto stays disabled. Remote CI/push/PR and GitHub writes need exact Wed confirmation.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

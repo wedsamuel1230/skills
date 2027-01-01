@@ -1,7 +1,7 @@
 {
   "version": 2,
   "date": "2026-12-28",
-  "note": "schema v2: routing_cases cover all 11 commands; trigger_cases cover all 21 bundled skills with English positives, near-miss negatives, Cantonese/mixed-language prompts, and train/held-out splits. Held-out cases are for scoring only and must not be edited to fit descriptions.",
+  "note": "schema v2: routing_cases cover all 12 commands; trigger_cases cover all 28 bundled skills (21 upstream + 7 wed-mode pack) with English positives, near-miss negatives, Cantonese/mixed-language prompts, and train/held-out splits. Held-out cases are for scoring only and must not be edited to fit descriptions.",
   "routing_cases": [
     {
       "id": "route-recover",
@@ -130,6 +130,17 @@
       "skill": "easyeda-agent",
       "triggers": [
         "easyeda"
+      ],
+      "split": "train",
+      "language": "en"
+    },
+    {
+      "id": "route-wed",
+      "prompt": "use wed-mode to route this task through a playbook and level",
+      "command": "wed",
+      "skill": "wed-mode",
+      "triggers": [
+        "wed-mode"
       ],
       "split": "train",
       "language": "en"
@@ -855,6 +866,321 @@
       "language": "yue",
       "split": "held-out",
       "prompt": "廣東話：幫我 review PCB 佈局、走線同鋪銅規則。"
+    },
+    {
+      "id": "wed-mode-pos-en-train",
+      "skill": "wed-mode",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Use wed-mode to route this PCB review task and copy the matching playbook steps."
+    },
+    {
+      "id": "wed-mode-neg-en-train",
+      "skill": "wed-mode",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Explain the difference between a skill and a command without routing anything."
+    },
+    {
+      "id": "wed-mode-mixed-train",
+      "skill": "wed-mode",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "train",
+      "prompt": "幫我用 wed-mode 揀 playbook 同 L2 流程，跟住 route 去現有 skill。"
+    },
+    {
+      "id": "wed-mode-yue-held",
+      "skill": "wed-mode",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "用 wed-mode 幫我 route 呢個 repo cleanup 任務，copy playbook steps。"
+    },
+    {
+      "id": "wed-mode-pos-en-extra-held",
+      "skill": "wed-mode",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Start wed-mode: pick the matching playbook, classify the level and tell me which skills to run."
+    },
+    {
+      "id": "setup-wed-skills-pos-en-train",
+      "skill": "setup-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Run setup-wed-skills to write one repo config with tracker, labels, docs roles and dangerous boundaries."
+    },
+    {
+      "id": "setup-wed-skills-neg-en-train",
+      "skill": "setup-wed-skills",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Configure triage labels for the existing setup-matt-pocock-skills flow only."
+    },
+    {
+      "id": "setup-wed-skills-mixed-train",
+      "skill": "setup-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "train",
+      "prompt": "用 setup-wed-skills 一次過寫好 docs/agents/wed-config.json 嘅 tracker、roles 同 dangerous boundaries。"
+    },
+    {
+      "id": "setup-wed-skills-yue-held",
+      "skill": "setup-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "幫我 run setup-wed-skills，設定呢個 repo 嘅 wed-mode config。"
+    },
+    {
+      "id": "setup-wed-skills-pos-en-extra-held",
+      "skill": "setup-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Create the single wed-mode repo config file and validate it with wed_config.py."
+    },
+    {
+      "id": "reflect-wed-skills-pos-en-train",
+      "skill": "reflect-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Use reflect-wed-skills to turn this correction into a regression case with a catching test."
+    },
+    {
+      "id": "reflect-wed-skills-neg-en-train",
+      "skill": "reflect-wed-skills",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Write a free-form diary note about what went wrong this session, no regression case."
+    },
+    {
+      "id": "reflect-wed-skills-mixed-train",
+      "skill": "reflect-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "train",
+      "prompt": "幫我用 reflect-wed-skills 將呢個 correction 變成 regression case，要有 rule 同 catching test。"
+    },
+    {
+      "id": "reflect-wed-skills-yue-held",
+      "skill": "reflect-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "用 reflect-wed-skills 記低呢個錯誤，輸出 regression case 同 catching test。"
+    },
+    {
+      "id": "reflect-wed-skills-pos-en-extra-held",
+      "skill": "reflect-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Capture this repeated mistake as a durable regression case with error, category, rule and catching test."
+    },
+    {
+      "id": "meditate-wed-skills-pos-en-train",
+      "skill": "meditate-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Run the weekly meditate-wed-skills audit of skills versus memory and approval gates."
+    },
+    {
+      "id": "meditate-wed-skills-neg-en-train",
+      "skill": "meditate-wed-skills",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Make a feature plan for next week without auditing skills or memory."
+    },
+    {
+      "id": "meditate-wed-skills-mixed-train",
+      "skill": "meditate-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "train",
+      "prompt": "每週用 meditate-wed-skills audit skills 同 memory，列出 contradictions 同 expired notes。"
+    },
+    {
+      "id": "meditate-wed-skills-yue-held",
+      "skill": "meditate-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "用 meditate-wed-skills 做每週清理：backup 後喺 branch 修 approval gates，再出報告。"
+    },
+    {
+      "id": "meditate-wed-skills-pos-en-extra-held",
+      "skill": "meditate-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Do the weekly wed-mode cleanup audit and report contradictions, expired notes and missing approval gates."
+    },
+    {
+      "id": "diagnosing-wed-skills-pos-en-train",
+      "skill": "diagnosing-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Use diagnosing-wed-skills to check which skill should or should not have fired from the transcript line evidence."
+    },
+    {
+      "id": "diagnosing-wed-skills-neg-en-train",
+      "skill": "diagnosing-wed-skills",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Debug this Python stack trace and find the root cause in the source code."
+    },
+    {
+      "id": "diagnosing-wed-skills-mixed-train",
+      "skill": "diagnosing-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "train",
+      "prompt": "用 diagnosing-wed-skills 睇 transcript line evidence，判斷邊個 skill 唔應該 fire，再出 regression case。"
+    },
+    {
+      "id": "diagnosing-wed-skills-yue-held",
+      "skill": "diagnosing-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "幫我用 diagnosing-wed-skills 由 transcript 找出 misfire 嘅 evidence，輸出 regression case。"
+    },
+    {
+      "id": "diagnosing-wed-skills-pos-en-extra-held",
+      "skill": "diagnosing-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Diagnose this skill misfire from the transcript path:line and output a regression case."
+    },
+    {
+      "id": "explain-wed-skills-pos-en-train",
+      "skill": "explain-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Explain how the wed-mode router works with parallel explorers and a reference template."
+    },
+    {
+      "id": "explain-wed-skills-neg-en-train",
+      "skill": "explain-wed-skills",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Refactor the wed-mode router code now without explaining architecture."
+    },
+    {
+      "id": "explain-wed-skills-mixed-train",
+      "skill": "explain-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "train",
+      "prompt": "用 explain-wed-skills 解釋 how wed-mode router 運作，要 parallel explorers 同 sources。"
+    },
+    {
+      "id": "explain-wed-skills-yue-held",
+      "skill": "explain-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "用 explain-wed-skills 解釋 why 呢個設計要 fail-closed，列明 verified 同 unknown。"
+    },
+    {
+      "id": "explain-wed-skills-pos-en-extra-held",
+      "skill": "explain-wed-skills",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Explain why this decision was made using git, issue and memory evidence with sources and dates."
+    },
+    {
+      "id": "jev-decision-gate-pos-en-train",
+      "skill": "jev-decision-gate",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Use jev-decision-gate to pick the wed-mode playbook and classify the task level with typed questions."
+    },
+    {
+      "id": "jev-decision-gate-neg-en-train",
+      "skill": "jev-decision-gate",
+      "kind": "near_miss_negative",
+      "expect": "not_trigger",
+      "language": "en",
+      "split": "train",
+      "prompt": "Write an open-ended chat response about the difference between Jev and a coding model."
+    },
+    {
+      "id": "jev-decision-gate-mixed-train",
+      "skill": "jev-decision-gate",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "mixed",
+      "split": "train",
+      "prompt": "用 jev-decision-gate 做 typed choice 揀 playbook 同 L1/L2/L3，低 confidence 就 escalate 畀 Wed。"
+    },
+    {
+      "id": "jev-decision-gate-yue-held",
+      "skill": "jev-decision-gate",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "yue",
+      "split": "held-out",
+      "prompt": "用 jev-decision-gate classify 呢個 task 係 L2 定 L3，輸出 confidence 同 hash audit。"
+    },
+    {
+      "id": "jev-decision-gate-pos-en-extra-held",
+      "skill": "jev-decision-gate",
+      "kind": "positive",
+      "expect": "trigger",
+      "language": "en",
+      "split": "held-out",
+      "prompt": "Ask the Jev decision gate for a closed playbook pick and level classification; keep dangerous ops fail-closed."
     }
   ]
 }

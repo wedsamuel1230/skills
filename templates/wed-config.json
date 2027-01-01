@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tracker": "local",
+  "labels": {
+    "discipline": "wed/discipline",
+    "stage": "wed/stage",
+    "risk": "wed/risk"
+  },
+  "docs": {
+    "adr": "docs/adr",
+    "glossary": "docs/glossary.md",
+    "domain": "docs/domain"
+  },
+  "model_roles": {
+    "code": "sonnet",
+    "judgment": "opus",
+    "review": "sonnet"
+  },
+  "dangerous_boundaries": [
+    "install",
+    "delete",
+    "purchase",
+    "login",
+    "publish",
+    "register",
+    "order",
+    "push",
+    "remote_write"
+  ],
+  "jev_auto": {
+    "enabled": false,
+    "scope": [
+      "playbook_pick",
+      "level_classify"
+    ]
+  }
+}

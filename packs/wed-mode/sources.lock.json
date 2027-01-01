@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "source_kind": "local",
+  "pack": "wed-mode",
+  "pack_version": "0.1.0",
+  "license": "MIT",
+  "snapshot_date": "2027-01-01",
+  "hash_format": "sha256 hex of skill folder content snapshot; filled by integrator after final files land (no upstream commit SHAs are claimed)",
+  "upstream_pins": [],
+  "skills": [
+    {
+      "name": "wed-mode",
+      "path": "skills/wed-mode",
+      "content_sha256": "eee91fbe6930f69efe531600e1174169cf097790f95553e329b581896f6cc9a0"
+    },
+    {
+      "name": "setup-wed-skills",
+      "path": "skills/setup-wed-skills",
+      "content_sha256": "d9634d217af3983e35cacdda6470af7afd1a49988d90b727d9c03be6375760a9"
+    },
+    {
+      "name": "reflect-wed-skills",
+      "path": "skills/reflect-wed-skills",
+      "content_sha256": "b4e5b1f021a64df377fa58775cc1a080c0630b4751fc77cff0b6ab36b87ca19a"
+    },
+    {
+      "name": "meditate-wed-skills",
+      "path": "skills/meditate-wed-skills",
+      "content_sha256": "e11efaa4f4cba68c477400dc44e5a80837e11bf7aa4eb642e88ffc2ffcaf7aa1"
+    },
+    {
+      "name": "diagnosing-wed-skills",
+      "path": "skills/diagnosing-wed-skills",
+      "content_sha256": "98aac8d2a22a02bab77200c09900a11787fcaafaa1311be4175ff450299a3582"
+    },
+    {
+      "name": "explain-wed-skills",
+      "path": "skills/explain-wed-skills",
+      "content_sha256": "9c54682d5877932e20509638b6bb571afcba4071ad6225cb0ec1b6d7a45f992f"
+    },
+    {
+      "name": "jev-decision-gate",
+      "path": "skills/jev-decision-gate",
+      "content_sha256": "9e9dc646ef5d3013c100c27f39cde124ca7fc96e5a8a6fbf2b550ae7bfe36fac"
+    }
+  ]
+}

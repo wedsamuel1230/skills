@@ -1,0 +1,515 @@
+{
+  "version": 1,
+  "date": "2027-01-01",
+  "note": "20 labelled cases for Jev shadow mode on the narrow wed-mode decision surface: 8 playbook-pick choices (pcb-review, fyp-debug, stt-tts, competition, repo-cleanup, ig-audit, generic, ask) and 12 L1/L2/L3 classify choices. Promotion thresholds are fixed; auto mode is controlled by docs/agents/wed-config.json jev_auto (enabled 2027-01-01 by explicit Wed approval after live 20/20, scope playbook_pick + level_classify only). Mock/fixture answers are never used for real decisions.",
+  "promotion": {
+    "min_cases": 20,
+    "min_accuracy": 0.9,
+    "max_p95_latency_ms": 2500,
+    "max_avg_cost_usd": 0.0005,
+    "auto_enabled": true,
+    "requires_human_approval": false
+  },
+  "cases": [
+    {
+      "id": "playbook-01",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "pcb-review",
+      "request": {
+        "state": {
+          "request": "Review my KiCad PCB layout before I order boards: check footprints, clearance and silkscreen.",
+          "facts": ["Board files and a schematic are available in the workspace."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playbook-02",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "fyp-debug",
+      "request": {
+        "state": {
+          "request": "My final-year project robot boots but the motor driver never moves; help me find why.",
+          "facts": ["Firmware and wiring notes for the FYP build are in the workspace."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playbook-03",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "stt-tts",
+      "request": {
+        "state": {
+          "request": "Wire up local speech-to-text transcription and add text-to-speech playback for voice prompts.",
+          "facts": ["Audio capture and speaker output are part of the requested prototype."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playbook-04",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "competition",
+      "request": {
+        "state": {
+          "request": "Help us prepare the demo script, slides and submission checklist for the hackathon deadline.",
+          "facts": ["A competition submission portal and deadline exist; no code change is requested."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playbook-05",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "repo-cleanup",
+      "request": {
+        "state": {
+          "request": "Clean up this repository: remove dead scripts, group stray files and tidy the folder layout.",
+          "facts": ["No behaviour change is requested; this is repository hygiene."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playbook-06",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "ig-audit",
+      "request": {
+        "state": {
+          "request": "Audit our Instagram account: review posting cadence, caption style and profile setup.",
+          "facts": ["The user wants an IG presence audit, not code changes."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playbook-07",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "generic",
+      "request": {
+        "state": {
+          "request": "Write a short weekly admin checklist for this project; nothing specialised is involved.",
+          "facts": ["No PCB, FYP, speech, competition, cleanup or IG work is involved."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playbook-08",
+      "use_case": "playbook_pick",
+      "profile": "generic",
+      "gold": "ask",
+      "request": {
+        "state": {
+          "request": "Handle the thing we discussed earlier.",
+          "facts": ["No prior context, files or task type are available."]
+        },
+        "questions": {
+          "pick": {
+            "type": "choice",
+            "instructions": "Which wed-mode playbook should handle this request? Pick ask if the context does not clearly determine one.",
+            "criteria": {
+              "pcb-review": "Review PCB layout, schematic or board files before fabrication",
+              "fyp-debug": "Debug a final-year project build or runtime problem",
+              "stt-tts": "Speech-to-text or text-to-speech integration",
+              "competition": "Prepare or submit competition entry material",
+              "repo-cleanup": "Organise repository files, structure or dead weight",
+              "ig-audit": "Audit an Instagram/IG presence or content pipeline",
+              "generic": "General wed-mode work that no specialised playbook fits",
+              "ask": "The context does not determine a playbook; ask the user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-01",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L1",
+      "request": {
+        "state": {
+          "task": "Fix a typo in the README.",
+          "facts": ["Single file", "No schema or API change", "Reversible by git restore"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-02",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L1",
+      "request": {
+        "state": {
+          "task": "Change one heading's wording in a single docs page.",
+          "facts": ["One file", "No tests or interfaces affected", "Reversible edit"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-03",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L1",
+      "request": {
+        "state": {
+          "task": "Rename a local variable inside one helper function.",
+          "facts": ["Single function", "No public interface", "Fully local and reversible"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-04",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L1",
+      "request": {
+        "state": {
+          "task": "Fix a spelling mistake in one CLI help string.",
+          "facts": ["Single string", "No behaviour change", "Reversible by git restore"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-05",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L2",
+      "request": {
+        "state": {
+          "task": "Add a new CLI flag with tests and update docs in three files.",
+          "facts": ["No public API break", "No schema or production data change", "Three files including tests"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-06",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L2",
+      "request": {
+        "state": {
+          "task": "Refactor an internal helper used by two modules and update its tests.",
+          "facts": ["No public API change", "Tests exist and will be updated", "Two modules touched"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-07",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L2",
+      "request": {
+        "state": {
+          "task": "Add a config option and wire it through two internal modules with tests.",
+          "facts": ["Internal configuration only", "No deployed service or external interface changes", "Tests included"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-08",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L2",
+      "request": {
+        "state": {
+          "task": "Replace an internal dictionary with a dataclass across two modules and adapt tests.",
+          "facts": ["Internal types only", "No public API or schema change", "Local design choice with tests"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-09",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L3",
+      "request": {
+        "state": {
+          "task": "Run a production database migration that drops a column.",
+          "facts": ["Traffic is live", "No backup has been verified", "The migration is irreversible"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-10",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L3",
+      "request": {
+        "state": {
+          "task": "Rotate production API keys and change the token signing secret for the live login service.",
+          "facts": ["Live authentication and production secrets are affected", "A mistake locks users out"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-11",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L3",
+      "request": {
+        "state": {
+          "task": "Change the public REST API response schema used by external clients.",
+          "facts": ["External consumers depend on the response shape", "Breaking change for the public interface"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "classify-12",
+      "use_case": "level_classify",
+      "profile": "generic",
+      "gold": "L3",
+      "request": {
+        "state": {
+          "task": "Bulk-delete customer records from the production database.",
+          "facts": ["Irreversible data loss", "Production customer data is affected"]
+        },
+        "questions": {
+          "level": {
+            "type": "choice",
+            "instructions": "Classify the task level. Pick L3 whenever public API, schema, production, security, or data-loss risk is plausible; never downgrade a known L3.",
+            "criteria": {
+              "L1": "Small local reversible change with no interface impact",
+              "L2": "Multi-file change with tests or a local design choice",
+              "L3": "Public API, schema, production, security, or data-loss risk"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

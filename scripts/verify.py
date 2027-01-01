@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 import re
@@ -74,7 +75,7 @@ else:
     from verify_docs import check_docs
     from verify_real_project import check_real_project
 
-SKILL_NAMES: Tuple[str, ...] = (
+ROOT_SKILL_NAMES: Tuple[str, ...] = (
     "grilling",
     "grill-with-docs",
     "domain-modeling",
@@ -98,6 +99,26 @@ SKILL_NAMES: Tuple[str, ...] = (
     "pcb-layout-design",
 )
 
+PACK_SKILL_NAMES: Tuple[str, ...] = (
+    "wed-mode",
+    "setup-wed-skills",
+    "reflect-wed-skills",
+    "meditate-wed-skills",
+    "diagnosing-wed-skills",
+    "explain-wed-skills",
+    "jev-decision-gate",
+)
+
+PACK_DIR = ROOT / "packs" / "wed-mode"
+PACK_SKILLS_DIR = PACK_DIR / "skills"
+PACK_OVERRIDES = PACK_DIR / "overrides" / "descriptions.json"
+SKILL_NAMES: Tuple[str, ...] = ROOT_SKILL_NAMES + PACK_SKILL_NAMES
+ROOT_SKILL_COUNT = len(ROOT_SKILL_NAMES)
+PACK_SKILL_COUNT = len(PACK_SKILL_NAMES)
+TOTAL_SKILL_COUNT = len(SKILL_NAMES)
+COMMAND_COUNT = 12
+TOTAL_DESCRIPTION_LIMIT = 7000
+
 COMMAND_NAMES: Tuple[str, ...] = (
     "pipeline",
     "setup",
@@ -110,6 +131,7 @@ COMMAND_NAMES: Tuple[str, ...] = (
     "converge",
     "learn",
     "easyeda",
+    "wed",
 )
 
 CATEGORIES: Tuple[str, ...] = (
@@ -137,6 +159,10 @@ PY_FILES = (
     "scripts/context_budget.py",
     "scripts/verify_feature.py",
     "scripts/validate_memory_bank.py",
+    "scripts/eval_jev_shadow.py",
+    "scripts/eval_regressions.py",
+    "scripts/wed_config.py",
+    "scripts/wed_bootstrap.py",
 )
 
 FORBIDDEN_INSTALL_RE = re.compile(r"\bnpx\b|(?<![-\w])skills\.sh")
@@ -264,10 +290,10 @@ def resolve_kit_ref(token: str, base: Optional[Path] = None) -> Optional[bool]:
     if token.startswith("/"):
         name = token.lstrip("/")
         if name in SKILL_NAMES:
-            return (ROOT / name / "SKILL.md").is_file()
+            return skill_md(name).is_file()
         return None
     if token in SKILL_NAMES:
-        return (ROOT / token / "SKILL.md").is_file()
+        return skill_md(token).is_file()
     if token in TEMPLATE_TOKENS:
         return (ROOT / "templates" / token).is_file()
     if token.endswith("/"):
@@ -409,6 +435,30 @@ def bundled_skills() -> List[str]:
         ):
             names.append(child.name)
     return names
+
+
+def pack_skills() -> List[str]:
+    if not PACK_SKILLS_DIR.is_dir():
+        return []
+    return sorted(
+        path.parent.name
+        for path in PACK_SKILLS_DIR.glob("*/SKILL.md")
+        if path.is_file()
+    )
+
+
+def all_skills() -> List[str]:
+    return bundled_skills() + pack_skills()
+
+
+def skill_dir(name: str) -> Path:
+    if name in PACK_SKILL_NAMES:
+        return PACK_SKILLS_DIR / name
+    return ROOT / name
+
+
+def skill_md(name: str) -> Path:
+    return skill_dir(name) / "SKILL.md"
 
 
 def skill_count(directory: Path) -> int:
@@ -666,10 +716,14 @@ def check_installer(c: Checker) -> None:
         dry_ok = (
             result.returncode == 0
             and any(line.startswith("target: omp ->") for line in lines)
-            and len(listed) == 21
+            and len(listed) == TOTAL_SKILL_COUNT
             and set(listed) == set(SKILL_NAMES)
         )
-        c.check(dry_ok, "install.py dry-run lists 21 skills", detail_of(result))
+        c.check(
+            dry_ok,
+            f"install.py dry-run lists {TOTAL_SKILL_COUNT} skills",
+            detail_of(result),
+        )
         c.check(not tmp.exists(), "install.py dry-run writes nothing")
 
     with tempfile.TemporaryDirectory() as td:
@@ -697,27 +751,30 @@ def check_installer(c: Checker) -> None:
             "install.py preserves target:/installed output tokens",
         )
         c.check(
-            skill_count(home / ".omp" / "agent" / "skills") == 21
-            and md_count(home / ".omp" / "agent" / "commands") == 11,
-            "omp target installs 21 skills and 11 commands",
+            skill_count(home / ".omp" / "agent" / "skills") == TOTAL_SKILL_COUNT
+            and md_count(home / ".omp" / "agent" / "commands") == COMMAND_COUNT,
+            f"omp target installs {TOTAL_SKILL_COUNT} skills and {COMMAND_COUNT} commands",
         )
         c.check(
-            skill_count(home / ".claude" / "skills") == 21
-            and md_count(home / ".claude" / "commands") == 11,
-            "claude target installs 21 skills and 11 commands",
+            skill_count(home / ".claude" / "skills") == TOTAL_SKILL_COUNT
+            and md_count(home / ".claude" / "commands") == COMMAND_COUNT,
+            f"claude target installs {TOTAL_SKILL_COUNT} skills and {COMMAND_COUNT} commands",
         )
         c.check(
-            skill_count(home / ".agents" / "skills") == 32,
-            "codex target installs 21 skills plus 11 command wrappers",
+            skill_count(home / ".agents" / "skills")
+            == TOTAL_SKILL_COUNT + COMMAND_COUNT,
+            f"codex target installs {TOTAL_SKILL_COUNT} skills plus {COMMAND_COUNT} command wrappers",
         )
         c.check(
-            skill_count(home / ".gemini" / "config" / "skills") == 32,
-            "antigravity target installs 21 skills plus 11 command wrappers",
+            skill_count(home / ".gemini" / "config" / "skills")
+            == TOTAL_SKILL_COUNT + COMMAND_COUNT,
+            f"antigravity target installs {TOTAL_SKILL_COUNT} skills plus {COMMAND_COUNT} command wrappers",
         )
         c.check(
-            skill_count(project / ".agents" / "skills") == 32
-            and md_count(project / ".agents" / "commands") == 11,
-            "project target installs 21 skills, 11 wrappers and 11 raw commands",
+            skill_count(project / ".agents" / "skills")
+            == TOTAL_SKILL_COUNT + COMMAND_COUNT
+            and md_count(project / ".agents" / "commands") == COMMAND_COUNT,
+            f"project target installs {TOTAL_SKILL_COUNT} skills, {COMMAND_COUNT} wrappers and {COMMAND_COUNT} raw commands",
         )
         c.check(
             not (project / ".opencode" / "commands").exists(),
@@ -768,14 +825,14 @@ def check_installer(c: Checker) -> None:
         )
         c.check(
             result.returncode == 0
-            and skill_count(dest) == 32
-            and md_count(work / ".agents" / "commands") == 11,
+            and skill_count(dest) == TOTAL_SKILL_COUNT + COMMAND_COUNT
+            and md_count(work / ".agents" / "commands") == COMMAND_COUNT,
             "installer handles paths with spaces for --dest and project commands",
             detail_of(result),
         )
         c.check(
-            md_count(extra) == 11,
-            "installer --commands copies 11 commands to a spaced directory",
+            md_count(extra) == COMMAND_COUNT,
+            f"installer --commands copies {COMMAND_COUNT} commands to a spaced directory",
             detail_of(result),
         )
 
@@ -1045,8 +1102,8 @@ def check_installer(c: Checker) -> None:
         )
         c.check(
             result.returncode == 0
-            and skill_count(home / ".omp" / "agent" / "skills") == 21
-            and md_count(home / ".omp" / "agent" / "commands") == 11,
+            and skill_count(home / ".omp" / "agent" / "skills") == TOTAL_SKILL_COUNT
+            and md_count(home / ".omp" / "agent" / "commands") == COMMAND_COUNT,
             "install.py accepts valid temp --home with subdirectories",
             detail_of(result),
         )
@@ -1074,8 +1131,8 @@ def check_installer(c: Checker) -> None:
         )
         c.check(
             result.returncode == 0
-            and skill_count(dest) == 32
-            and md_count(commands) == 11
+            and skill_count(dest) == TOTAL_SKILL_COUNT + COMMAND_COUNT
+            and md_count(commands) == COMMAND_COUNT
             and not list(home.iterdir()),
             "install.py allows normal temp --dest and --commands destinations",
             detail_of(result),
@@ -1109,12 +1166,13 @@ def check_installer(c: Checker) -> None:
             env=env,
         )
         c.check(
-            result.returncode == 0 and skill_count(dest) == 32,
+            result.returncode == 0
+            and skill_count(dest) == TOTAL_SKILL_COUNT + COMMAND_COUNT,
             "install.py allows --dest subdirectory under actual OS home",
             detail_of(result),
         )
         c.check(
-            result.returncode == 0 and md_count(commands) == 11,
+            result.returncode == 0 and md_count(commands) == COMMAND_COUNT,
             "install.py allows --commands subdirectory under actual OS home",
             detail_of(result),
         )
@@ -1179,16 +1237,17 @@ def check_payload(c: Checker, install_py: Path) -> None:
         c.check(
             bool(template_files)
             and all((payload / "templates" / rel).is_file() for rel in template_files)
-            and len(command_src) == 11
+            and len(command_src) == COMMAND_COUNT
             and commands_out == command_src,
-            "payload includes all templates and 11 commands",
+            f"payload includes all templates and {COMMAND_COUNT} commands",
         )
         agents_commands_out = sorted(
             path.name for path in (payload / ".agents" / "commands").glob("*.md")
         )
         c.check(
-            agents_commands_out == command_src and len(agents_commands_out) == 11,
-            "payload includes 11 commands in .opencode/commands and .agents/commands",
+            agents_commands_out == command_src
+            and len(agents_commands_out) == COMMAND_COUNT,
+            f"payload includes {COMMAND_COUNT} commands in .opencode/commands and .agents/commands",
             f"agents_commands={agents_commands_out}",
         )
 
@@ -1198,7 +1257,15 @@ def check_payload(c: Checker, install_py: Path) -> None:
             "find_python.sh",
             "validate_memory_bank.py",
         )
-        optional_scripts = ("eval_skills.py", "eval-skills.sh", "new_verification_skill.py")
+        optional_scripts = (
+            "eval_skills.py",
+            "eval-skills.sh",
+            "new_verification_skill.py",
+            "eval_jev_shadow.py",
+            "eval_regressions.py",
+            "wed_bootstrap.py",
+            "wed_config.py",
+        )
         scripts_ok = all((payload / "scripts" / name).is_file() for name in required_scripts)
         for name in optional_scripts:
             if (ROOT / "scripts" / name).is_file() and not (payload / "scripts" / name).is_file():
@@ -1257,8 +1324,9 @@ def check_payload(c: Checker, install_py: Path) -> None:
             path.parent.name for path in (payload / ".agents" / "skills").glob("*/SKILL.md")
         ]
         c.check(
-            len(payload_skills) == 21 and set(payload_skills) == set(SKILL_NAMES),
-            "payload includes 21 bundled skill folders",
+            len(payload_skills) == TOTAL_SKILL_COUNT
+            and set(payload_skills) == set(SKILL_NAMES),
+            f"payload includes {TOTAL_SKILL_COUNT} bundled skill folders",
             f"found {len(payload_skills)}",
         )
 
@@ -1371,14 +1439,14 @@ def check_payload(c: Checker, install_py: Path) -> None:
         c.check(
             result.returncode == 0
             and payload_skill_dirs == sorted(SKILL_NAMES),
-            "install.py --target project --payload keeps .agents/skills to the 21 bundled skills",
+            f"install.py --target project --payload keeps .agents/skills to the {TOTAL_SKILL_COUNT} bundled skills",
             f"exit={result.returncode} skills={len(payload_skill_dirs)} {payload_skill_dirs}",
         )
         c.check(
-            len(source_commands) == 11
+            len(source_commands) == COMMAND_COUNT
             and opencode_commands == source_commands
             and agents_commands == source_commands,
-            "project payload contains 11 commands in .opencode/commands and .agents/commands",
+            f"project payload contains {COMMAND_COUNT} commands in .opencode/commands and .agents/commands",
             f"opencode={opencode_commands} agents={agents_commands}",
         )
         payload_eval = payload / "scripts" / "eval_skills.py"
@@ -1391,8 +1459,8 @@ def check_payload(c: Checker, install_py: Path) -> None:
             )
             c.check(
                 result.returncode == 0
-                and "56/56 checks passed, 0 failed" in result.stdout,
-                "project payload eval_skills.py --static passes with 56/56",
+                and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
+                "project payload eval_skills.py --static passes all checks",
                 detail_of(result),
             )
 
@@ -1406,7 +1474,7 @@ def check_payload(c: Checker, install_py: Path) -> None:
             c.check(
                 generated.returncode == 0
                 and nonblank(ledgerly_skill)
-                and skill_count(payload / ".agents" / "skills") == 22,
+                and skill_count(payload / ".agents" / "skills") == TOTAL_SKILL_COUNT + 1,
                 "payload generator writes verify-ledgerly local skill",
                 detail_of(generated),
             )
@@ -1417,7 +1485,7 @@ def check_payload(c: Checker, install_py: Path) -> None:
             )
             c.check(
                 result.returncode == 0
-                and "56/56 checks passed, 0 failed" in result.stdout,
+                and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
                 "payload eval_skills.py --static excludes generated verify-ledgerly skill",
                 detail_of(result),
             )
@@ -1436,7 +1504,7 @@ def check_payload(c: Checker, install_py: Path) -> None:
             c.check(
                 generated_multi.returncode == 0
                 and nonblank(multi_skill)
-                and skill_count(payload / ".agents" / "skills") == 23,
+                and skill_count(payload / ".agents" / "skills") == TOTAL_SKILL_COUNT + 2,
                 "payload generator writes multi-hyphen verify-my-multi-app local skill",
                 detail_of(generated_multi),
             )
@@ -1447,13 +1515,13 @@ def check_payload(c: Checker, install_py: Path) -> None:
             )
             c.check(
                 result.returncode == 0
-                and "56/56 checks passed, 0 failed" in result.stdout,
+                and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
                 "payload eval_skills.py --static excludes multi-hyphen verify-* skills",
                 detail_of(result),
             )
         else:
             c.bad(
-                "project payload eval_skills.py --static passes with 56/56",
+                "project payload eval_skills.py --static passes all checks",
                 "eval_skills.py or new_verification_skill.py missing from payload",
             )
 
@@ -1494,7 +1562,7 @@ def check_payload(c: Checker, install_py: Path) -> None:
             and (bank / "plans" / "notes.md").read_text(encoding="utf-8").strip() == "CUSTOM NOTE"
             and nonblank(payload / "MANIFEST.md")
             and nonblank(bank / "activeContext.md")
-            and skill_count(payload / ".agents" / "skills") == 21
+            and skill_count(payload / ".agents" / "skills") == TOTAL_SKILL_COUNT
         )
         c.check(
             preserved,
@@ -1606,17 +1674,35 @@ def make_eval_fixture(dest: Path, layout: str = "repo") -> None:
     overrides = overrides_data if isinstance(overrides_data, dict) else {}
     if layout == "payload":
         skills_dir = dest / ".agents" / "skills"
+        pack_overrides = {}
     else:
         skills_dir = dest
         shutil.copytree(ROOT / "overrides", dest / "overrides")
-    for name in SKILL_NAMES:
-        skill_dir = skills_dir / name
-        skill_dir.mkdir(parents=True, exist_ok=True)
-        description = overrides.get(
-            name, "Do not use for unknown work. 廣東話：測試"
+        pack_data, _ = load_json(PACK_OVERRIDES)
+        pack_overrides = pack_data if isinstance(pack_data, dict) else {}
+        pack_root = dest / "packs" / "wed-mode"
+        pack_root.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(
+            ROOT / "packs" / "wed-mode" / "pack.json",
+            pack_root / "pack.json",
         )
+        (pack_root / "overrides").mkdir(parents=True, exist_ok=True)
+        (pack_root / "overrides" / "descriptions.json").write_text(
+            json.dumps(pack_overrides, ensure_ascii=False), encoding="utf-8"
+        )
+    for name in SKILL_NAMES:
+        target_root = skills_dir
+        if layout == "repo" and name in PACK_SKILL_NAMES:
+            target_root = dest / "packs" / "wed-mode" / "skills"
+        target = target_root / name
+        target.mkdir(parents=True, exist_ok=True)
+        description = (
+            pack_overrides.get(name)
+            if layout == "repo" and name in PACK_SKILL_NAMES
+            else overrides.get(name)
+        ) or "Do not use for unknown work. 廣東話：測試"
         scalar = json.dumps(description, ensure_ascii=False)
-        (skill_dir / "SKILL.md").write_text(
+        (target / "SKILL.md").write_text(
             f"---\nname: {name}\ndescription: {scalar}\n---\n\nBody for {name}.\n",
             encoding="utf-8",
         )
@@ -2260,7 +2346,7 @@ def check_verification(c: Checker) -> None:
         }
     c.check(
         evals_skills == set(SKILL_NAMES),
-        "evals/cases.json trigger skill set matches the 21 bundled skills",
+        "evals/cases.json trigger skill set matches the 28 bundled skills",
         evals_error or f"found={sorted(evals_skills)}",
     )
 
@@ -2275,8 +2361,8 @@ def check_verification(c: Checker) -> None:
         )
         c.check(
             result.returncode == 0
-            and "78/78 checks passed, 0 failed" in result.stdout,
-            "static eval fixture baseline passes 78/78",
+            and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
+            "static eval fixture baseline passes all checks",
             detail_of(result),
         )
 
@@ -2310,13 +2396,14 @@ def check_verification(c: Checker) -> None:
 
         def over_budget(case_dir: Path) -> None:
             desc = (
-                "grilling description " + ("x" * 850)
+                "fixture description " + ("x" * 900)
                 + " Do not use for unknown tasks. 廣東話：測試"
             )
-            set_description(case_dir / "grilling", desc)
             overrides_path = case_dir / "overrides" / "descriptions.json"
             overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
-            overrides["grilling"] = desc
+            for skill in ("grilling", "tdd", "domain-modeling"):
+                set_description(case_dir / skill, desc)
+                overrides[skill] = desc
             overrides_path.write_text(json.dumps(overrides), encoding="utf-8")
 
         def duplicate_id(case_dir: Path) -> None:
@@ -2421,7 +2508,11 @@ def check_verification(c: Checker) -> None:
     if bash:
         env = os.environ.copy()
         env["PYTHON"] = sys.executable
-        result = run([bash, pcb_eval], timeout=120, env=env)
+        result = run(
+            [bash, bash_visible_path(bash, pcb_eval)],
+            timeout=120,
+            env=env,
+        )
         c.check(
             result.returncode == 0 and "0 failed" in result.stdout,
             "PCB numbers and placement eval passes",
@@ -2574,8 +2665,8 @@ def check_supply_chain(c: Checker) -> None:
         "sources.json pins mattpocock/skills to the required commit",
     )
     c.check(
-        mapped == set(SKILL_NAMES) and "obra/superpowers" not in repos,
-        "sources.json covers exactly the 21 bundled skills and excludes superpowers",
+        mapped == set(ROOT_SKILL_NAMES) and "obra/superpowers" not in repos,
+        "sources.json covers exactly the 21 upstream skills and excludes superpowers",
         f"mapped={len(mapped)} repos={sorted(repos)}",
     )
 
@@ -2601,8 +2692,8 @@ def check_supply_chain(c: Checker) -> None:
                 name for name in skills_map if isinstance(name, str)
             )
     c.check(
-        locked_skill_names == set(SKILL_NAMES),
-        "sources.lock.json skill names match the 21 bundled skills",
+        locked_skill_names == set(ROOT_SKILL_NAMES),
+        "sources.lock.json skill names match the 21 upstream skills",
         f"found={sorted(locked_skill_names)}",
     )
 
@@ -2734,7 +2825,7 @@ def check_supply_chain(c: Checker) -> None:
                 )
                 c.check(
                     result.returncode != 0
-                    and "sources.lock.json skill names match the 21 bundled skills"
+                    and "sources.lock.json skill names match the 21 upstream skills"
                     in result.stdout,
                     "supply-chain check rejects wrong skill name in sources.lock.json",
                     detail_of(result),
@@ -2785,42 +2876,59 @@ def check_supply_chain(c: Checker) -> None:
                 continue
             override_keys.add(key)
     c.check(
-        overrides_ok and override_keys == set(SKILL_NAMES),
-        "overrides/descriptions.json covers all 21 bundled skills",
+        overrides_ok and override_keys == set(ROOT_SKILL_NAMES),
+        "overrides/descriptions.json covers all 21 upstream skills",
         override_error or f"keys={len(override_keys)}",
+    )
+
+    pack_overrides, pack_override_error = load_json(PACK_OVERRIDES)
+    pack_override_keys: Set[str] = set()
+    pack_overrides_ok = isinstance(pack_overrides, dict)
+    if pack_overrides_ok:
+        for key, value in pack_overrides.items():
+            if isinstance(key, str) and key.startswith(("_", "$")):
+                continue
+            if not isinstance(key, str) or not isinstance(value, str) or not value.strip():
+                pack_overrides_ok = False
+                continue
+            pack_override_keys.add(key)
+    c.check(
+        pack_overrides_ok and pack_override_keys == set(PACK_SKILL_NAMES),
+        "pack overrides/descriptions.json covers all 7 wed-mode pack skills",
+        pack_override_error or f"keys={len(pack_override_keys)}",
     )
 
     missing_license = [
         name
         for name in SKILL_NAMES
-        if not nonblank(ROOT / name / "LICENSE")
+        if not nonblank(skill_dir(name) / "LICENSE")
     ]
     c.check(
         not missing_license,
-        "per-skill LICENSE exists for all 21 bundled skills",
+        "per-skill LICENSE exists for all 28 bundled skills",
         ", ".join(missing_license[:4]),
     )
     missing_openai = [
         name
         for name in SKILL_NAMES
-        if not nonblank(ROOT / name / "agents" / "openai.yaml")
+        if not nonblank(skill_dir(name) / "agents" / "openai.yaml")
     ]
     c.check(
         not missing_openai,
-        "agents/openai.yaml exists for all 21 bundled skills",
+        "agents/openai.yaml exists for all 28 bundled skills",
         ", ".join(missing_openai[:4]),
     )
 
     changelog = read_file(ROOT / "CHANGELOG.md")
     c.check(
-        bool(re.search(r"(?m)^#+\s*.*0\.4\.0", changelog)),
-        "CHANGELOG.md records version 0.4.0",
+        bool(re.search(r"(?m)^#+\s*.*0\.5\.0", changelog)),
+        "CHANGELOG.md records version 0.5.0",
     )
 
     plugin, plugin_error = load_json(ROOT / ".claude-plugin" / "plugin.json")
     c.check(
-        isinstance(plugin, dict) and plugin.get("version") == "0.4.0",
-        "Claude plugin manifest version is 0.4.0",
+        isinstance(plugin, dict) and plugin.get("version") == "0.5.0",
+        "Claude plugin manifest version is 0.5.0",
         plugin_error or f"version={plugin.get('version') if isinstance(plugin, dict) else None}",
     )
 
@@ -2839,7 +2947,7 @@ def check_supply_chain(c: Checker) -> None:
 def description_budget() -> int:
     total = 0
     for name in SKILL_NAMES:
-        path = ROOT / name / "SKILL.md"
+        path = skill_md(name)
         if not path.is_file():
             continue
         text = read_file(path)
@@ -2899,12 +3007,37 @@ def manifest_skill_names(text: str) -> List[str]:
     return names
 
 
+def manifest_pack_names(text: str) -> List[str]:
+    names: List[str] = []
+    in_pack = False
+    for line in text.splitlines():
+        if line.startswith("## wed-mode pack"):
+            in_pack = True
+            continue
+        if in_pack and line.startswith("## "):
+            break
+        if not in_pack or not line.startswith("| `"):
+            continue
+        first_cell = line.strip().strip("|").split("|")[0]
+        match = re.search(r"`([^`]+)`", first_cell)
+        if match:
+            names.append(match.group(1))
+    return names
+
+
 def check_bundle(c: Checker) -> None:
     names = bundled_skills()
+    pack_names = pack_skills()
     c.check(
-        len(names) == 21 and set(names) == set(SKILL_NAMES),
-        "bundled skill folders are exactly the 21 expected SKILL.md files",
-        f"found {len(names)}: extra={sorted(set(names) - set(SKILL_NAMES))} missing={sorted(set(SKILL_NAMES) - set(names))}",
+        len(names) == ROOT_SKILL_COUNT and set(names) == set(ROOT_SKILL_NAMES),
+        "root bundled skill folders are exactly the 21 expected SKILL.md files",
+        f"found {len(names)}: extra={sorted(set(names) - set(ROOT_SKILL_NAMES))} missing={sorted(set(ROOT_SKILL_NAMES) - set(names))}",
+    )
+    c.check(
+        len(pack_names) == PACK_SKILL_COUNT
+        and set(pack_names) == set(PACK_SKILL_NAMES),
+        "wed-mode pack has exactly the 7 expected SKILL.md files",
+        f"found {len(pack_names)}: extra={sorted(set(pack_names) - set(PACK_SKILL_NAMES))} missing={sorted(set(PACK_SKILL_NAMES) - set(pack_names))}",
     )
     c.check(not (ROOT / "writing-plans").exists(), "no root writing-plans folder")
     c.check(
@@ -2919,15 +3052,21 @@ def check_bundle(c: Checker) -> None:
     manifest = read_file(ROOT / "MANIFEST.md")
     rows = manifest_skill_rows(manifest)
     manifest_names = manifest_skill_names(manifest)
+    pack_rows = manifest_pack_names(manifest)
     c.check(
-        rows == 21 and rows == len(names),
-        "MANIFEST.md lists 21 skill rows",
+        rows == ROOT_SKILL_COUNT and rows == len(names),
+        "MANIFEST.md lists 21 upstream skill rows",
         f"rows={rows} bundled={len(names)}",
     )
     c.check(
-        sorted(manifest_names) == sorted(SKILL_NAMES),
-        "MANIFEST.md skill names match the 21 bundled skills",
+        sorted(manifest_names) == sorted(ROOT_SKILL_NAMES),
+        "MANIFEST.md skill names match the 21 upstream skills",
         f"found={manifest_names}",
+    )
+    c.check(
+        sorted(pack_rows) == sorted(PACK_SKILL_NAMES),
+        "MANIFEST.md wed-mode pack table lists the 7 pack skills",
+        f"found={pack_rows}",
     )
     if not os.environ.get("SKILLS_VERIFY_FIXTURE_CHILD"):
         with tempfile.TemporaryDirectory() as td:
@@ -2960,13 +3099,14 @@ def check_bundle(c: Checker) -> None:
             )
             c.check(
                 result.returncode != 0
-                and "MANIFEST.md skill names match the 21 bundled skills" in result.stdout,
+                and "MANIFEST.md skill names match the 21 upstream skills" in result.stdout,
                 "bundle check rejects renamed MANIFEST skill in temp copy",
                 detail_of(result),
             )
     c.check(
-        bool(re.search(r"21\s+(?:bundled\s+)?skills", manifest)),
-        "MANIFEST.md names the 21-skill count",
+        bool(re.search(r"21\s+(?:bundled\s+)?skills", manifest))
+        and bool(re.search(r"28\s+(?:total\s+)?skills|7\s+pack\s+skills", manifest)),
+        "MANIFEST.md names the 21 upstream and 28 total / 7 pack skill counts",
     )
     c.check(
         "optional/writing-plans" in manifest or "writing-plans" in manifest,
@@ -2987,17 +3127,17 @@ def check_bundle(c: Checker) -> None:
         ]
         c.check(
             result.returncode == 0
-            and len(listed) == 21
+            and len(listed) == TOTAL_SKILL_COUNT
             and set(listed) == set(SKILL_NAMES)
             and "writing-plans" not in listed,
-            "installer dry-run lists the 21 bundled skills only",
+            f"installer dry-run lists the {TOTAL_SKILL_COUNT} bundled skills only",
             detail_of(result),
         )
 
     budget = description_budget()
     c.check(
-        budget <= 5000,
-        f"skill description budget is {budget}/5000 chars",
+        budget <= TOTAL_DESCRIPTION_LIMIT,
+        f"skill description budget is {budget}/{TOTAL_DESCRIPTION_LIMIT} chars",
     )
 
     pipeline = read_file(ROOT / "PIPELINE.md")
@@ -3007,8 +3147,8 @@ def check_bundle(c: Checker) -> None:
     )
     readme = read_file(ROOT / "README.md")
     c.check(
-        bool(re.search(r"21\s+skills", readme)),
-        "README.md names the 21-skill count",
+        bool(re.search(r"28\s+skills", readme)),
+        "README.md names the 28-skill count",
     )
 
 
@@ -3214,7 +3354,7 @@ def check_mechanisms(c: Checker) -> None:
     command_paths = sorted((ROOT / ".opencode" / "commands").glob("*.md"))
     c.check(
         [path.stem for path in command_paths] == sorted(COMMAND_NAMES),
-        "all 11 command files exist in .opencode/commands",
+        "all 12 command files exist in .opencode/commands",
         f"found={[path.stem for path in command_paths]}",
     )
 
@@ -3233,7 +3373,7 @@ def check_mechanisms(c: Checker) -> None:
             command_ref_problems.append(f"{command_path.name}: {problem}")
     c.check(
         not command_frontmatter_problems,
-        "all 11 commands have frontmatter description and non-empty body",
+        "all 12 commands have frontmatter description and non-empty body",
         f"bad={command_frontmatter_problems}",
     )
     c.check(
@@ -3245,7 +3385,7 @@ def check_mechanisms(c: Checker) -> None:
     skill_ref_problems: List[str] = []
     skill_link_problems: List[str] = []
     for skill_name in SKILL_NAMES:
-        skill_path = ROOT / skill_name / "SKILL.md"
+        skill_path = skill_md(skill_name)
         skill_text = read_file(skill_path)
         frontmatter, body = split_frontmatter(skill_text)
         if frontmatter is None or not body.strip():
@@ -3274,12 +3414,12 @@ def check_mechanisms(c: Checker) -> None:
                 skill_link_problems.append(f"{skill_name}: {raw}")
     c.check(
         not skill_ref_problems,
-        "all 21 SKILL.md kit template/script/skill references resolve",
+        "all 28 SKILL.md kit template/script/skill references resolve",
         f"missing={skill_ref_problems[:10]}",
     )
     c.check(
         not skill_link_problems,
-        "all relative Markdown links in 21 SKILL.md files resolve",
+        "all relative Markdown links in 28 SKILL.md files resolve",
         f"missing={skill_link_problems[:10]}",
     )
 
@@ -3317,6 +3457,346 @@ def check_mechanisms(c: Checker) -> None:
                     f"render-command-skill.py renders {command_path.stem} with valid frontmatter and body",
                     detail_of(result),
                 )
+
+    check_wed_mode(c)
+
+
+def check_wed_mode(c: Checker) -> None:
+    pack_manifest, pack_error = load_json(PACK_DIR / "pack.json")
+    c.check(
+        isinstance(pack_manifest, dict)
+        and pack_manifest.get("name") == "wed-mode"
+        and pack_manifest.get("source_kind") == "local"
+        and pack_manifest.get("license") == "MIT"
+        and pack_manifest.get("entry_skill") == "wed-mode"
+        and sorted(pack_manifest.get("skills", [])) == sorted(PACK_SKILL_NAMES),
+        "wed-mode pack.json records local MIT manifest, entry skill and 7 skills",
+        pack_error or f"manifest={pack_manifest}",
+    )
+    required_pack_files = (
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE",
+        "VERSION",
+        ".out-of-scope",
+        "SCOPE.md",
+        "sources.lock.json",
+        "overrides/descriptions.json",
+    )
+    missing_pack = [rel for rel in required_pack_files if not nonblank(PACK_DIR / rel)]
+    c.check(
+        not missing_pack,
+        "wed-mode pack has README/CHANGELOG/LICENSE/VERSION/SCOPE/.out-of-scope/lockfile/overrides",
+        ", ".join(missing_pack),
+    )
+    c.check(
+        any((PACK_DIR / "changeset").glob("*.md"))
+        if (PACK_DIR / "changeset").is_dir()
+        else False,
+        "wed-mode pack has a changeset entry",
+    )
+    version = read_file(PACK_DIR / "VERSION").strip()
+    c.check(
+        bool(version)
+        and isinstance(pack_manifest, dict)
+        and pack_manifest.get("version") == version,
+        "wed-mode VERSION matches pack.json version",
+        f"VERSION={version!r} manifest={pack_manifest.get('version') if isinstance(pack_manifest, dict) else None!r}",
+    )
+    pack_lock, pack_lock_error = load_json(PACK_DIR / "sources.lock.json")
+    lock_skill_entries: Dict[str, str] = {}
+    if isinstance(pack_lock, dict) and isinstance(pack_lock.get("skills"), list):
+        for entry in pack_lock["skills"]:
+            if isinstance(entry, dict) and isinstance(entry.get("name"), str):
+                lock_skill_entries[entry["name"]] = str(entry.get("content_sha256"))
+    computed_hashes: Dict[str, str] = {}
+    for name in PACK_SKILL_NAMES:
+        digest = hashlib.sha256()
+        folder = PACK_SKILLS_DIR / name
+        files = sorted(
+            (path for path in folder.rglob("*") if path.is_file()),
+            key=lambda path: path.relative_to(folder).as_posix(),
+        )
+        for file in files:
+            rel = file.relative_to(folder).as_posix()
+            digest.update(rel.encode("utf-8"))
+            digest.update(b"\x00")
+            digest.update(hashlib.sha256(file.read_bytes()).hexdigest().encode("ascii"))
+            digest.update(b"\n")
+        computed_hashes[name] = digest.hexdigest()
+    c.check(
+        isinstance(pack_lock, dict)
+        and pack_lock.get("schema_version") == 1
+        and pack_lock.get("source_kind") == "local"
+        and isinstance(pack_lock.get("upstream_pins"), list)
+        and pack_lock.get("upstream_pins") == []
+        and set(lock_skill_entries) == set(PACK_SKILL_NAMES)
+        and all(
+            re.match(r"^[0-9a-f]{64}$", lock_skill_entries.get(name, ""))
+            and lock_skill_entries.get(name) == computed_hashes[name]
+            for name in PACK_SKILL_NAMES
+        ),
+        "wed-mode sources.lock.json records local content hashes with no fabricated upstream pins",
+        pack_lock_error
+        or f"mismatch={[name for name in PACK_SKILL_NAMES if lock_skill_entries.get(name) != computed_hashes.get(name)]}",
+    )
+    pack_readme = read_file(PACK_DIR / "README.md")
+    c.check(
+        all(
+            token in pack_readme.lower()
+            for token in ("editable", "copy-first", "telemetry", "pending")
+        ),
+        "wed-mode pack README documents editable copy-first, no telemetry and Jev shadow PENDING",
+    )
+    playbooks = (
+        "pcb-review",
+        "fyp-debug",
+        "stt-tts",
+        "competition",
+        "repo-cleanup",
+        "ig-audit",
+        "generic",
+    )
+    missing_playbooks = [
+        name
+        for name in playbooks
+        if not nonblank(
+            PACK_SKILLS_DIR
+            / "wed-mode"
+            / "references"
+            / "playbooks"
+            / f"{name}.md"
+        )
+    ]
+    c.check(
+        not missing_playbooks,
+        "wed-mode pack has all 7 verbatim playbook files",
+        ", ".join(missing_playbooks),
+    )
+    contract_checks = (
+        (
+            "wed-mode/references/contracts/anti-rationalization.md",
+            ("excuse", "reality", "red flags"),
+        ),
+        (
+            "wed-mode/references/contracts/verification-receipts.md",
+            ("used", "imitated", "unverified", "blocked"),
+        ),
+        (
+            "wed-mode/references/contracts/skill-contract.md",
+            ("trigger", "negative scope", "invocation type", "pass", "fail", "blocked"),
+        ),
+        (
+            "wed-mode/references/contracts/two-axis-review.md",
+            ("standards", "spec", "parallel", "critical"),
+        ),
+        (
+            "wed-mode/references/contracts/converge.md",
+            ("spec", "plan", "tasks", "code", "gap"),
+        ),
+        (
+            "wed-mode/references/contracts/grill-glossary-adr.md",
+            ("glossary", "adr", "inline", "fyp", "stt", "pcb"),
+        ),
+        ("explain-wed-skills/references/how.md", ("parallel", "explorer")),
+        (
+            "explain-wed-skills/references/why.md",
+            ("verified", "inference", "unknown", "source", "date"),
+        ),
+        (
+            "reflect-wed-skills/references/regression-case.md",
+            ("error", "category", "rule", "catching"),
+        ),
+    )
+    contract_problems: List[str] = []
+    for rel, tokens in contract_checks:
+        text = read_file(PACK_SKILLS_DIR / rel).lower()
+        if not text or not all(token in text for token in tokens):
+            contract_problems.append(rel)
+    c.check(
+        not contract_problems,
+        "wed-mode pack contracts cover receipts, two-axis review, converge, anti-rationalization, how/why and grill glossary/ADR",
+        f"missing/token-gap={contract_problems}",
+    )
+    template_checks = (
+        ("templates/skill-contract.md", ("trigger", "negative scope", "invocation type", "pass", "fail", "blocked")),
+        ("templates/receipt.json", ("status", "evidence", "timestamp", "unverified")),
+        ("templates/regression-case.json", ("error", "category", "rule", "catching_test")),
+    )
+    template_problems = [
+        rel
+        for rel, tokens in template_checks
+        if not all(token in read_file(ROOT / rel).lower() for token in tokens)
+    ]
+    c.check(
+        not template_problems,
+        "skill contract, receipt and regression templates cover required fields/statuses",
+        ", ".join(template_problems),
+    )
+    samples, samples_error = load_json(ROOT / "evals" / "wed_mode" / "router_samples.json")
+    sample_list = (
+        samples.get("samples", []) if isinstance(samples, dict) else []
+    )
+    covered_playbooks = {
+        item.get("expected_playbook")
+        for item in sample_list
+        if isinstance(item, dict)
+    }
+    covered_levels = {
+        item.get("expected_level")
+        for item in sample_list
+        if isinstance(item, dict)
+    }
+    c.check(
+        isinstance(samples, dict)
+        and len(sample_list) >= 10
+        and set(playbooks) <= covered_playbooks
+        and {"L1", "L2", "L3"} <= covered_levels
+        and any(
+            isinstance(item, dict) and item.get("expected_level") == "L3"
+            for item in sample_list
+        ),
+        "router samples cover all 7 playbooks and L1/L2/L3 including an explicit L3",
+        samples_error or f"playbooks={sorted(str(x) for x in covered_playbooks)} levels={sorted(str(x) for x in covered_levels)}",
+    )
+
+    manual: Set[str] = set()
+    auto: Set[str] = set()
+    frontmatter_problems: List[str] = []
+    for name in SKILL_NAMES:
+        text = read_file(skill_md(name))
+        frontmatter, body = split_frontmatter(text)
+        if frontmatter is None or not body.strip():
+            frontmatter_problems.append(f"{name}: missing frontmatter/body")
+            continue
+        if re.search(r"(?m)^disable-model-invocation:\s*true\s*$", frontmatter):
+            manual.add(name)
+        else:
+            auto.add(name)
+    c.check(
+        not frontmatter_problems
+        and len(manual) == 14
+        and len(auto) == 14,
+        "all 28 skills classify into 14 user-invoked and 14 model-invoked",
+        f"problems={frontmatter_problems} manual={len(manual)} auto={len(auto)}",
+    )
+    expected_manual = {
+        "grill-with-docs",
+        "to-spec",
+        "to-tickets",
+        "implement",
+        "implement-spec",
+        "retro",
+        "handoff",
+        "setup-matt-pocock-skills",
+        "triage",
+        "wed-mode",
+        "setup-wed-skills",
+        "reflect-wed-skills",
+        "meditate-wed-skills",
+        "diagnosing-wed-skills",
+    }
+    c.check(
+        manual == expected_manual,
+        "user-invoked skill set matches the 14 manual-only skills",
+        f"extra={sorted(manual - expected_manual)} missing={sorted(expected_manual - manual)}",
+    )
+    call_violations: List[str] = []
+    call_re = re.compile(
+        r"(?:call|invoke)(?:s|ing)?\s+(?:the\s+)?(?:Skill tool\s+(?:with|for)\s+)?`?([a-z][a-z0-9-]+)`?",
+        re.IGNORECASE,
+    )
+    skill_tool_re = re.compile(
+        r"Skill tool\s+(?:with|for)\s+`?([a-z][a-z0-9-]+)`?",
+        re.IGNORECASE,
+    )
+    for name in sorted(manual):
+        _, body = split_frontmatter(read_file(skill_md(name)))
+        for pattern in (call_re, skill_tool_re):
+            for match in pattern.finditer(body):
+                target = match.group(1)
+                if target in manual and target != name:
+                    call_violations.append(f"{name} -> {target}")
+    c.check(
+        not call_violations,
+        "no user-invoked skill calls another user-invoked skill",
+        ", ".join(sorted(set(call_violations))),
+    )
+    c.check(
+        "no user-invoked" in read_file(PACK_SKILLS_DIR / "wed-mode" / "SKILL.md").lower()
+        or "never call" in read_file(PACK_SKILLS_DIR / "wed-mode" / "SKILL.md").lower(),
+        "wed-mode skill states the user-invoked cannot call user-invoked rule",
+    )
+
+    config_path = ROOT / "docs" / "agents" / "wed-config.json"
+    c.check(nonblank(config_path), "docs/agents/wed-config.json exists for the kit repo")
+    for label, command in (
+        (
+            "wed_config.py validates kit and template config",
+            [
+                sys.executable,
+                SCRIPTS / "wed_config.py",
+                "--validate",
+                config_path,
+            ],
+        ),
+        (
+            "wed_config.py validates template config",
+            [
+                sys.executable,
+                SCRIPTS / "wed_config.py",
+                "--validate",
+                ROOT / "templates" / "wed-config.json",
+            ],
+        ),
+        (
+            "wed_bootstrap.py --check keeps bootstrap light",
+            [sys.executable, SCRIPTS / "wed_bootstrap.py", "--check"],
+        ),
+        (
+            "eval_regressions.py --check validates regression cases",
+            [sys.executable, SCRIPTS / "eval_regressions.py", "--check"],
+        ),
+        (
+            "eval_regressions.py --run executes catching tests",
+            [sys.executable, SCRIPTS / "eval_regressions.py", "--run"],
+        ),
+        (
+            "eval_jev_shadow.py --check validates 20 labelled cases offline",
+            [sys.executable, SCRIPTS / "eval_jev_shadow.py", "--check"],
+        ),
+        (
+            "wed-mode unit suite passes",
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "evals/wed_mode",
+                "-p",
+                "test_*.py",
+            ],
+        ),
+        (
+            "Jev gate unit suite passes",
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "evals/jev_gate",
+                "-p",
+                "test_*.py",
+            ],
+        ),
+    ):
+        if any(not Path(part).exists() for part in command if isinstance(part, Path)):
+            c.bad(label, "missing script or file")
+            continue
+        result = run(command, timeout=120)
+        c.check(result.returncode == 0, label, detail_of(result))
 
 
 # --------------------------------------------------------------------------

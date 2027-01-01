@@ -11,7 +11,7 @@
 - Upgrade `evals/` to per-skill trigger cases covering all bundled skills with positive, near-miss negative, and Cantonese/mixed-language cases, marked train or held-out, with 3-trial live runner support. A live paid run may remain parked until budget approval.
 - Add deterministic outcome evals for kit gates (artifact state, fail-closed `features.json`, installer output).
 - Add `overrides/descriptions.json` as the single source of truth for local frontmatter description overrides, applied deterministically by sync; skill bodies remain upstream snapshots.
-- Add negative boundaries (`Do not use for...`) and short Cantonese trigger phrases within the 5,000-character total description budget.
+- Add negative boundaries (`Do not use for...`) and short Cantonese trigger phrases within the 5,000-character total description budget. (Budget note: raised to 7,000 characters with the local wed-mode pack; see ADR 0010.)
 - Document local description adaptation in `NOTICE.md`.
 - Keep explicit manual-only policy paired across formats: `disable-model-invocation: true` and `agents/openai.yaml` `policy.allow_implicit_invocation: false`.
 - No new Matt/Pocock or pstack skills enter until outcome evals justify them.

@@ -285,3 +285,69 @@
 **Verified:** `python3 -m unittest discover -s evals/pcb_v5 -p 'test_*.py' -v` -> **80 passed, 0 failed**; `./evals/eval-pcb-numbers.sh` -> **175 passed, 0 failed**; `./scripts/verify.sh` -> **68 passed, 0 failed**; `./scripts/verify-feature.sh memory-bank/plans/2026-12-27-pcb-workflow-v5` -> 4/4 PASS. Independent reviewer `ReviewV5Implementation` found F1-F5; all fixed and re-verified (see `verification.md`).
 
 **Status:** ✅ Complete offline slice; live/hardware tickets BLOCKED; no fab release.
+
+---
+
+## 2027-01-01 — wed-mode system: pack, router, config, Jev shadow and discipline loop
+
+**Objective:** Implement the approved L3 wed-mode system and issue #1 Jev layer on branch `feat/wed-mode-system`: invocation axis, setup-once config, router/playbooks/light bootstrap, reflect/meditate/diagnose/evals, contracts/receipts/anti-rationalization, two-axis review + converge, how/why + glossary/ADR, pack metadata and pack-aware integration; no push/PR/GitHub writes.
+
+**Actions:**
+- Created branch `feat/wed-mode-system`; kept the approved Jev draft as M2 base and moved it into `packs/wed-mode/skills/jev-decision-gate/`; no root skill folders edited.
+- Added additive local MIT pack `packs/wed-mode/` (pack.json, README, CHANGELOG, LICENSE, VERSION, SCOPE, `.out-of-scope`, changeset, local content-hash lockfile, overrides) and 7 skills: manual `wed-mode`, `setup-wed-skills`, `reflect-wed-skills`, `meditate-wed-skills`, `diagnosing-wed-skills`; model-invoked `explain-wed-skills`, `jev-decision-gate`.
+- Added `/wed` command; 7 verbatim playbooks; principles index; light bootstrap (712 chars, index + L1/L2/L3 only); contracts for skill contract, receipts (USED/IMITATED/UNVERIFIED), anti-rationalization/Red Flags, two-axis Standards/Spec with Critical blocking, converge gaps-as-tasks, how->why->edit, inline glossary/ADR during grilling.
+- Added `docs/agents/wed-config.json`, templates (wed-config, skill-contract, receipt, regression-case), scripts `wed_config.py`, `wed_bootstrap.py`, `eval_regressions.py`, `eval_jev_shadow.py`; router samples and unit tests under `evals/wed_mode` and `evals/jev_gate`; 3 regression cases in `evals/regressions.json`.
+- Jev narrowed to playbook pick + L1/L2/L3 (20 labelled shadow cases: 8 playbook + 12 level, >=3 clear L3); OpenCode Go + Console fallback; env-only key; redaction; fail-closed dangerous decision with `authorizes:false`; hash-only audit; shadow live PENDING/no key/auto off.
+- Integrated pack into installer/verifier/evals/context budget/manifests/docs: 28 skills (21 core + 7 pack; 14 auto/14 manual), 12 commands, 115 trigger cases, pack overrides, description budget 7,000 (measured 6,055), docs/CHANGELOG v0.5.0, ADR 0010; fixed Windows Bash path handling for PCB eval.
+
+**Verified:** `PYTHONDONTWRITEBYTECODE=1 python scripts/eval_skills.py --static` -> **99/99**; `python scripts/verify.py --check bundle` -> **28/0**; `--check installer` -> **68/0**; `--check mechanisms` -> **66/0**; `--check verification` -> **52/0**; `--check context` -> **14/0**; `--check supply-chain` -> **24/0**; `python scripts/verify_feature.py 2027-01-01-wed-mode-system` -> **6/6 PASS**; `python -m unittest discover -s evals/wed_mode -p 'test_*.py'` -> **22 passed**; `python -m unittest discover -s evals/jev_gate -p 'test_*.py'` -> **24 passed**; `python scripts/eval_regressions.py --run` -> **3/3**; `python scripts/eval_jev_shadow.py --check` -> **20 valid**; `--live` -> **PENDING exit 2** (no key, nothing sent); `python scripts/wed_config.py --validate docs/agents/wed-config.json` -> OK; `python scripts/wed_bootstrap.py --check` -> 712 chars <=1600.
+
+**Decisions:**
+- [DEC] Additive local pack at `packs/wed-mode/` (editable copy-first, no auto-update overwrite, no telemetry); root skills stay upstream snapshots; pack lockfile records local content hashes only, no fabricated upstream SHAs.
+- [DEC] 14 user-invoked skills never call another user-invoked skill; model-invoked skills may be called; L3 is never downgraded; dangerous ops need exact-item Wed confirmation.
+- [DEC] Jev shadow stays PENDING without a key/approval; auto disabled; Jev never authorizes; secrets never in state/commits; audit hash-only; fallback Go -> Console -> main LLM -> human.
+- [DEC] No push, PR, issue update or remote CI run; all GitHub writes need exact Wed confirmation.
+
+**Status:** ✅ Local implementation complete on branch `feat/wed-mode-system`; live Jev shadow, push/PR/issue/remote CI, PCB live/hardware and paid evals parked.
+
+---
+
+## 2027-01-01 — Jev live shadow measured; push/PR #2 and issue #1 update
+
+**Objective:** Run the real 20-case Jev shadow after Wed set `OPENCODE_API_KEY`; record the result and keep auto disabled unless explicitly approved; publish branch/PR/issue update within the prior approval.
+
+**Actions:**
+- Read the Windows User env key per-process without printing it; key never entered repo files, state or logs.
+- Ran `python scripts/eval_jev_shadow.py --live`: **20/20 correct (100%), 0 errors, p50 610 ms, p95 728 ms, avg cost $0.00001927**, model `jev-1.16`, endpoint `go` for all 20; `promotion_pass=true`, `auto_enabled=false`, `requires_human_approval=true`; wrote `evals/results-jev-shadow-2027-01-01.json` (7,672 B; no secret-like strings).
+- Updated current status docs (README, README.payload, MANIFEST, evals/README, pack README/SCOPE/changeset, plan verification/convergence, activeContext, evidence history) while keeping historical PENDING notes where they describe the earlier pre-key state.
+- Pushed branch `feat/wed-mode-system`, opened PR #2, and commented on issue #1 with implementation/verification status; no merge, no auto enable, no secret in outputs.
+
+**Verified:** live command output `jev shadow live: accuracy 20/20 (100%), errors 0, p95 728 ms, avg cost $0.00001927; promotion_pass=True; auto_enabled=false; requires_human_approval=true`; `python scripts/eval_jev_shadow.py --check` -> 20 valid, live not run; full `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` run after docs edits and recorded in latest output.
+
+**Decisions:**
+- [DEC] Auto mode remains disabled pending explicit Wed approval; Jev never authorizes dangerous operations; live measurement does not imply capability lift or auto promotion.
+
+**Status:** ✅ Live Jev shadow measured and recorded; auto off; PR #2 open; remote CI not claimed; merge pending Wed approval.
+
+---
+
+## 2027-01-01 — Jev auto mode enabled; cross-platform pack hash fix; PR #2 merge approved
+
+**Objective:** Apply Wed's explicit approval to merge PR #2 and enable Jev auto mode, and fix the failing Ubuntu/macOS pack lock verification before merge.
+
+**Actions:**
+- Added `jev_auto` policy to `scripts/wed_config.py` (`enabled`, scope `playbook_pick`/`level_classify`, optional `approved_by`, `approved_at`, `evidence`); enabled mode requires approval fields and an ISO date; unknown/dangerous scopes rejected; template defaults disabled.
+- Enabled auto mode in `docs/agents/wed-config.json` (`enabled: true`, `approved_by` Wed, `approved_at` 2027-01-01, `evidence` evals/results-jev-shadow-2027-01-01.json) after recorded live 20/20 promotion; added tests; ADR 0011; updated RULES/AGENTS/pack docs/skills/evals README/GLOSSARY/evidence history; auto scoped to playbook pick + L1/L2/L3 only; low confidence escalates, L3 never downgraded, dangerous operations never auto-authorized.
+- Fixed cross-platform `packs/wed-mode` lock hash bug: Windows `Path` sorting was case-insensitive while POSIX was case-sensitive; `verify.py` now sorts by relative POSIX path and all 7 `sources.lock.json` hashes were recomputed.
+- Confirmed the 3 Windows CI failures (fake runtime probes, PCB eval encoding, PCB v5 unit suite) are pre-existing on `main` (`verify` run 52148015537, 2026-12-27) and not caused by this branch; did not fix unrelated pre-existing failures.
+- Updated `evals/jev_shadow_cases.json` promotion metadata and `scripts/eval_jev_shadow.py` summary to carry current auto policy; kept recorded live result unedited as historical measurement evidence.
+- Updated activeContext, plan verification/convergence/risks and docs metrics; branch remains `feat/wed-mode-system`.
+
+**Verified:** `python scripts/wed_config.py --validate docs/agents/wed-config.json` -> OK; template -> OK; `python -m unittest discover -s evals/wed_mode -p 'test_*.py'` -> 23 passed; `evals/jev_gate` -> 24 passed; `python scripts/verify.py --check mechanisms` -> 66 passed, 0 failed; full `PYTHONDONTWRITEBYTECODE=1 python scripts/verify.py` run after final edits (see latest output); `python scripts/eval_jev_shadow.py --check` -> 20 valid.
+
+**Decisions:**
+- [DEC] Auto mode enabled by explicit Wed approval after recorded promotion; governed by `docs/agents/wed-config.json` `jev_auto`; accepted choice decisions for playbook pick + L1/L2/L3 may be applied automatically with a report line; dangerous ops never auto-authorized; low confidence escalates; L3 never downgraded.
+- [DEC] Historical measured summary keeps `auto_enabled:false`/`requires_human_approval:true` at run time; current approval is recorded in config/ADR 0011/current docs, not by rewriting the measurement file.
+- [DEC] Windows CI failures are pre-existing on main and left untouched; only the branch-caused cross-platform hash mismatch is fixed.
+
+**Status:** ✅ Auto mode enabled and hash fix pushed; PR #2 merge approved; install target omp requested; remote CI re-run pending.

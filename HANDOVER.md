@@ -1,6 +1,6 @@
 # Start here: AI agent skills handover
 
-Upstream snapshot **2026-12-22**; release/validation **2026-12-23**. A working example of an AI-agent setup: 17 portable skills, a seven-stage pipeline and a cross-session memory bank. Adapt it; do not memorise it.
+Upstream snapshot **2026-12-22**; release/validation **2026-12-23**; wed-mode pack added **2027-01-01**. A working example of an AI-agent setup: 28 portable skills (21 core + 7 wed-mode pack), a seven-stage pipeline, a cross-session memory bank and an evidence-gated decision layer. Adapt it; do not memorise it.
 
 ## 1. Read these first
 
@@ -9,7 +9,7 @@ Upstream snapshot **2026-12-22**; release/validation **2026-12-23**. A working e
 3. `PIPELINE.md`; `single-session.md`/`multi-session.md`; `AGENTS.md`/`MANIFEST.md`/`GLOSSARY.md`.
 4. `RATING.md`/`RATING-EVIDENCE.md` (current verdict/evidence).
 
-Read one skill only when its stage is active. Do not read all 17 at once.
+Read one skill only when its stage is active. Do not read all 28 at once. Light bootstrap reads only the wed-mode index + L1/L2/L3 on session start and after compaction.
 
 ## 2. Install for your agent
 
@@ -20,7 +20,7 @@ Python >= 3.9 is the only prerequisite. Installation is copy-only; it never runs
 ./install.sh --target omp --payload /path/to/repo
 ```
 
-Windows: `.\install.ps1 --target omp` (see `README.md` fallbacks). Every target gets ten commands; OMP, Claude Code, opencode, AntiGravity use `/pipeline`; Codex uses `$pipeline` or `/skills`. `--target project` writes `$PWD/.agents` (`--dest PATH` elsewhere); `--target all` includes `project`; `--payload PATH` installs only the 17 bundled skills and 10 commands (recorded eval result documents stay in the kit repo), then run `/setup` there. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`, `USERPROFILE`, `Path.home`) are refused before writing; legitimate subdirectories under home are allowed. An explicit `--home` resolving to a filesystem root is also refused. Normal subdirectories and home targets are unchanged.
+Windows: `.\install.ps1 --target omp` (see `README.md` fallbacks). Every target gets twelve commands; OMP, Claude Code, opencode, AntiGravity use `/pipeline`; Codex uses `$pipeline` or `/skills`. `--target project` writes `$PWD/.agents` (`--dest PATH` elsewhere); `--target all` includes `project`; `--payload PATH` installs the 28 bundled skills and 12 commands (recorded eval result documents stay in the kit repo), plus pack metadata under `packs/wed-mode/`, then run `/setup` and `setup-wed-skills` there. **Guard:** explicit `--dest`, `--commands` or `--payload` paths resolving to filesystem roots or both configured and actual OS home directories (`HOME`, `USERPROFILE`, `Path.home`) are refused before writing; legitimate subdirectories under home are allowed. An explicit `--home` resolving to a filesystem root is also refused. Normal subdirectories and home targets are unchanged.
 
 ## 3. Learning path
 

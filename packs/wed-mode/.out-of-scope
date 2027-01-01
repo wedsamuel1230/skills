@@ -1,0 +1,11 @@
+automatic or unattended routing outside the approved Jev scope (playbook pick + L1/L2/L3 only)
+replacing or modifying the root pipeline, root skills or root manifests
+Jev auto-authorization of dangerous operations or shadow-to-live promotion without recorded measurement + explicit Wed approval
+automatic dangerous operations (install, delete, purchase, login, publish, register, order, push, remote writes)
+storing secrets, API keys, tokens or passwords in config or skills
+copying upstream skill files or text; attribution is principles-only inspiration
+installing or executing skill-provided scripts at install time
+writing a second repo config beside docs/agents/wed-config.json
+claiming a model slug was confirmed when Wed did not confirm it
+claiming universal host hook support
+fabricated upstream commit SHAs, evidence or verification results

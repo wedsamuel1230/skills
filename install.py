@@ -22,7 +22,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent
 
-SKILLS: Tuple[str, ...] = (
+ROOT_SKILLS: Tuple[str, ...] = (
     "grilling",
     "grill-with-docs",
     "domain-modeling",
@@ -46,6 +46,21 @@ SKILLS: Tuple[str, ...] = (
     "pcb-layout-design",
 )
 
+PACK_SKILLS: Tuple[str, ...] = (
+    "wed-mode",
+    "setup-wed-skills",
+    "reflect-wed-skills",
+    "meditate-wed-skills",
+    "diagnosing-wed-skills",
+    "explain-wed-skills",
+    "jev-decision-gate",
+)
+
+SKILLS: Tuple[str, ...] = ROOT_SKILLS + PACK_SKILLS
+PACK_DIR = ROOT / "packs" / "wed-mode"
+COMMAND_COUNT = 12
+TOTAL_SKILL_COUNT = len(SKILLS)
+
 TARGETS: Tuple[str, ...] = ("omp", "claude", "codex", "antigravity", "project")
 TARGET_CHOICES: Tuple[str, ...] = TARGETS + ("all",)
 
@@ -57,7 +72,17 @@ PAYLOAD_SCRIPTS: Tuple[str, ...] = (
     "eval_skills.py",
     "eval-skills.sh",
     "new_verification_skill.py",
+    "eval_jev_shadow.py",
+    "eval_regressions.py",
+    "wed_config.py",
+    "wed_bootstrap.py",
 )
+
+
+def skill_source(name: str) -> Path:
+    if name in PACK_SKILLS:
+        return PACK_DIR / "skills" / name
+    return ROOT / name
 
 # Recorded eval result/report documents stay in the kit repo; the payload ships
 # only the runnable cases, outcome data and eval helpers.
@@ -233,7 +258,7 @@ def print_usage() -> None:
         "  --target claude       Install skills and commands for Claude Code\n"
         "  --target codex        Install skills and command wrappers for Codex\n"
         "  --target antigravity  Install skills and command wrappers for AntiGravity\n"
-        "  --target project      Install 21 skills + 11 wrappers to $PWD/.agents/skills and 11 raw commands to $PWD/.agents/commands (or --dest PATH)\n"
+        "  --target project      Install 28 skills + 12 wrappers to $PWD/.agents/skills and 12 raw commands to $PWD/.agents/commands (or --dest PATH)\n"
         "  --target all          Install to omp, claude, codex, antigravity and project ($PWD/.agents)\n"
         "  --dest PATH           Override the project-local destination\n"
         "  --commands DIR        Copy the slash commands to DIR\n"
@@ -242,7 +267,7 @@ def print_usage() -> None:
         "  --force               Replace an existing skill folder or payload file\n"
         "  --home PATH           Use PATH as the home directory for user targets\n\n"
         "Notes: --target project writes under the current directory; standalone project\n"
-        "installs add 11 command-skill wrappers to .agents/skills (--payload omits them).\n"
+        "installs add 12 command-skill wrappers to .agents/skills (--payload omits them).\n"
         "--target all includes project, so it also writes .agents/ under the current\n"
         "directory. A note is printed to stderr for both cases."
     )
@@ -370,7 +395,7 @@ def install_target(
     print(f"target: {target} -> {out}")
     out.mkdir(parents=True, exist_ok=True)
     for skill in SKILLS:
-        src = ROOT / skill
+        src = skill_source(skill)
         if not (src / "SKILL.md").is_file():
             raise InstallError(f"missing skill: {src / 'SKILL.md'}")
         dst = out / skill
@@ -576,10 +601,35 @@ def install_payload(dest_dir: str, force: bool, home: Optional[str]) -> None:
         if src.is_file():
             copy_payload_file(src, dest / dst_name, force)
 
+    pack_meta_out = dest / "packs" / "wed-mode"
+    for rel in (
+        "pack.json",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE",
+        "VERSION",
+        "SCOPE.md",
+        ".out-of-scope",
+        "sources.lock.json",
+        "overrides/descriptions.json",
+    ):
+        src = PACK_DIR / rel
+        if src.is_file():
+            copy_payload_file(src, pack_meta_out / rel, force)
+    changeset_src = PACK_DIR / "changeset"
+    if changeset_src.is_dir():
+        copy_payload_tree(
+            changeset_src,
+            pack_meta_out / "changeset",
+            force,
+            home_path,
+            pack_meta_out,
+        )
+
     skills_out = dest / ".agents" / "skills"
     skills_out.mkdir(parents=True, exist_ok=True)
     for skill in SKILLS:
-        src = ROOT / skill
+        src = skill_source(skill)
         if not (src / "SKILL.md").is_file():
             raise InstallError(f"missing skill: {src / 'SKILL.md'}")
         dst = skills_out / skill
@@ -656,13 +706,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         targets = (args.target,)
         if args.target == "project" and not args.dest:
             wrappers = (
-                " (payload mode keeps .agents/skills/ to the 21 bundled skills)"
+                " (payload mode keeps .agents/skills/ to the 28 bundled skills)"
                 if args.payload
-                else " plus 11 command-skill wrappers in .agents/skills/"
+                else " plus 12 command-skill wrappers in .agents/skills/"
             )
             print(
                 f"note: --target project writes under {cwd / '.agents'} "
-                f"(21 skills{wrappers}, and 11 raw commands in .agents/commands/); "
+                f"(28 skills{wrappers}, and 12 raw commands in .agents/commands/); "
                 "use --dest PATH to target another repo.",
                 file=sys.stderr,
             )

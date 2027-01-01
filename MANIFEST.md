@@ -1,6 +1,6 @@
 # Skill manifest
 
-Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23; EasyEDA/PCB reference skills added 2026-12-26. **21 bundled skills**: 16 from `mattpocock/skills` at commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`, 1 (`memory-bank-management`) from `wedsamuel1230/hook` at commit `7c437cee9a6ece5b0a745d777260439018b87ee9` (`.agents/skills/memory-bank-management`; intentional local fork, commit/tree verified — see provenance note below), and 4 EasyEDA/PCB reference skills pinned in `sources.json` and `sources.lock.json` (see EasyEDA/PCB additions below).
+Upstream skill snapshot date: 2026-12-22; release/validation date: 2026-12-23; EasyEDA/PCB reference skills added 2026-12-26; wed-mode pack added 2027-01-01. **21 bundled skills** (upstream snapshots): 16 from `mattpocock/skills` at commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`, 1 (`memory-bank-management`) from `wedsamuel1230/hook` at commit `7c437cee9a6ece5b0a745d777260439018b87ee9` (`.agents/skills/memory-bank-management`; intentional local fork, commit/tree verified — see provenance note below), and 4 EasyEDA/PCB reference skills pinned in `sources.json` and `sources.lock.json` (see EasyEDA/PCB additions below). Plus **7 pack skills** under `packs/wed-mode/` (local MIT, editable copy-first) = **28 total skills**.
 
 Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cross-stage roles: Setup, Intake, Boundary, Cross-stage.
 
@@ -30,6 +30,20 @@ Stages: 0 Recover, 1 Discover, 2 Define, 3 Plan, 4 Build, 5 Verify, 6 Learn. Cro
 
 Old stage names (Memory load, Grill, Spec, Tickets, Implement, Review, Memory write-back) map one-to-one onto the new names; see `PIPELINE.md`.
 
+## wed-mode pack (2027-01-01)
+
+7 pack skills under `packs/wed-mode/skills/` (local MIT; editable copy-first; no auto-update, no telemetry; Jev live shadow 2027-01-01: 20/20 correct, 0 errors, p95 728 ms, avg cost $0.00001927; promotion gate passes; auto mode enabled 2027-01-01 by explicit Wed approval in `docs/agents/wed-config.json` `jev_auto` for playbook pick + L1/L2/L3 only, never dangerous auto-authorization). Manifest and metadata live in `packs/wed-mode/pack.json`, `README.md`, `CHANGELOG.md`, `VERSION`, `SCOPE.md`, `.out-of-scope`, `changeset/` and `sources.lock.json`.
+
+| Skill | Stage | Source | Purpose |
+|---|---|---|---|
+| `wed-mode` | Cross-stage (user-invoked router) | Local `packs/wed-mode` (MIT) | Read principles index, match one of 7 playbooks, copy steps verbatim, route to existing skills |
+| `setup-wed-skills` | Setup (user-invoked) | Local `packs/wed-mode` (MIT) | Write one `docs/agents/wed-config.json`: tracker, labels, docs, model roles, dangerous boundaries |
+| `reflect-wed-skills` | Learn (user-invoked) | Local `packs/wed-mode` (MIT) | Correction -> regression case with error, category, rule and catching test |
+| `meditate-wed-skills` | Learn (user-invoked) | Local `packs/wed-mode` (MIT) | Weekly audit of skills vs memory, contradictions, expired notes and approval gates on a branch after backup |
+| `diagnosing-wed-skills` | Verify (user-invoked) | Local `packs/wed-mode` (MIT) | Transcript line evidence -> which skill should/shouldn't fire -> regression case |
+| `explain-wed-skills` | Cross-stage (model-invoked) | Local `packs/wed-mode` (MIT) | `how` architecture explanation and `why` evidence explanation with labeled sources |
+| `jev-decision-gate` | Cross-stage (model-invoked) | Local `packs/wed-mode` (MIT) | Typed Jev gate for playbook pick + L1/L2/L3 only; fail-closed dangerous advice; hash-only audit |
+
 ## EasyEDA/PCB additions (2026-12-26)
 
 Four reference skills were added for the EasyEDA/PCB workflow; they are bundled but are not pipeline stages.
@@ -43,7 +57,7 @@ Four reference skills were added for the EasyEDA/PCB workflow; they are bundled 
 
 Bodies are upstream snapshots with only the `description:` line overridden via `overrides/descriptions.json`; `agents/openai.yaml` and the local `LICENSE` notes are preserved by `scripts/sync-skills.py`. Their support docs and checks live in `docs/easyeda-workflow.md`, `docs/pcb-design-guardrails.md`, `docs/pcb-dfm-jlcpcb.md`, `docs/pcb-numbers.json`, `evals/eval-pcb-numbers.sh`, `scripts/pcb_v5/` and `evals/pcb_v5/`.
 
-Frontmatter `description` values are adapted locally through `overrides/descriptions.json` (applied deterministically by `scripts/sync-skills.py`); the 16 Matt skill bodies remain upstream snapshots verbatim, while `memory-bank-management` is an intentional local fork. `NOTICE.md` documents this adaptation and the fork.
+Frontmatter `description` values for root skills are adapted locally through `overrides/descriptions.json` (applied deterministically by `scripts/sync-skills.py`); the 16 Matt skill bodies remain upstream snapshots verbatim, while `memory-bank-management` is an intentional local fork. The 7 wed-mode pack skills have their own `packs/wed-mode/overrides/descriptions.json` and are local MIT skills, not upstream snapshots. `NOTICE.md` documents this adaptation and the fork.
 
 ## Provenance note (2026-12-23)
 

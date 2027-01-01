@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "name": "wed-mode",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Local wed-mode skill pack: a manual router with seven playbooks, a one-file repo config and evidence-labeled explain mode. Jev auto mode is enabled only by recorded promotion + explicit approval in jev_auto (scope: playbook pick + L1/L2/L3) and never authorizes dangerous operations.",
+  "entry_skill": "wed-mode",
+  "skills": [
+    "wed-mode",
+    "setup-wed-skills",
+    "reflect-wed-skills",
+    "meditate-wed-skills",
+    "diagnosing-wed-skills",
+    "explain-wed-skills",
+    "jev-decision-gate"
+  ],
+  "config": "docs/agents/wed-config.json",
+  "python": ">=3.9",
+  "source_kind": "local",
+  "attribution": [
+    {
+      "repo": "poteto/plugins",
+      "url": "https://github.com/poteto/plugins",
+      "license": "MIT",
+      "use": "principles-only inspiration; no upstream files copied"
+    },
+    {
+      "repo": "poteto/brainmaxxing",
+      "url": "https://github.com/poteto/brainmaxxing",
+      "license": "MIT",
+      "use": "principles-only inspiration; no upstream files copied"
+    },
+    {
+      "repo": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "license": "MIT",
+      "use": "principles-only inspiration; no upstream files copied"
+    },
+    {
+      "repo": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "license": "MIT",
+      "use": "principles-only inspiration; no upstream files copied"
+    },
+    {
+      "repo": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills",
+      "license": "MIT",
+      "use": "principles-only inspiration; no upstream files copied"
+    }
+  ]
+}

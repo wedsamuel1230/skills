@@ -1,0 +1,4 @@
+interface:
+  display_name: "Meditate (Wed Skills)"
+  short_description: "Weekly audit of skills, memory, contradictions, approval gates"
+  default_prompt: "Use $meditate-wed-skills to run the weekly skills and memory audit, backing up and branching before any approved fix."
