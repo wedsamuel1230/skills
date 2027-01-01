@@ -305,6 +305,7 @@ class VerdictTests(unittest.TestCase):
             {"pick": {"type": "choice", "choice": "c", "probabilities": {"c": 1.0}}},
             {"pick": {"type": "noul", "noul": 0.5}},
             {"pick": {"type": "choice", "choice": "a", "probabilities": {"a": "high", "b": 0.2}}},
+            {"pick": {"type": "choice", "choice": "a", "confidence": 50, "probabilities": {"a": 7, "b": 0.0}}},
         ]
         for answers in bad_answers:
             with self.subTest(answers=answers):
@@ -359,6 +360,11 @@ class DangerousGateTests(unittest.TestCase):
         self.assertTrue(result["decision"]["requires_confirmation"])
         self.assertEqual(len(result["attempts"]), 2)
 
+    def test_dangerous_success_fallback_is_human_and_never_allows_authorization(self):
+        result, code = self.run_dangerous(0.5)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["fallback"], "human")
+        self.assertFalse(result["decision"]["authorizes"])
 
 class FallbackTests(unittest.TestCase):
     def test_go_failure_falls_back_to_console(self):
@@ -461,6 +467,19 @@ class AuditAndCliTests(unittest.TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["error"]["kind"], "no_api_key")
         self.assertEqual(payload["fallback"], "main_llm")
+
+    def test_cli_dangerous_invalid_json_has_fail_closed_decision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            request_path = Path(tmp) / "bad.json"
+            request_path.write_text("{not json", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = jev.main(["--input", str(request_path), "--profile", "dangerous"])
+        self.assertEqual(code, 2)
+        payload = json.loads(out.getvalue())
+        self.assertEqual(payload["decision"]["verdict"], "confirm")
+        self.assertFalse(payload["decision"]["authorizes"])
+        self.assertTrue(payload["decision"]["requires_confirmation"])
 
     def test_cli_dangerous_missing_safe_is_invalid(self):
         body = {"state": "x", "questions": {"q": {"type": "noul"}}}

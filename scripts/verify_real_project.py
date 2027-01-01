@@ -155,8 +155,9 @@ def check_real_project(c: Checker, gate: Optional[str] = None) -> None:
         eval_py = SCRIPTS / "eval_skills.py"
         static = run([sys.executable, eval_py, "--static"], timeout=180)
         c.check(
-            static.returncode == 0 and "99/99 checks passed, 0 failed" in static.stdout,
-            "R7 eval_skills.py --static passes 99/99",
+            static.returncode == 0
+            and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", static.stdout)),
+            "R7 eval_skills.py --static passes all checks",
             detail_of(static),
         )
         outcome = run([sys.executable, eval_py, "--outcome"], timeout=180)

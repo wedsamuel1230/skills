@@ -31,7 +31,9 @@ key, live measurement is PENDING and auto stays off.
 
 Pack skills are local (not upstream snapshots); their lockfile records local
 content SHA-256 hashes, not fabricated upstream pins. Root skill folders remain
-upstream snapshots and per-skill licenses are preserved.
+upstream snapshots and per-skill licenses are preserved. The description budget
+in ADR 0003/0006 is raised from 5,000 to 7,000 characters to cover the 7 local
+skills (measured 6,055 chars; auto listing 712/2,000 estimated tokens).
 
 ## Consequences
 

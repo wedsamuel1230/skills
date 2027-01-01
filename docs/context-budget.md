@@ -27,7 +27,7 @@ Budget reference: 1% of a 200K-token context window = **2,000 tokens**.
 | handoff | manual | 279 | 70 | 18 | 1,381 |
 | implement | manual | 240 | 60 | 17 | 924 |
 | implement-spec | manual | 239 | 60 | 42 | 3,227 |
-| jev-decision-gate | auto | 104 | 26 | 119 | 5,726 |
+| jev-decision-gate | auto | 104 | 26 | 121 | 6,001 |
 | meditate-wed-skills | manual | 180 | 45 | 114 | 5,033 |
 | memory-bank-management | auto | 280 | 70 | 106 | 4,358 |
 | pcb-layout-design | auto | 96 | 24 | 114 | 18,060 |

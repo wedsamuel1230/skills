@@ -30,10 +30,12 @@ re-asking with a lowered threshold.
 ## Command
 
 ```bash
-python scripts/jev_decide.py --input request.json --audit memory-bank/logs/jev-audit.jsonl
-python scripts/jev_decide.py --input request.json --profile dangerous
-python scripts/jev_decide.py --input request.json --dry-run
+python packs/wed-mode/skills/jev-decision-gate/scripts/jev_decide.py --input request.json --audit memory-bank/logs/jev-audit.jsonl
+python packs/wed-mode/skills/jev-decision-gate/scripts/jev_decide.py --input request.json --profile dangerous
+python packs/wed-mode/skills/jev-decision-gate/scripts/jev_decide.py --input request.json --dry-run
 ```
+
+Installed layout: use `.agents/skills/jev-decision-gate/scripts/jev_decide.py` (project payload) or the installed skills directory path for user targets.
 
 `OPENCODE_API_KEY` (fallback `OPENCODE_GO_API_KEY`) is read from the
 environment only; keys are never accepted on the command line or written to

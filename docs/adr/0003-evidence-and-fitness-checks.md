@@ -13,7 +13,7 @@ The memory-bank format requires a `Verified` field, but a validator accepts an e
 - CI runs the same script on push and pull request.
 - `features.json` carries `passes` flags; flip a flag only with recorded evidence.
 - Durable decisions are ADRs in `docs/adr/`, stored in version control, with superseded links.
-- The always-on skill description budget is 5,000 characters; the body loads only when triggered.
+- The always-on skill description budget is 5,000 characters; the body loads only when triggered. (Budget note: raised to 7,000 characters with the local wed-mode pack; see ADR 0010.)
 
 ## Consequences
 

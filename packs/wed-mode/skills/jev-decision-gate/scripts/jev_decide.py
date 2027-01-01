@@ -423,6 +423,17 @@ def _number(value: Any, label: str) -> float:
     return float(value)
 
 
+def _probability(value: Any, label: str) -> float:
+    number = _number(value, label)
+    if number < 0.0 or number > 1.0:
+        raise UpstreamUnavailable(
+            "invalid_response",
+            f"answer {label} must be a probability in [0, 1]",
+            None,
+        )
+    return number
+
+
 def validate_answers(
     answers: Any, questions: Dict[str, Any]
 ) -> Dict[str, Dict[str, Any]]:
@@ -447,7 +458,7 @@ def validate_answers(
         if qtype == "noul":
             checked[name] = {
                 "type": "noul",
-                "noul": _number(answer.get("noul"), f"{name}.noul"),
+                "noul": _probability(answer.get("noul"), f"{name}.noul"),
             }
         elif qtype == "choice":
             probabilities = answer.get("probabilities")
@@ -460,14 +471,15 @@ def validate_answers(
                             f"answer {name!r} returned unknown label {label!r}",
                             None,
                         )
-                top = max(
-                    probabilities,
-                    key=lambda label: _number(
-                        probabilities[label], f"{name}.probabilities.{label}"
-                    ),
-                )
-                top_p = float(probabilities[top])
-                confidence = _number(
+                validated_probs = {
+                    str(label): _probability(
+                        value, f"{name}.probabilities.{label}"
+                    )
+                    for label, value in probabilities.items()
+                }
+                top = max(validated_probs, key=lambda label: validated_probs[label])
+                top_p = validated_probs[top]
+                confidence = _probability(
                     answer.get("confidence", top_p),
                     f"{name}.confidence",
                 )
@@ -479,28 +491,29 @@ def validate_answers(
                         f"answer {name!r} returned unknown choice {top!r}",
                         None,
                     )
-                top_p = _number(
+                top_p = _probability(
                     answer.get("confidence"), f"{name}.confidence"
                 )
                 confidence = top_p
+                validated_probs = {str(top): top_p}
             checked[name] = {
                 "type": "choice",
                 "choice": top,
                 "confidence": confidence,
-                "probabilities": {
-                    str(label): _number(
-                        value, f"{name}.probabilities.{label}"
-                    )
-                    for label, value in (probabilities or {}).items()
-                }
-                if isinstance(probabilities, dict)
-                else {str(top): top_p},
+                "probabilities": validated_probs,
             }
         else:
+            score = _number(answer.get("score"), f"{name}.score")
+            if score < 0.0:
+                raise UpstreamUnavailable(
+                    "invalid_response",
+                    f"answer {name}.score must not be negative",
+                    None,
+                )
             checked[name] = {
                 "type": "score",
-                "score": _number(answer.get("score"), f"{name}.score"),
-                "confidence": _number(
+                "score": score,
+                "confidence": _probability(
                     answer.get("confidence"), f"{name}.confidence"
                 ),
                 "probabilities": answer.get("probabilities", {}),
@@ -744,7 +757,7 @@ def decide(
                 )
                 latency_ms = round((time.perf_counter() - started) * 1000)
                 if profile == "dangerous":
-                    fallback = "none"
+                    fallback = "human"
                     decision = dangerous_decision(checked)
                 else:
                     decision = None
@@ -903,29 +916,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             raw_text = Path(args.input).read_text(encoding="utf-8")
         except OSError as error:
             _dump(
-                {
-                    "ok": False,
-                    "version": VERSION,
-                    "error": {
-                        "kind": "input_error",
-                        "message": str(error),
-                    },
-                    "fallback": "human" if args.profile == "dangerous" else "main_llm",
-                    "exit_code": 2,
-                }
+                _error_payload(
+                    profile=args.profile,
+                    kind="input_error",
+                    message=str(error),
+                    exit_code=2,
+                )
             )
             return 2
     try:
         body = json.loads(raw_text)
     except ValueError as error:
         _dump(
-            {
-                "ok": False,
-                "version": VERSION,
-                "error": {"kind": "invalid_json", "message": str(error)},
-                "fallback": "human" if args.profile == "dangerous" else "main_llm",
-                "exit_code": 2,
-            }
+            _error_payload(
+                profile=args.profile,
+                kind="invalid_json",
+                message=str(error),
+                exit_code=2,
+            )
         )
         return 2
 

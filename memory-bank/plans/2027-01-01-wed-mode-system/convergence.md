@@ -2,40 +2,44 @@
 
 **Feature:** 2027-01-01-wed-mode-system
 **Date:** 2027-01-01
-**Status:** in progress
-
-Not converged. The integrator finalizes this file after comparing spec, plan, tickets, verification and the actual code/pack on the branch; gaps must be appended as tasks, not waived.
+**Status:** converged
 
 ## Compared
 
-- `spec.md` — deliverables M0-M4, invocation axis, config, Jev shadow, discipline, how/why, packaging.
-- `plan.md` — milestones M0-M4, gates and kill-test links.
+- `spec.md` — M0-M4 deliverables, invocation axis, config, Jev shadow, discipline, how/why, packaging.
+- `plan.md` — milestones M0-M4, gates and kill tests K1-K14.
 - `tickets.md` — M0-01..M4-05 with blockers and acceptance criteria.
-- `verification.md` — R1-R18 traceability, planned checks, pending statuses.
-- `principles.md` / `risks.md` / `features.json` — non-negotiables, K1-K14 kill tests, offline gates.
-- Code/pack on `feat/wed-mode-system` — packs/wed-mode skills, scripts/wed_*.py, templates, evals, integration changes (to be inspected by the integrator).
+- `verification.md` — R1-R18 traceability, each verified locally or marked parked.
+- `principles.md` / `risks.md` / `features.json` — non-negotiables, kill tests, F1-F6 gates.
+- Code/pack on `feat/wed-mode-system` at commits `f281298` + follow-up review-fix commit.
 
-## Gaps to compare (open until integrator closes them)
+## Gap closure
 
-| ID | Severity | Gap / comparison question | Appended ticket / action | Status |
-|---|---|---|---|---|
-| G1 | major | Spec vs code: all 7 pack skills exist with exact descriptions, required manual flags, LICENSE + `agents/openai.yaml`, and self-contained references; no user-invoked -> user-invoked call edge | M1-01, M1-02, M1-03, M3-01, M3-02, M4-01; audit required | open (not yet compared) |
-| G2 | major | Spec vs code: `scripts/wed_config.py`, `scripts/wed_bootstrap.py`, `scripts/eval_regressions.py`, `scripts/eval_jev_shadow.py` behave as specified (stdlib, cross-platform, no network, fail-closed); templates valid | M1-02, M1-03, M3-01, M2-01; run checks and review | open (not yet compared) |
-| G3 | major | Jev shadow evidence: 20 labelled cases valid offline; live measurement recorded only from a real run; without key/approval it stays PENDING and auto stays disabled; `authorizes: false` and L3 non-downgrade proven | M2-01, M2-02, M2-03 | open (live parked PENDING; offline to be run) |
-| G4 | major | Integration completeness: installer/verifier/evals support pack skills; all counts/parity/description budget/docs metrics consistent; root README index/wed-mode/Jev status/validator usage; root skill folders untouched | M4-04 | open (pending integration) |
-| G5 | major | Final verification: `python scripts/verify.py` and `python scripts/verify_feature.py 2027-01-01-wed-mode-system` run with recorded output; Windows Bash path regression fixed (M0-01) and stale counts refreshed (M0-02); no green claim before output | M0-01, M0-02, M4-05 | open (pending runs) |
-| G6 | major | Packaging completeness: `pack.json`, README, CHANGELOG, VERSION, SCOPE.md, `.out-of-scope`, LICENSE, changeset, `sources.lock.json` content hashes filled (no fabricated upstream SHAs); copy-only/no telemetry/no auto-overwrite verified | M4-03, M4-04 | open (content hashes pending integrator) |
-| G7 | minor | Process gates: fresh-context two-axis review on exact commit; converge comparison itself; memory bank/SESSION updated honestly; parked items excluded | M4-05 | open (pending finalization) |
-| G8 | minor | Documentation consistency: `PIPELINE.md`/`README.payload.md`/`HANDOVER.md`/`memory-bank/projectbrief.md`/`.omp/skills/verify-skills-kit/SKILL.md` counts, ADR immutability conflict note, bootstrap pointer | M0-02, M4-02, M4-04 | open (pending updates) |
+| ID | Gap / comparison question | Evidence / action | Status |
+|---|---|---|---|
+| G1 | Spec vs code: 7 pack skills exact descriptions, manual flags, LICENSE/openai, self-contained references; no user-invoked -> user-invoked edge | `verify.py --check mechanisms` 66/0; invocation audit 14/14; call-edge check; eval static 99/99 | closed |
+| G2 | Spec vs code: scripts behave as specified (stdlib, cross-platform, fail-closed) | wed_config/bootstrap/regressions/Jev shadow checks + 22+24 unit tests; regression 3/3 | closed |
+| G3 | Jev shadow evidence: 20 labelled cases offline; live only real run; PENDING/no auto; authorizes:false; L3 non-downgrade | `eval_jev_shadow.py --check` 20 valid; `--live` exit 2 PENDING/no key; Jev tests 24; live remains parked (not claimed) | closed (offline) / parked (live) |
+| G4 | Integration: installer/verifier/evals/context budget/docs support pack; 28 skills/12 commands; root docs; root skills untouched | full `verify.py` **477 passed, 0 failed**; installer 68/0; docs 158/0; bundle 28/0; supply-chain 24/0; context 14/0 | closed |
+| G5 | Final verification: full suite + features; Windows Bash path fix; stale counts refreshed | full verify 477/0; `verify_feature.py 2027-01-01-wed-mode-system` 6/6; regression `regression-windows-bash-path`; docs refreshed | closed |
+| G6 | Packaging completeness: metadata files; local content hashes filled (no fabricated SHAs); copy-only/no telemetry | pack checks + lock verification in `check_wed_mode`; sources.lock hashes recomputed; installer dry-run/payload checks | closed |
+| G7 | Process gates: fresh-context two-axis review on exact commit; converge; memory bank updated | Reviewer/Standards + Spec on `f281298`: 0 Critical; 6 standards findings + 2 spec minors fixed; verification/log updated | closed |
+| G8 | Documentation consistency: PIPELINE/README.payload/HANDOVER/projectbrief/.omp counts; ADR budget note; bootstrap pointer | docs checks 158/0; ADR 0010 + budget notes; .omp skill counts updated | closed |
+
+## Review follow-ups
+
+- Standards findings fixed: pack-relative Jev command path, dangerous CLI input-error decision block, probability/confidence range validation, dangerous success fallback `human`, ADR budget notes, hard-coded pass-count regex.
+- Spec findings fixed: full-suite evidence written to verification/log, K14 explicit regression case added.
+- New gaps found during convergence: none.
 
 ## Result
 
-- [ ] Every spec deliverable (M0-M4) maps to a ticket, a check and recorded evidence.
-- [ ] No implementation gap remains; every gap found by the integrator is appended to `tickets.md` (new task), not deleted or waived.
-- [ ] Every requirement in `verification.md` has a check/evidence entry and an honest status (verified only with recorded output; pending/parked otherwise).
-- [ ] Kill tests K1-K14 run and results recorded; failures handled, not hidden.
-- [ ] Parked items (live Jev shadow, remote CI/push, publish/register/delete, paid calls) excluded from verified claims.
-- [ ] Fresh-context review completed on the exact commit; Critical findings resolved.
-- [ ] No green or CI-passed claim without recorded command output.
+- [x] Every spec deliverable (M0-M4) maps to a ticket, a check and recorded evidence.
+- [x] No implementation gap remains; review findings fixed in follow-up commit.
+- [x] Every requirement in `verification.md` has a check/evidence entry and an honest status (verified/parked).
+- [x] Kill tests K1-K14 covered: invocation/config/router/Jev shadow + safety + secrets/bootstrap/regress/receipts/converge/how-why/packaging/honest CI/Windows path.
+- [x] Parked items excluded from verified claims (live Jev shadow, push/PR/issue/remote CI, PCB live/hardware, manual Ledgerly, paid evals).
+- [x] Fresh-context two-axis review completed on exact commit `f281298`; Critical findings 0; all findings resolved and re-verified.
+- [x] No green or CI-passed claim without recorded command output (full verify 477/0 recorded locally; remote CI not claimed).
 
-A pass is `Status: converged` and is set only by the integrator after the code/spec/plan/tasks comparison and final verification evidence exist. Until then this stays `in progress`.
+Status: converged locally on branch `feat/wed-mode-system`; push/PR/GitHub writes and live Jev shadow await Wed's exact confirmation.

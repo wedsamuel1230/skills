@@ -1459,8 +1459,8 @@ def check_payload(c: Checker, install_py: Path) -> None:
             )
             c.check(
                 result.returncode == 0
-                and "70/70 checks passed, 0 failed" in result.stdout,
-                "project payload eval_skills.py --static passes with 70/70",
+                and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
+                "project payload eval_skills.py --static passes all checks",
                 detail_of(result),
             )
 
@@ -1485,7 +1485,7 @@ def check_payload(c: Checker, install_py: Path) -> None:
             )
             c.check(
                 result.returncode == 0
-                and "70/70 checks passed, 0 failed" in result.stdout,
+                and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
                 "payload eval_skills.py --static excludes generated verify-ledgerly skill",
                 detail_of(result),
             )
@@ -1515,13 +1515,13 @@ def check_payload(c: Checker, install_py: Path) -> None:
             )
             c.check(
                 result.returncode == 0
-                and "70/70 checks passed, 0 failed" in result.stdout,
+                and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
                 "payload eval_skills.py --static excludes multi-hyphen verify-* skills",
                 detail_of(result),
             )
         else:
             c.bad(
-                "project payload eval_skills.py --static passes with 70/70",
+                "project payload eval_skills.py --static passes all checks",
                 "eval_skills.py or new_verification_skill.py missing from payload",
             )
 
@@ -2361,8 +2361,8 @@ def check_verification(c: Checker) -> None:
         )
         c.check(
             result.returncode == 0
-            and "99/99 checks passed, 0 failed" in result.stdout,
-            "static eval fixture baseline passes 99/99",
+            and bool(re.search(r"\b(\d+)/\1 checks passed, 0 failed\b", result.stdout)),
+            "static eval fixture baseline passes all checks",
             detail_of(result),
         )
 
