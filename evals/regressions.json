@@ -31,14 +31,14 @@
       "id": "regression-windows-bash-path",
       "error": "On Windows the PCB eval was passed to Bash as a backslash path (D:Githubskillsevalseval-pcb-numbers.sh) and exited 127; baseline verify showed 448 passed, 1 failed.",
       "category": "verifier",
-      "rule": "bash_visible_path must return a Bash-visible POSIX path on Windows (MINGW/MSYS path or /mnt/<drive> for Linux/WSL), never a backslash path.",
+      "rule": "bash_visible_path must return a Bash-visible POSIX path on Windows (MSYS /<drive>/... for Git Bash/Cygwin, /mnt/<drive>/... for Linux/WSL), never a Windows drive path like D:/... or a backslash path; Git Bash 5.2.37 cannot resolve Windows drive-form PATH entries.",
       "catching_test": "evals/regressions.json::regression-windows-bash-path",
       "check": [
         "{python}",
         "-c",
-        "import sys; sys.path.insert(0, 'scripts'); import verify; from types import SimpleNamespace; from pathlib import PureWindowsPath; p = PureWindowsPath('D:/Github/eval.sh'); verify.sys.platform = 'win32'; verify.run = lambda *a, **k: SimpleNamespace(stdout='MINGW64_NT-10.0'); a = verify.bash_visible_path('bash', p); assert a == 'D:/Github/eval.sh', a; verify.run = lambda *a, **k: SimpleNamespace(stdout='Linux'); b = verify.bash_visible_path('bash', p); assert b == '/mnt/d/Github/eval.sh', b"
+        "import sys; sys.path.insert(0, 'scripts'); import verify; from types import SimpleNamespace; from pathlib import PureWindowsPath; p = PureWindowsPath('D:/Github/eval.sh'); verify.sys.platform = 'win32'; verify.run = lambda *a, **k: SimpleNamespace(stdout='MINGW64_NT-10.0'); a = verify.bash_visible_path('bash', p); assert a == '/d/Github/eval.sh', a; verify.run = lambda *a, **k: SimpleNamespace(stdout='Linux'); b = verify.bash_visible_path('bash', p); assert b == '/mnt/d/Github/eval.sh', b"
       ],
-      "fails_on_old_bug": "Before the fix, scripts/verify.py called run([bash, pcb_eval]) with the platform string path; on Windows Bash received D:Githubskillsevalseval-pcb-numbers.sh and exited 127."
+      "fails_on_old_bug": "Before the fix, MINGW returned D:/Github/eval.sh; Git Bash 5.2.37 could not resolve that Windows drive-form PATH entry, so fake runtime probes failed (old_RC=1/store_RC=1/timeout_RC=1) and the fixture expected the broken value."
     }
   ]
 }

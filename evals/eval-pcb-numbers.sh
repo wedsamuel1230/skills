@@ -29,7 +29,7 @@ def between(a, lo, hi):
     return isinstance(a, (int, float)) and lo <= a <= hi
 
 
-d = json.loads(pathlib.Path("docs/pcb-numbers.json").read_text())
+d = json.loads(pathlib.Path("docs/pcb-numbers.json").read_text(encoding="utf-8"))
 
 # --- JLCPCB/IPC/verified constants: exact ---
 fab = d["jlcpcb_fabrication"]["two_layer_1oz"]
@@ -208,7 +208,7 @@ check("v4.1 ticket model T1-T11 + T12 post-fab + order + rerun from T8",
 
 # --- Docs & templates integration ---
 # --- Docs & templates integration ---
-g = pathlib.Path("docs/pcb-design-guardrails.md").read_text()
+g = pathlib.Path("docs/pcb-design-guardrails.md").read_text(encoding="utf-8")
 check("guardrails cover schematic gates S1-S6 + T1-T8", "S1–S6" in g and "T1–T8" in g)
 check("guardrails mention stitching nearest-neighbor/keepout", "nearest-neighbor" in g and "stitching" in g.lower() and "keepout" in g.lower())
 check("guardrails mention title-block + label overlap", "title-block" in g.lower() and "label overlap" in g.lower())
@@ -222,7 +222,7 @@ check("guardrails v4.1 verifier/BOM/chain/envelope/package/first-article",
       "0.4 v4.1" in g and "獨立 assertion" in g and "精確 BOM identity" in g and "極性完整鏈" in g and "Worst-case operating envelope" in g and "Power-layout review" in g and "T11" in g and "T12 首次上電" in g)
 check("guardrails evidence checklist extended", all(x in g for x in ["S1–S6 證據", "GND stitching", "T6 按鍵", "Threshold calibration log"]))
 
-w = pathlib.Path("docs/easyeda-workflow.md").read_text()
+w = pathlib.Path("docs/easyeda-workflow.md").read_text(encoding="utf-8")
 check("workflow doc says v3 hard gates", "v3 hard gates" in w)
 check("workflow doc ticket model S1-S6/T1-T8", "S1–S6" in w and "T1–T8" in w)
 check("workflow doc USB skew is project target", "0.25 mm is a project target" in w.replace("**", ""))
@@ -235,7 +235,7 @@ check("workflow doc v4.1 verifier/BOM chain/envelope/package/first-article",
       "v4.1 independent verification" in w and "assertions.json" in w and "Complete polarity chain" in w and "Operating envelope" in w and "Power-layout review" in w and "T11" in w and "T12 first-article" in w)
 check("workflow doc buttons + debug rules", "body edge-to-edge gap" in w and "10 mm radius" in w and "UART0 TX/RX" in w)
 
-run = pathlib.Path("easyeda-official-skill-workflow/RUNBOOK.md").read_text()
+run = pathlib.Path("easyeda-official-skill-workflow/RUNBOOK.md").read_text(encoding="utf-8")
 check("runbook mentions startAutoLayout and vision check", "startAutoLayout" in run and "vision check" in run.lower())
 check("runbook v4 ticket order/fail-stop", "S1–S6" in run and "T1–T10" in run and "Fail-stop" in run and "T1–T8（layout）" not in run)
 check("runbook v3 templates + research notes", "templates/RULES.md" in run and "templates/tickets.md" in run and "2026-12-27-pcb-workflow-v3/research" in run)
@@ -246,7 +246,7 @@ check("runbook v4.1 verifier/T11/T12/first-article",
       "7.4 v4.1" in run and "assertions.json" in run and "T11" in run and "T12" in run and "first-article" in run.lower())
 check("runbook mentions UNVERIFIED + starting_value", "UNVERIFIED" in run and "starting_value" in run)
 
-cmd = pathlib.Path(".opencode/commands/easyeda.md").read_text()
+cmd = pathlib.Path(".opencode/commands/easyeda.md").read_text(encoding="utf-8")
 check("command pipeline names S1-S6/T1-T10 v4 (no stale T1-T8 pipeline line)", "mandatory-adaptive" in cmd and "S1–S6" in cmd and "T1–T10" in cmd and "PCB T1–T8 ->" not in cmd)
 check("command mentions UNVERIFIED + starting_value", "UNVERIFIED" in cmd and "starting_value" in cmd)
 check("command v4 polarity/ratings/courtyard/T9/T10",
@@ -257,9 +257,9 @@ check("command mentions title-block / measured check", "title-block" in cmd and 
 
 rules_tpl = pathlib.Path("easyeda-official-skill-workflow/templates/RULES.md")
 tickets_tpl = pathlib.Path("easyeda-official-skill-workflow/templates/tickets.md")
-check("Gate A rule template exists and covers class/status/waiver", rules_tpl.is_file() and all(x in rules_tpl.read_text() for x in ["Class (H/P/M)", "starting_value", "Antenna keepout", "Waiver policy"]))
-rules_txt = rules_tpl.read_text()
-tickets_txt = tickets_tpl.read_text()
+check("Gate A rule template exists and covers class/status/waiver", rules_tpl.is_file() and all(x in rules_tpl.read_text(encoding="utf-8") for x in ["Class (H/P/M)", "starting_value", "Antenna keepout", "Waiver policy"]))
+rules_txt = rules_tpl.read_text(encoding="utf-8")
+tickets_txt = tickets_tpl.read_text(encoding="utf-8")
 check("v4.1 T10a/T10b/T11/T12 ticket dependencies", "| T3, T6, T7 |" in tickets_txt and "| T9 |" in tickets_txt and "| T9, T10b |" in tickets_txt and "| T11 (prototype) |" in tickets_txt)
 check("v4.1 docs supersede stale PENDING/REWORK wording", "v4.1 supersedes v3 state vocabulary" in run and "PENDING" not in tickets_txt and "PASS | FAIL | BLOCKED | N/A" in tickets_txt)
 check("v4 Gate A template ratings/polarity/DFM/3D inputs",
@@ -270,9 +270,9 @@ check("v4 tickets template T9 DFM/T10 3D + polarity/courtyard",
       all(x in tickets_txt for x in ["T9", "T10a", "T10b", "polarity", "courtyard", "DFM"]))
 check("v4.1 tickets template T11/T12/assertions/polarity chain/rerun",
       all(x in tickets_txt for x in ["T11", "T12", "assertions.json", "polarity chain", "any layout/copper change", "BLOCKED"]))
-check("S/T ticket template exists and covers S1-S6/T1-T8/evidence/fail", tickets_tpl.is_file() and all(x in tickets_tpl.read_text() for x in ["S1", "S6", "T1", "T8", "evidence/", "fail"]))
+check("S/T ticket template exists and covers S1-S6/T1-T8/evidence/fail", tickets_tpl.is_file() and all(x in tickets_tpl.read_text(encoding="utf-8") for x in ["S1", "S6", "T1", "T8", "evidence/", "fail"]))
 
-dfm = pathlib.Path("docs/pcb-dfm-jlcpcb.md").read_text()
+dfm = pathlib.Path("docs/pcb-dfm-jlcpcb.md").read_text(encoding="utf-8")
 check("dfm doc v4 T9 DFM gate checklist", "5.1 v4 T9 DFM gate" in dfm and "severe = 0" in dfm and "T9-dfm.json" in dfm)
 check("dfm doc v4.1 package verification T11", "5.2 v4.1 package verification" in dfm and "saveFileToFileSystem" in dfm and "BLOCKED" in dfm)
 check("dfm doc has BOM/CPL contract and 200 refs", "BOM / CPL" in dfm and "200" in dfm)
@@ -349,7 +349,7 @@ for p in ["scripts/pcb_v5/check_evidence.py", "scripts/pcb_v5/invalidate.py", "s
 shot = pathlib.Path("easyeda-official-skill-workflow/research/auto-place-test/04-pcb-autoplaced.png")
 check("auto-place vision screenshot exists", shot.is_file() and shot.stat().st_size > 50000)
 vision = pathlib.Path("easyeda-official-skill-workflow/research/auto-place-test/README.md")
-check("auto-place vision report exists", vision.is_file() and "Vision check" in vision.read_text())
+check("auto-place vision report exists", vision.is_file() and "Vision check" in vision.read_text(encoding="utf-8"))
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

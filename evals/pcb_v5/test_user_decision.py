@@ -35,17 +35,17 @@ class UserDecisionTests(unittest.TestCase):
             r = subprocess.run([sys.executable, str(SCRIPTS / "user_decision.py"), "record",
                                 "--file", str(p), "--option", "manual_draft_user",
                                 "--board-revision", "RevB", "--artifact-digest", "abc"],
-                               cwd=ROOT, capture_output=True, text=True)
+                               cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertEqual(json.loads(p.read_text())["option"], "manual_draft_user")
+            self.assertEqual(json.loads(p.read_text(encoding="utf-8"))["option"], "manual_draft_user")
             c = subprocess.run([sys.executable, str(SCRIPTS / "user_decision.py"), "check",
                                 "--file", str(p), "--board-revision", "RevB"],
-                               cwd=ROOT, capture_output=True, text=True)
+                               cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
             self.assertEqual(json.loads(c.stdout)["status"], "PASS")
             miss = subprocess.run([sys.executable, str(SCRIPTS / "user_decision.py"), "check",
                                    "--file", str(Path(td) / "none.json")],
-                                  cwd=ROOT, capture_output=True, text=True)
+                                  cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(miss.returncode, 3, miss.stdout + miss.stderr)
             self.assertEqual(json.loads(miss.stdout)["status"], "AWAITING_USER")
 

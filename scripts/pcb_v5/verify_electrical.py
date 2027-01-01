@@ -161,8 +161,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--contract", required=True)
     ap.add_argument("--snapshot", required=True)
     args = ap.parse_args(argv)
-    contract = json.loads(Path(args.contract).read_text())
-    snapshot = json.loads(Path(args.snapshot).read_text())
+    contract = json.loads(Path(args.contract).read_text(encoding="utf-8"))
+    snapshot = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
     result = verify(contract, snapshot)
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "PASS" else 1

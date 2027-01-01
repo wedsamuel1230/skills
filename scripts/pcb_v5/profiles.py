@@ -10,7 +10,7 @@ class ProfileError(ValueError):
 
 
 def load_v5_rules(path: str | Path = "docs/pcb-numbers.json") -> dict:
-    data = json.loads(Path(path).read_text())
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
     return data["workflow_v5"]
 
 

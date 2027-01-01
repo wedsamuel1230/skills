@@ -23,14 +23,14 @@ def make_temp_package(tmp: str) -> tuple[Path, Path, dict]:
     base = Path(tmp)
     pkg = base / "pkg"
     shutil.copytree(GOOD, pkg)
-    manifest = json.loads(GOOD_MANIFEST.read_text())
+    manifest = json.loads(GOOD_MANIFEST.read_text(encoding="utf-8"))
     mpath = base / "manifest.json"
-    mpath.write_text(json.dumps(manifest, indent=2))
+    mpath.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return pkg, mpath, manifest
 
 
 def save_manifest(mpath: Path, manifest: dict) -> None:
-    mpath.write_text(json.dumps(manifest, indent=2))
+    mpath.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
 
 def refresh_hash(manifest: dict, pkg: Path, name: str) -> None:

@@ -46,7 +46,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertFalse(errors)
         # Validator returns UNKNOWN, never PASS.
         p = FIX / "evidence" / "_tmp_unknown.json"
-        p.write_text(json.dumps(rec))
+        p.write_text(json.dumps(rec), encoding="utf-8")
         try:
             res = check_evidence.evaluate_file(p, self.manifest_path)
             self.assertNotEqual(res["status"], "PASS")

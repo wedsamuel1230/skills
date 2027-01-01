@@ -18,7 +18,7 @@ class PackageCheckTests(unittest.TestCase):
             pkg, mp, m = make_temp_package(td)
             p = pkg / "top.gtl"
             # endpoints 25 and 45 are both outside keepout 30..40; the segment crosses it
-            p.write_text(p.read_text().replace("M02*", "X25.0Y2.0D02*\nX45.0Y2.0D01*\nM02*"))
+            p.write_text(p.read_text(encoding="utf-8").replace("M02*", "X25.0Y2.0D02*\nX45.0Y2.0D01*\nM02*"), encoding="utf-8")
             refresh_hash(m, pkg, "top.gtl"); save_manifest(mp, m)
             res = check_package.check_package(pkg, mp, "B")
             self.assertEqual(res["status"], "FAIL")
@@ -27,7 +27,7 @@ class PackageCheckTests(unittest.TestCase):
             pkg, mp, m = make_temp_package(td)
             p = pkg / "top.gtl"
             # D03 flash inside keepout is detected even with no track segment
-            p.write_text(p.read_text().replace("M02*", "X35.0Y5.0D03*\nM02*"))
+            p.write_text(p.read_text(encoding="utf-8").replace("M02*", "X35.0Y5.0D03*\nM02*"), encoding="utf-8")
             refresh_hash(m, pkg, "top.gtl"); save_manifest(mp, m)
             res = check_package.check_package(pkg, mp, "B")
             self.assertEqual(res["status"], "FAIL")
@@ -50,7 +50,7 @@ class PackageCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             pkg, mp, m = make_temp_package(td)
             p = pkg / "bottom.gbl"
-            p.write_text(p.read_text().replace("Copper,L2,Bot", "Copper,L1,Top"))
+            p.write_text(p.read_text(encoding="utf-8").replace("Copper,L2,Bot", "Copper,L1,Top"), encoding="utf-8")
             refresh_hash(m, pkg, "bottom.gbl"); save_manifest(mp, m)
             res = check_package.check_package(pkg, mp, "B")
             self.assertEqual(res["status"], "FAIL")
@@ -58,7 +58,7 @@ class PackageCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             pkg, mp, m = make_temp_package(td)
             p = pkg / "outline.gko"
-            p.write_text(p.read_text().replace("X0.0Y0.0D01*\nM02*", "M02*"))
+            p.write_text(p.read_text(encoding="utf-8").replace("X0.0Y0.0D01*\nM02*", "M02*"), encoding="utf-8")
             refresh_hash(m, pkg, "outline.gko"); save_manifest(mp, m)
             res = check_package.check_package(pkg, mp, "B")
             self.assertEqual(res["status"], "FAIL")
@@ -67,7 +67,7 @@ class PackageCheckTests(unittest.TestCase):
     def test_hash_mismatch_fails(self):
         with tempfile.TemporaryDirectory() as td:
             pkg, mp, m = make_temp_package(td)
-            (pkg / "top.gtl").write_text("tampered")
+            (pkg / "top.gtl").write_text("tampered", encoding="utf-8")
             res = check_package.check_package(pkg, mp, "B")
             self.assertEqual(res["status"], "FAIL")
             self.assertTrue(any("hash" in c["check_id"] for c in res["checks"] if c["status"] == "FAIL"))

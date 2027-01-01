@@ -38,7 +38,7 @@ def verify_release(snapshot: str | Path, submission: str | Path, out: str | Path
     if not manifest_path.is_file():
         add("snapshot.manifest", "BLOCKED", "snapshot manifest missing")
         return {"status": "BLOCKED", "errors": errors, "checks": checks}
-    manifest = json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     files = manifest.get("files", {}) or {}
     if not files:
         add("snapshot.files", "BLOCKED", "snapshot has no files")
@@ -60,7 +60,7 @@ def verify_release(snapshot: str | Path, submission: str | Path, out: str | Path
     if sub.is_dir():
         for p in sorted(sub.glob("*.json")):
             try:
-                obj = json.loads(p.read_text())
+                obj = json.loads(p.read_text(encoding="utf-8"))
             except Exception:
                 continue
             if isinstance(obj, dict) and obj.get("check_id"):
@@ -99,7 +99,7 @@ def verify_release(snapshot: str | Path, submission: str | Path, out: str | Path
     if report_path.exists():
         # Never overwrite a previously issued release report.
         return {**report, "status": "FAIL", "errors": [*errors, "release report already exists (immutable)"]}
-    report_path.write_text(json.dumps(report, indent=2) + "\n")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 

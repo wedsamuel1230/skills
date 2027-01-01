@@ -41,7 +41,7 @@ class InvalidationTests(unittest.TestCase):
 
     def test_cli(self):
         p = subprocess.run([sys.executable, str(SCRIPTS / "invalidate.py"), "--changed", "component_position:C3",
-                            "--evidence", str(FIX / "evidence")], cwd=ROOT, capture_output=True, text=True)
+                            "--evidence", str(FIX / "evidence")], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         out = json.loads(p.stdout)
         self.assertIn("V5.FIXTURE.COURTYARD", out["invalidated_check_ids"])

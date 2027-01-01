@@ -11,15 +11,15 @@ class VerifyProcessTests(unittest.TestCase):
     def make(self, td: str, with_verifier: bool = True, required=("stage1", "stage2")):
         base = Path(td)
         src = base / "src"; src.mkdir()
-        (src / "contract.json").write_text('{"contract":"frozen"}\n')
+        (src / "contract.json").write_text('{"contract":"frozen"}\n', encoding="utf-8")
         if with_verifier:
-            (src / "verifier.py").write_text("def verify():\n    return True\n")
+            (src / "verifier.py").write_text("def verify():\n    return True\n", encoding="utf-8")
         snap = base / "snap"
         manifest = snapshot_inputs.make_snapshot(src, snap, list(required))
         sub = base / "sub"; sub.mkdir()
         for cid in required:
             raw = sub / f"raw-{cid}.txt"
-            raw.write_text("raw measurement fixture\n")
+            raw.write_text("raw measurement fixture\n", encoding="utf-8")
             rec = {
                 "check_id": cid,
                 "design_revision": manifest["design_revision"],
@@ -36,7 +36,7 @@ class VerifyProcessTests(unittest.TestCase):
                 "timestamp": "2026-12-28T00:00:00+08:00",
                 "scope": ["package_verification"],
             }
-            (sub / f"{cid}.json").write_text(json.dumps(rec))
+            (sub / f"{cid}.json").write_text(json.dumps(rec), encoding="utf-8")
         out = base / "out"
         return base, snap, sub, out
 
@@ -66,7 +66,7 @@ class VerifyProcessTests(unittest.TestCase):
             import os, stat
             p = snap / "contract.json"
             os.chmod(p, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP)
-            p.write_text('{"contract":"tampered"}\n')
+            p.write_text('{"contract":"tampered"}\n', encoding="utf-8")
             os.chmod(p, stat.S_IRUSR | stat.S_IRGRP)
             res = verify_release.verify_release(snap, sub, Path(td) / "out2")
             self.assertEqual(res["status"], "FAIL")
@@ -90,7 +90,7 @@ class VerifyProcessTests(unittest.TestCase):
     def test_bare_pass_stub_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             base, snap, sub, out = self.make(td)
-            (sub / "stage1.json").write_text('{"check_id":"stage1","status":"PASS"}')
+            (sub / "stage1.json").write_text('{"check_id":"stage1","status":"PASS"}', encoding="utf-8")
             res = verify_release.verify_release(snap, sub, out)
             self.assertEqual(res["status"], "FAIL")
             self.assertTrue(any("unbound/invalid evidence" in e for e in res["errors"]), res["errors"])

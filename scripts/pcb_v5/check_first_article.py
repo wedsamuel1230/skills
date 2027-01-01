@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--log", required=True)
     args = ap.parse_args(argv)
-    result = validate_first_article(json.loads(Path(args.log).read_text()))
+    result = validate_first_article(json.loads(Path(args.log).read_text(encoding="utf-8")))
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "PASS" else 1
 

@@ -484,6 +484,8 @@ def bash_visible_path(bash: str, path: Path) -> str:
     if "linux" in kernel:
         return f"/mnt/{drive}{rest}"
     if "mingw" in kernel or "msys" in kernel or "cygwin" in kernel:
+        if path.drive:
+            return f"/{drive}{rest}"
         return path.as_posix()
     return path.as_posix()
 
